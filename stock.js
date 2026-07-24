@@ -1,0 +1,219 @@
+/* =============================================================================
+   Stacked Biologics — live stock from Google Sheets
+   -----------------------------------------------------------------------------
+   Reads the published Inventory tab as CSV and applies stock state to:
+     • product pages  — badge next to price, Add-to-cart disabled when out
+     • catalog / home — badge on each product card
+     • bundles        — unavailable if ANY component is out of stock
+
+   Fails silent: if the sheet is unreachable, nothing changes and the site
+   behaves exactly as it does today (never blocks a sale on a network error).
+
+   INSTALL:  <script src="stock.js" defer></script>
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var SHEET_ID = "1x-R4Hz-FSXOfbepuhZ862iFHHJFiEJs6RziRlnw4-BM";
+  var CSV_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+                "/gviz/tq?tqx=out:csv&sheet=Inventory";
+  var CACHE_KEY = "sb-stock-cache";
+  var CACHE_MS = 5 * 60 * 1000;
+  var LOW_DEFAULT = 3;
+
+  var BUNDLES = {
+    "deluxe-bundle":    ["glp3-rt40", "enclomiphene", "klow", "ss31-10", "cjc-1295-ipamorelin", "bac-water"],
+    "standard-bundle":  ["glp3-rt40", "enclomiphene", "cjc-1295-ipamorelin", "bac-water"],
+    "sunset-bundle":    ["mt1-10", "ghk-cu", "bac-water"],
+    "nootropic-bundle": ["semax-10", "selank-10", "bac-water"],
+    "mito-bundle":      ["ss31-10", "motsc-10", "bac-water"]
+  };
+
+  var css =
+    ".sb-stock{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 'Inter',system-ui,sans-serif;" +
+      "letter-spacing:.04em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid;white-space:nowrap;}" +
+    ".sb-stock::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}" +
+    ".sb-stock--in{color:#5fbe8b;border-color:rgba(95,190,139,.35);background:rgba(95,190,139,.10);}" +
+    ".sb-stock--low{color:#e0be4e;border-color:rgba(224,190,78,.4);background:rgba(224,190,78,.10);}" +
+    ".sb-stock--out{color:#d98080;border-color:rgba(217,128,128,.35);background:rgba(217,128,128,.10);}" +
+    ".sb-stock-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;}" +
+    ".pc-photo .sb-stock{position:absolute;top:10px;left:10px;z-index:2;backdrop-filter:blur(6px);}" +
+    ".product-card .pc-photo{position:relative;}" +
+    ".product-card.sb-card-out .pc-photo img{opacity:.45;filter:grayscale(.6);}" +
+    ".order-btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.4);}";
+
+  function ensureStyle() {
+    if (document.getElementById("sb-stock-style")) return;
+    var el = document.createElement("style");
+    el.id = "sb-stock-style";
+    el.appendChild(document.createTextNode(css));
+    document.head.appendChild(el);
+  }
+
+  /* --- CSV parsing (handles quoted fields) -------------------------------- */
+  function parseCSV(text) {
+    var rows = [], row = [], cell = "", q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (c !== "\r") cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function buildIndex(rows) {
+    if (!rows.length) return null;
+    var head = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    function col() {
+      for (var a = 0; a < arguments.length; a++) {
+        var idx = head.indexOf(arguments[a]);
+        if (idx > -1) return idx;
+      }
+      return -1;
+    }
+    var iCode = col("product code", "id", "code");
+    var iQty = col("qty in stock", "quantity", "qty");
+    var iReorder = col("reorder level", "reorder");
+    var iStatus = col("status");
+    var iPrice = col("price (usd)", "price");
+    if (iCode < 0) return null;
+
+    var map = {};
+    for (var r = 1; r < rows.length; r++) {
+      var code = String(rows[r][iCode] || "").trim().toLowerCase();
+      if (!code) continue;
+      var qtyRaw = iQty > -1 ? String(rows[r][iQty] || "").trim() : "";
+      var qty = qtyRaw === "" ? null : parseInt(qtyRaw, 10);
+      if (isNaN(qty)) qty = null;
+      var reorder = iReorder > -1 ? parseInt(rows[r][iReorder], 10) : NaN;
+      if (isNaN(reorder)) reorder = LOW_DEFAULT;
+      var status = iStatus > -1 ? String(rows[r][iStatus] || "").trim().toLowerCase() : "";
+      var state;
+      if (status.indexOf("out") === 0) state = "out";
+      else if (status.indexOf("low") === 0) state = "low";
+      else if (status.indexOf("in") === 0) state = "in";
+      else if (qty === null || qty <= 0) state = "out";
+      else state = qty <= reorder ? "low" : "in";
+      map[code] = {
+        state: state,
+        qty: qty,
+        price: iPrice > -1 ? parseFloat(String(rows[r][iPrice]).replace(/[^0-9.]/g, "")) : null
+      };
+    }
+    return map;
+  }
+
+  function load(cb) {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        var c = JSON.parse(raw);
+        if (c && c.t && Date.now() - c.t < CACHE_MS && c.d) { cb(c.d); return; }
+      }
+    } catch (e) {}
+    fetch(CSV_URL, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) {
+        var map = buildIndex(parseCSV(t));
+        if (!map) throw new Error("unparseable");
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: map })); } catch (e) {}
+        cb(map);
+      })
+      .catch(function () { /* silent — site stays as-is */ });
+  }
+
+  /* --- rendering --------------------------------------------------------- */
+  function badge(state, qty) {
+    var el = document.createElement("span");
+    el.className = "sb-stock sb-stock--" + state;
+    el.textContent = state === "out" ? "Out of stock"
+      : state === "low" ? (qty && qty > 0 ? "Low stock \u2014 " + qty + " left" : "Low stock")
+      : "In stock";
+    return el;
+  }
+
+  function codeFromHref(href) {
+    if (!href) return null;
+    var m = href.split("?")[0].split("#")[0].split("/").pop();
+    if (!m || m.indexOf(".html") < 0) return null;
+    m = m.replace(".html", "").toLowerCase();
+    if (["index", "catalog", "about", "how-to-order", "research", "lab-results", "coa-library"].indexOf(m) > -1) return null;
+    return m;
+  }
+
+  function bundleState(codes, map) {
+    var worst = "in", i, s;
+    for (i = 0; i < codes.length; i++) {
+      s = map[codes[i]] ? map[codes[i]].state : null;
+      if (s === "out") return "out";
+      if (s === "low") worst = "low";
+    }
+    return worst;
+  }
+
+  function apply(map) {
+    ensureStyle();
+
+    /* product pages — badge by the price block, disable Add to cart */
+    var btns = document.querySelectorAll(".order-btn[data-id]");
+    var seen = {};
+    Array.prototype.forEach.call(btns, function (btn) {
+      var code = String(btn.getAttribute("data-id") || "").trim().toLowerCase();
+      var rec = map[code];
+      if (!rec) return;
+      if (rec.state === "out") {
+        btn.disabled = true;
+        btn.setAttribute("aria-disabled", "true");
+        if (!btn.getAttribute("data-label-original")) {
+          btn.setAttribute("data-label-original", btn.textContent.trim());
+        }
+        btn.textContent = "Out of stock";
+      }
+      if (seen[code]) return;
+      seen[code] = true;
+      var tiers = document.querySelector(".price-tiers");
+      if (tiers && !document.querySelector(".sb-stock-row")) {
+        var row = document.createElement("div");
+        row.className = "sb-stock-row";
+        row.appendChild(badge(rec.state, rec.qty));
+        if (rec.state === "out") {
+          var note = document.createElement("span");
+          note.style.cssText = "font-size:13px;color:#aeb7c4";
+          note.textContent = "Email us to be notified when this batch is back.";
+          row.appendChild(note);
+        }
+        tiers.parentNode.insertBefore(row, tiers.nextSibling);
+      }
+    });
+
+    /* cards on catalog + homepage */
+    Array.prototype.forEach.call(document.querySelectorAll("a.product-card"), function (card) {
+      if (card.querySelector(".sb-stock")) return;
+      var photo = card.querySelector(".pc-photo");
+      if (!photo) return;
+      var state = null, qty = null;
+
+      var img = photo.querySelector("img");
+      var key = img ? (img.getAttribute("src") || "").split("/").pop().replace(/\.(webp|png|jpe?g)$/i, "") : "";
+      if (BUNDLES[key]) {
+        state = bundleState(BUNDLES[key], map);
+      } else {
+        var code = codeFromHref(card.getAttribute("href"));
+        if (code && map[code]) { state = map[code].state; qty = map[code].qty; }
+      }
+      if (!state) return;
+      photo.appendChild(badge(state, qty));
+      if (state === "out") card.classList.add("sb-card-out");
+    });
+  }
+
+  function boot() { load(function (map) { try { apply(map); } catch (e) {} }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
