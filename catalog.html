@@ -15,13 +15,20 @@
 <meta property="og:title" content="Catalog — Stacked Biologics">
 <meta property="og:description" content="The full catalog of research-grade peptides, blends, and lab supplies. Search, filter, and sort.">
 <meta property="og:url" content="https://www.stackedbiologics.com/catalog.html">
-<meta property="og:image" content="https://www.stackedbiologics.com/og-image.png">
+<meta property="og:image" content="https://www.stackedbiologics.com/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.stackedbiologics.com/og-image.png">
+<meta name="twitter:image" content="https://www.stackedbiologics.com/og-image.jpg">
 <meta name="theme-color" content="#0a1421">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://docs.google.com" crossorigin>
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<link rel="dns-prefetch" href="https://embed.tawk.to">
+<link rel="dns-prefetch" href="https://api.web3forms.com">
+<link rel="preload" as="font" type="font/woff2" href="Inter-roman.var.woff2" crossorigin>
+<link rel="preload" as="image" href="sb-mark.webp">
+<link rel="preload" as="image" href="sb-wordmark.webp">
+<link rel="preload" as="image" href="bg-molecular.webp">
 <link rel="icon" type="image/png" href="sb-favicon.png">
 <link rel="apple-touch-icon" href="sb-favicon.png">
 <link rel="stylesheet" href="styles.css">
@@ -51,8 +58,8 @@
 <header class="site-header">
   <div class="container">
     <a class="brand" href="index.html" aria-label="Stacked Biologics home">
-      <img class="brand-mark" src="sb-mark.png" width="48" height="88" alt="Stacked Biologics">
-      <img class="brand-word" src="sb-wordmark.png" alt="Stacked Biologics">
+      <img class="brand-mark" src="sb-mark.webp" width="48" height="79" fetchpriority="high" decoding="async" alt="Stacked Biologics">
+      <img width="361" height="96" class="brand-word" src="sb-wordmark.webp" alt="Stacked Biologics">
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="index.html">Home</a>
@@ -61,6 +68,7 @@
       <a href="research.html">Library</a>
       <a href="about.html">About</a>
       <a href="how-to-order.html">How to Order</a>
+      <a href="research-referral-partners.html" class="nav-irrp">Refer &amp; Earn</a>
     </nav>
     <div class="nav-actions">
       <a class="btn btn-primary btn-sm" href="catalog.html">Browse compounds</a>
@@ -76,6 +84,7 @@
   <a href="research.html">Library</a>
   <a href="about.html">About</a>
   <a href="how-to-order.html">How to order</a>
+  <a href="research-referral-partners.html">Refer &amp; Earn</a>
   <a href="disclaimer.html">Disclaimer</a>
 </nav>
 
@@ -122,7 +131,7 @@
     <div class="grid cols-3" id="catalog-grid">
 
       <a class="product-card" data-category="bundle" href="index.html#bundles">
-        <div class="pc-photo" aria-hidden="true"><img src="deluxe-bundle.webp" loading="lazy" alt="Deluxe Recomp bundle"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="deluxe-bundle.webp" loading="lazy" alt="Deluxe Recomp bundle"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Bundle &middot; Save 20%</span>
@@ -135,7 +144,7 @@
       </a>
 
       <a class="product-card" data-category="bundle" href="index.html#bundles">
-        <div class="pc-photo" aria-hidden="true"><img src="standard-bundle.webp" loading="lazy" alt="Standard Recomp bundle"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="standard-bundle.webp" loading="lazy" alt="Standard Recomp bundle"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Bundle &middot; Save 15%</span>
@@ -148,7 +157,7 @@
       </a>
 
       <a class="product-card" data-category="bundle" href="index.html#bundles">
-        <div class="pc-photo" aria-hidden="true"><img src="sunset-bundle.webp" loading="lazy" alt="Sunset Stack bundle"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="sunset-bundle.webp" loading="lazy" alt="Sunset Stack bundle"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Bundle &middot; Save 15%</span>
@@ -161,7 +170,7 @@
       </a>
 
       <a class="product-card" data-category="bundle" href="index.html#bundles">
-        <div class="pc-photo" aria-hidden="true"><img src="nootropic-bundle.webp" loading="lazy" alt="Nootropic Bundle"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="nootropic-bundle.webp" loading="lazy" alt="Nootropic Bundle"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Bundle &middot; Save 15%</span>
@@ -174,7 +183,7 @@
       </a>
 
       <a class="product-card" data-category="bundle" href="index.html#bundles">
-        <div class="pc-photo" aria-hidden="true"><img src="mito-bundle.webp" loading="lazy" alt="Mito Max Stack bundle"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="mito-bundle.webp" loading="lazy" alt="Mito Max Stack bundle"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Bundle &middot; Save 15%</span>
@@ -187,7 +196,7 @@
       </a>
 
       <a class="product-card" data-category="tissue bundle" href="klow.html">
-        <div class="pc-photo" aria-hidden="true"><img src="klow-vial.webp" loading="lazy" alt="KLOW Blend research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="klow-vial.webp" loading="lazy" alt="KLOW Blend research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Blend &middot; Tissue &amp; Recovery</span>
@@ -201,7 +210,7 @@
       </a>
 
       <a class="product-card" data-category="tissue bundle" href="wolverine-blend.html">
-        <div class="pc-photo" aria-hidden="true"><img src="wolverine-blend-vial.webp" loading="lazy" alt="Wolverine Blend research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="wolverine-blend-vial.webp" loading="lazy" alt="Wolverine Blend research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Blend &middot; Tissue &amp; Recovery</span>
@@ -215,7 +224,7 @@
       </a>
 
       <a class="product-card" data-category="metabolic" href="glp3-rt40.html">
-        <div class="pc-photo" aria-hidden="true"><img src="glp3-rt40-vial.webp" loading="lazy" alt="GLP3-RT 40 mg research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="glp3-rt40-vial.webp" loading="lazy" alt="GLP3-RT 40 mg research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Metabolic Research</span>
@@ -231,7 +240,7 @@
       </a>
 
       <a class="product-card" data-category="hormone" href="enclomiphene.html">
-        <div class="pc-photo" aria-hidden="true"><img src="encl-rsc-bottle.webp" loading="lazy" alt="Enclomiphene research solution"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="encl-rsc-bottle.webp" loading="lazy" alt="Enclomiphene research solution"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Hormone Research</span>
@@ -247,7 +256,7 @@
       </a>
 
       <a class="product-card" data-category="tissue nootropic" href="ghk-cu.html">
-        <div class="pc-photo" aria-hidden="true"><img src="ghkcu-spray-bottle.webp" loading="lazy" alt="GHK-Cu research solution"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="ghkcu-spray-bottle.webp" loading="lazy" alt="GHK-Cu research solution"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Skin &amp; Tissue Research</span>
@@ -263,7 +272,7 @@
       </a>
 
       <a class="product-card" data-category="mito" href="motsc-10.html">
-        <div class="pc-photo" aria-hidden="true"><img src="motsc-10-vial.webp" loading="lazy" alt="MOTS-c 10 mg research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="motsc-10-vial.webp" loading="lazy" alt="MOTS-c 10 mg research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Mitochondrial Research</span>
@@ -277,7 +286,7 @@
       </a>
 
       <a class="product-card" data-category="mito" href="ss31-10.html">
-        <div class="pc-photo" aria-hidden="true"><img src="ss31-10-vial.webp" loading="lazy" alt="SS-31 10 mg research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="ss31-10-vial.webp" loading="lazy" alt="SS-31 10 mg research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Mitochondrial Research</span>
@@ -291,7 +300,7 @@
       </a>
 
       <a class="product-card" data-category="nootropic" href="selank-10.html">
-        <div class="pc-photo" aria-hidden="true"><img src="selank-10-vial.webp" loading="lazy" alt="Selank 10 mg research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="selank-10-vial.webp" loading="lazy" alt="Selank 10 mg research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Nootropic Research</span>
@@ -305,7 +314,7 @@
       </a>
 
       <a class="product-card" data-category="nootropic" href="semax-10.html">
-        <div class="pc-photo" aria-hidden="true"><img src="semax-10-vial.webp" loading="lazy" alt="Semax 10 mg research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="semax-10-vial.webp" loading="lazy" alt="Semax 10 mg research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Nootropic Research</span>
@@ -319,7 +328,7 @@
       </a>
 
       <a class="product-card" data-category="pigment" href="mt1-10.html">
-        <div class="pc-photo" aria-hidden="true"><img src="mt1-10-vial.webp" loading="lazy" alt="Melanotan 1 10 mg research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="mt1-10-vial.webp" loading="lazy" alt="Melanotan 1 10 mg research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Pigmentation Research</span>
@@ -333,7 +342,7 @@
       </a>
 
       <a class="product-card" data-category="tissue" href="ghk-cu-powder.html">
-        <div class="pc-photo" aria-hidden="true"><img src="ghk-cu-powder-vial.webp" loading="lazy" alt="GHK-Cu 50 mg powder research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="ghk-cu-powder-vial.webp" loading="lazy" alt="GHK-Cu 50 mg powder research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Skin &amp; Tissue Research</span>
@@ -347,7 +356,7 @@
       </a>
 
       <a class="product-card" data-category="hormone" href="cjc-1295-ipamorelin.html">
-        <div class="pc-photo" aria-hidden="true"><img src="cjc-1295-ipamorelin-vial.webp" loading="lazy" alt="CJC-1295 + Ipamorelin research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="cjc-1295-ipamorelin-vial.webp" loading="lazy" alt="CJC-1295 + Ipamorelin research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Growth Hormone Research</span>
@@ -363,7 +372,7 @@
       </a>
 
       <a class="product-card" data-category="supplies" href="bac-water.html">
-        <div class="pc-photo" aria-hidden="true"><img src="bac-water-vial.webp" loading="lazy" alt="Bacteriostatic water research vial"></div>
+        <div class="pc-photo" aria-hidden="true"><img width="1536" height="1024" src="bac-water-vial.webp" loading="lazy" alt="Bacteriostatic water research vial"></div>
         <div class="pc-top">
           <div>
             <span class="pc-cat">Lab Supplies</span>
@@ -388,8 +397,8 @@
     <div class="footer-grid">
       <div class="brand-col">
         <a class="footer-brand" href="index.html" aria-label="Stacked Biologics home">
-          <img src="sb-mark.png" width="38" height="70" alt="Stacked Biologics">
-          <img class="footer-word" src="sb-wordmark.png" alt="Stacked Biologics">
+          <img src="sb-mark.webp" width="38" height="63" loading="lazy" decoding="async" alt="Stacked Biologics">
+          <img width="361" height="96" class="footer-word" src="sb-wordmark.webp" alt="Stacked Biologics">
         </a>
         <p>Research compounds and peptides.</p>
 <p class="foot-loc" style="color:var(--muted);font-size:.85rem;margin-top:2px">Provo, Utah</p>
@@ -416,6 +425,7 @@
           <a href="lab-results.html">Lab results</a>
           <a href="coa-library.html">COA library</a>
           <a href="research.html">Library</a>
+          <a href="research-referral-partners.html">IRRP Program</a>
         </div>
       </div>
       <div>
@@ -439,12 +449,20 @@
   </div>
 </footer>
 
-<script src="app.js"></script>
+<script src="app.js" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-Tawk_API.onLoad=function(){try{Tawk_API.minimize();}catch(e){}};
-Tawk_API.onChatMaximized=null;
+var __sbTawkT0=Date.now();
+/* Never auto-open. Widget stays hidden until it is confirmed minimized, so the
+   expanded panel never paints; any self-fired maximize in the first seconds is
+   swatted. User clicks still open it normally. */
+Tawk_API.onBeforeLoad=function(){try{Tawk_API.hideWidget();}catch(e){}};
+Tawk_API.onLoad=function(){try{Tawk_API.minimize();setTimeout(function(){try{Tawk_API.minimize();Tawk_API.showWidget();}catch(e){}},80);}catch(e){}};
+Tawk_API.onChatMaximized=function(){
+  if (Date.now()-__sbTawkT0 < 8000){ try{Tawk_API.minimize();}catch(e){} }
+};
+Tawk_API.customStyle={visibility:{mobile:{position:'br',xOffset:12,yOffset:78}}};
 (function(){
 var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
 s1.async=true;

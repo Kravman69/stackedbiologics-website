@@ -192,7 +192,11 @@
       }
     });
 
-    /* cards on catalog + homepage */
+    /* Homepage never shows stock state — it stays a clean shopfront. */
+    var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    if (page === "" || page === "index.html") return;
+
+    /* cards on catalog and other listing pages */
     Array.prototype.forEach.call(document.querySelectorAll("a.product-card"), function (card) {
       if (card.querySelector(".sb-stock")) return;
       var photo = card.querySelector(".pc-photo");
@@ -213,7 +217,48 @@
     });
   }
 
-  function boot() { load(function (map) { try { apply(map); } catch (e) {} }); }
+
+  /* Catalog: float available products to the top, sold-out to the bottom,
+     preserving the curated order within each group. Re-applied whenever the
+     built-in sort or filter re-renders. */
+  function sortCatalogByStock(map) {
+    var grid = document.getElementById("catalog-grid");
+    if (!grid) return;
+    var rank = { in: 0, low: 1, out: 2 };
+    function stateOf(card) {
+      var photo = card.querySelector(".pc-photo");
+      var img = photo && photo.querySelector("img");
+      var key = img ? (img.getAttribute("src") || "").split("/").pop().replace(/\.(webp|png|jpe?g)$/i, "") : "";
+      if (BUNDLES[key]) return bundleState(BUNDLES[key], map);
+      var code = codeFromHref(card.getAttribute("href"));
+      return code && map[code] ? map[code].state : "in";
+    }
+    var cards = Array.prototype.slice.call(grid.querySelectorAll("a.product-card"));
+    cards.forEach(function (c, i) { if (!c.hasAttribute("data-order")) c.setAttribute("data-order", i); });
+    cards.sort(function (a, b) {
+      var d = rank[stateOf(a)] - rank[stateOf(b)];
+      if (d !== 0) return d;
+      return (+a.getAttribute("data-order")) - (+b.getAttribute("data-order"));
+    });
+    cards.forEach(function (c) { grid.appendChild(c); });
+  }
+
+  function boot() {
+    load(function (map) {
+      try { apply(map); } catch (e) {}
+      try {
+        sortCatalogByStock(map);
+        var grid = document.getElementById("catalog-grid");
+        if (grid) {
+          var t;
+          new MutationObserver(function () {
+            clearTimeout(t);
+            t = setTimeout(function () { sortCatalogByStock(map); }, 40);
+          }).observe(grid, { childList: true });
+        }
+      } catch (e) {}
+    });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

@@ -1,3 +1,24 @@
+
+// IRRP referral capture — remembers ?ref= / ?irrp= so referred orders can be attributed
+(function () {
+  var KEY = 'sb-irrp-ref', DAYS = 90;
+  function clean(v) { return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '').slice(0, 32); }
+  try {
+    var q = new URLSearchParams(window.location.search);
+    var code = clean(q.get('ref') || q.get('irrp'));
+    if (code) {
+      localStorage.setItem(KEY, JSON.stringify({ code: code, t: Date.now() }));
+    }
+  } catch (e) {}
+  window.sbReferral = function () {
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!raw || !raw.code) return '';
+      if (Date.now() - raw.t > DAYS * 864e5) { localStorage.removeItem(KEY); return ''; }
+      return raw.code;
+    } catch (e) { return ''; }
+  };
+})();
 /* Stacked Biologics — site chrome (mobile nav only; no external deps) */
 (function () {
   var toggle = document.querySelector('.nav-toggle');
@@ -121,6 +142,8 @@
               '<label class="co-field co-state"><span>State *</span><input name="state" autocomplete="address-level1" maxlength="2" placeholder="TX" required></label>' +
               '<label class="co-field co-zip"><span>ZIP *</span><input name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></label>' +
             '</div>' +
+            '<label class="co-field"><span>Referral code <i style="font-style:normal;opacity:.6;font-weight:400">(optional)</i></span>' +
+              '<input name="refcode" autocomplete="off" spellcheck="false" placeholder="e.g. JD01" maxlength="32" style="text-transform:uppercase"></label>' +
             '<p class="co-note">Research use only. By placing this order you confirm you are 21+ and a qualified researcher.</p>' +
           '</form>' +
           '<div class="cart-sent" hidden>' +
@@ -236,6 +259,14 @@
     render();
   }
 
+  function prefillRef() {
+    if (!coForm) return;
+    var el = coForm.querySelector('[name=refcode]');
+    if (!el || el.value) return;
+    var c = (window.sbReferral && window.sbReferral()) || '';
+    if (c) { el.value = c; el.setAttribute('data-from-link', '1'); }
+  }
+
   function goCheckout() {
     if (cart.length === 0) return;
     track('begin_checkout', { value: subtotal() });
@@ -247,6 +278,7 @@
     drawer.querySelector('.cart-send').hidden = false;
     drawer.querySelector('.cart-foot-note').hidden = false;
     fillReconBanner();
+    prefillRef();
   }
 
   function sendOrder() {
@@ -258,6 +290,8 @@
     var city = (coForm.querySelector('[name=city]').value || '').trim();
     var state = (coForm.querySelector('[name=state]').value || '').trim();
     var zip = (coForm.querySelector('[name=zip]').value || '').trim();
+    var refEl = coForm.querySelector('[name=refcode]');
+    var refcode = refEl ? (refEl.value || '').trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '').slice(0, 32) : '';
     var bad = false;
     var checks = {
       name: !!name,
@@ -289,21 +323,21 @@
             window.__sbAddrPass = geoAddr;
             noteEl.className = 'co-addr-note ok';
             noteEl.textContent = '\u2713 Address found: ' + results[0].display_name.slice(0, 90);
-            reallySend(name, email, addr);
+            reallySend(name, email, addr, refcode);
           } else {
             noteEl.className = 'co-addr-note warn';
             noteEl.textContent = 'Address not verified.';
-            showAddrPopup(geoAddr, function () { reallySend(name, email, addr); });
+            showAddrPopup(geoAddr, function () { reallySend(name, email, addr, refcode); });
           }
         })
         .catch(function () {
           if (sendBtn) sendBtn.disabled = false;
           window.__sbAddrPass = geoAddr;
-          reallySend(name, email, addr);
+          reallySend(name, email, addr, refcode);
         });
       return;
     }
-    reallySend(name, email, addr);
+    reallySend(name, email, addr, refcode);
   }
 
   function showAddrPopup(addrText, onUseAnyway) {
@@ -325,7 +359,8 @@
     pop.addEventListener('click', function (e) { if (e.target === pop) pop.remove(); });
   }
 
-  function reallySend(name, email, addr) {
+  function reallySend(name, email, addr, refcode) {
+    refcode = (refcode || (window.sbReferral && window.sbReferral()) || '').toUpperCase();
     var orderNo = 'SB-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.floor(Math.random() * 36).toString(36).toUpperCase();
     var total = money(subtotal());
 
@@ -341,6 +376,7 @@
       '\nSubtotal: ' + money(subtotal()) + '\n\n' +
       'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nShip to:\n' + addr + '\n\n' +
       'PAYMENT: Venmo @ProjectStacked \u2014 notes must include: ' + name + ' / ' + orderNo + '\n\n' +
+      (refcode ? 'REFERRED BY (IRRP): ' + refcode + '\n' + (window.sbReferral && window.sbReferral() === refcode ? '  (matched the referral link this visitor arrived on)' : '  (entered at checkout \u2014 verify against the partner list)') + '\n\n' : '') +
       'Research use only. Buyer confirms they are 21+ and a qualified researcher.';
 
     if (window.Tawk_API) {
@@ -366,6 +402,8 @@
       email: email,
       order_number: orderNo,
       shipping_address: addr,
+      irrp_referral: refcode || '',
+      irrp_link_code: (window.sbReferral && window.sbReferral()) || '',
       message: body
     };
     try {
