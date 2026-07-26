@@ -168,8 +168,45 @@
 
   window.sbReplayIntro = function () { showIntro(true); };
 
+
+  /* ---- Warm the page while the visitor reads the gate -------------------
+     Fetches every image the page will need (including lazy/below-fold and the
+     CSS backdrop) at low priority, so the site is already painted-ready the
+     moment they accept. Purely additive: failures are ignored. */
+  function warmAssets() {
+    if (window.__sbWarmed) return;
+    window.__sbWarmed = true;
+    var urls = [], seen = {};
+    function add(u) {
+      if (!u || seen[u] || u.indexOf("data:") === 0) return;
+      seen[u] = 1; urls.push(u);
+    }
+    add("bg-molecular.webp");
+    add("sb-mark.webp");
+    add("sb-wordmark.webp");
+    var imgs = document.querySelectorAll("img[src], img[data-src]");
+    for (var i = 0; i < imgs.length; i++) {
+      add(imgs[i].getAttribute("src") || imgs[i].getAttribute("data-src"));
+    }
+    var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1); };
+    var n = 0;
+    function next() {
+      if (n >= urls.length) return;
+      var u = urls[n++];
+      var im = new Image();
+      try { im.fetchPriority = "low"; } catch (e) {}
+      im.decoding = "async";
+      im.onload = im.onerror = function () { idle(next); };
+      im.src = u;
+    }
+    /* three parallel lanes — enough to use the connection, not enough to
+       starve the gate's own rendering */
+    next(); next(); next();
+  }
+
   function mountGate() {
     ensureStyle();
+    setTimeout(warmAssets, 60);
     var overlay = document.createElement("div");
     overlay.className = "sb-gate sb-gate-overlay";
     overlay.setAttribute("role", "dialog");
@@ -224,8 +261,15 @@
     exitBtn.addEventListener("click", function () { window.location.href = CONFIG.exitUrl; });
   }
 
+  /* Run heavy work (584 KB intro video, image prefetch) only after the page
+     has finished its own loading, so it never competes with first paint. */
+  function __sbAfterLoad(fn) {
+    if (document.readyState === 'complete') { setTimeout(fn, 120); return; }
+    window.addEventListener('load', function () { setTimeout(fn, 120); });
+  }
+
   function boot() {
-    if (gateAccepted) { showIntro(); return; }
+    if (gateAccepted) { __sbAfterLoad(function () { warmAssets(); showIntro(); }); return; }
     mountGate();
   }
 
