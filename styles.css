@@ -9,7 +9,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url('fonts/Inter-roman.var.woff2') format('woff2');
+  src: url('Inter-roman.var.woff2') format('woff2');
 }
 
 /* --------------------------------------------------------------------------
@@ -120,7 +120,7 @@ body::before {
   pointer-events: none;
   background-image:
     linear-gradient(180deg, rgba(6,13,22,0.5), rgba(6,13,22,0.62)),
-    url('../bg-molecular.webp');
+    url('bg-molecular.webp');
   background-size: cover, cover;
   background-position: center, center;
   background-repeat: no-repeat, no-repeat;
@@ -402,7 +402,7 @@ body.nav-open .mobile-nav { display: flex; }
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background-image: url('brand/molecule-bg.svg');
+  background-image: url('molecule-bg.svg');
   background-repeat: no-repeat;
   background-position: 108% 20%;
   background-size: min(720px, 70vw) auto;
@@ -1045,7 +1045,7 @@ a.product-card:hover h3 { color: var(--brand); }
   #catalog-grid .product-card .tag { display: none; }
   #catalog-grid .product-card .pc-icon { display: none; }
   #catalog-grid .product-card h3 { font-size: 1rem; line-height: 1.2; }
-  #catalog-grid .product-card .pc-cat { font-size: 0.6rem; }
+  #catalog-grid .product-card .pc-cat { font-size: 0.72rem; }
   #catalog-grid .product-card .pc-top { margin-bottom: 10px; }
   #catalog-grid .product-card .pc-foot { margin-top: 12px; padding-top: 10px; flex-direction: column; gap: 6px; }
   #catalog-grid .pc-price { font-size: 1.05rem; }
@@ -1327,6 +1327,11 @@ a.product-card:hover h3 { color: var(--brand); }
 @media (pointer: coarse) {
   .nav-links a, .mobile-nav a, .foot-links a { padding-block: 10px; }
   .faq-item summary { min-height: 52px; }
+  /* keep the dot small but give it a real finger-sized hit area */
+  .cc-dots { gap: 0; }
+  .cc-dot { padding: 16px; background-clip: content-box; }
+  .cf-chip { min-height: 44px; }
+  .rel-nav { width: 44px; height: 44px; }
 }
 /* Mobile density: less text, tighter rhythm */
 @media (max-width: 768px) {
@@ -1429,6 +1434,10 @@ a.product-card:hover h3 { color: var(--brand); }
 
 /* Research library page */
 .lit-tools { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+/* the chip row is a horizontal scroller; as a column flex item it must be
+   allowed to shrink, or it forces the whole page wider than the viewport */
+.lit-tools { width: 100%; }
+.lit-tools > .cat-filter { align-self: stretch; min-width: 0; max-width: 100%; }
 .lit-search { width: 100%; max-width: 440px; padding: 12px 18px; border-radius: 999px; background: var(--ink-850); border: 1px solid var(--line); color: var(--on-dark); font: inherit; font-size: 0.94rem; text-align: center; }
 .lit-search::placeholder { color: var(--subtle); }
 .lit-search:focus { outline: none; border-color: var(--brand); }
@@ -1511,7 +1520,7 @@ a.product-card:hover h3 { color: var(--brand); }
     height: 100%;
     background-image:
       linear-gradient(rgba(6,13,22,0.48), rgba(6,13,22,0.48)),
-      url('../bg-molecular.webp');
+      url('bg-molecular.webp');
     background-size: 100% 100%, auto 100vh;
     background-position: 0 0, left 30% top;
     background-repeat: no-repeat, repeat-y;
@@ -1597,7 +1606,7 @@ a.product-card:hover h3 { color: var(--brand); }
 .rel-nav:disabled { opacity: 0.3; cursor: default; }
 @media (max-width: 700px) {
   .related-card { flex-basis: calc((100% - 14px) / 2); }
-  .rel-nav { width: 32px; height: 32px; }
+  .rel-nav { width: 44px; height: 44px; }
 }
 @media (max-width: 460px) { .related-card { flex-basis: 78%; } }
 .related-card .rc-name { padding: 12px 14px 0; font-weight: 600; color: var(--on-dark); font-size: 0.95rem; }
@@ -2178,7 +2187,7 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
   .specs-table tr:last-child { border-bottom: none; }
   .specs-table th, .specs-table td { display: block; min-width: 0; padding: 0; border: none; }
   .specs-table th {
-    font-size: 0.68rem; letter-spacing: 0.09em; text-transform: uppercase;
+    font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase;
     font-weight: 640; color: var(--muted); opacity: 0.78; margin-bottom: 4px;
   }
   .specs-table td { color: var(--on-dark); }

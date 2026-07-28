@@ -1,10 +1,22 @@
 # Stacked Biologics
 # Search engines welcome
 User-agent: Googlebot
+Disallow: /bpc-157-coa-sxfyr7k.pdf
+Disallow: /cjc-1295-coa-h5zyv53.pdf
+Disallow: /ghk-cu-coa-pus7spj.pdf
 Disallow: /glp3-rt-coa-dx7nhvr.pdf
+Disallow: /motsc-coa-6c88wv9.pdf
+Disallow: /ss-31-coa-p28qhax.pdf
+Disallow: /tb-500-coa-5zpyf54.pdf
 Allow: /
 User-agent: Bingbot
+Disallow: /bpc-157-coa-sxfyr7k.pdf
+Disallow: /cjc-1295-coa-h5zyv53.pdf
+Disallow: /ghk-cu-coa-pus7spj.pdf
 Disallow: /glp3-rt-coa-dx7nhvr.pdf
+Disallow: /motsc-coa-6c88wv9.pdf
+Disallow: /ss-31-coa-p28qhax.pdf
+Disallow: /tb-500-coa-5zpyf54.pdf
 Allow: /
 
 # Block AI / LLM scrapers and data harvesters
@@ -51,7 +63,13 @@ Disallow: /
 
 # Everyone else: allowed, but no admin/asset scraping
 User-agent: *
+Disallow: /bpc-157-coa-sxfyr7k.pdf
+Disallow: /cjc-1295-coa-h5zyv53.pdf
+Disallow: /ghk-cu-coa-pus7spj.pdf
 Disallow: /glp3-rt-coa-dx7nhvr.pdf
+Disallow: /motsc-coa-6c88wv9.pdf
+Disallow: /ss-31-coa-p28qhax.pdf
+Disallow: /tb-500-coa-5zpyf54.pdf
 Allow: /
 Disallow: /assets/
 

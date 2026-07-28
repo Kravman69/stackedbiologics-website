@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <link rel="dns-prefetch" href="https://embed.tawk.to">
 <link rel="dns-prefetch" href="https://api.web3forms.com">
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Inter-roman.var.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="Inter-roman.var.woff2" crossorigin>
 <link rel="preload" as="image" href="full-line-v3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="sb-mark.webp">
 <link rel="preload" as="image" href="sb-wordmark.webp">
@@ -36,10 +36,10 @@
 <meta property="og:description" content="Laboratory research compounds and peptides with documented identity data.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.stackedbiologics.com/">
-<link rel="stylesheet" href="assets/styles.css">
-<script src="assets/age-gate.js" defer></script>
-<script src="assets/analytics.js" defer></script>
-<script src="assets/stock.js" defer></script>
+<link rel="stylesheet" href="styles.css">
+<script src="age-gate.js" defer></script>
+<script src="analytics.js" defer></script>
+<script src="stock.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Stacked Biologics","url":"https://www.stackedbiologics.com/","logo":"https://www.stackedbiologics.com/sb-mark.webp","email":"info@stackedbiologics.com","address":{"@type":"PostalAddress","addressRegion":"UT","addressCountry":"US"},"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"info@stackedbiologics.com","areaServed":"US","hoursAvailable":"Mo-Sa 09:00-20:00"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I place an order?","acceptedAnswer":{"@type":"Answer","text":"Add compounds to your cart and check out with your name and shipping address. You’ll get an order number right away, then pay by Venmo or Cash App. Full steps are on the how to order page."}},{"@type":"Question","name":"How do I pay?","acceptedAnswer":{"@type":"Answer","text":"Payment is by Venmo to @ProjectStacked. At checkout you get a QR code and an order number — add your name and order number in the Venmo notes so we can match your payment. We ship once payment clears."}},{"@type":"Question","name":"How much do compounds cost, and are there discounts?","acceptedAnswer":{"@type":"Answer","text":"Prices are listed on each product page, with multi-buy discounts of up to 20% off. Enter your email on any product page to unlock member pricing across every compound."}},{"@type":"Question","name":"How fast do you ship, and from where?","acceptedAnswer":{"@type":"Answer","text":"Orders are processed within 1 business day and ship directly from our warehouse in Utah Valley with full tracking and a batch ID on every shipment. Standard delivery is 2-day. We currently ship within the United States only."}},{"@type":"Question","name":"What if my order arrives damaged, wrong, or is lost?","acceptedAnswer":{"@type":"Answer","text":"Contact info@stackedbiologics.com with your order number and batch ID within 7 days and we’ll replace or refund it. Full terms are on our shipping & returns page."}},{"@type":"Question","name":"Are the compounds third-party tested?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every lot is third-party tested by HPLC. Batch testing documentation is published on our lab results page."}},{"@type":"Question","name":"How should materials be stored?","acceptedAnswer":{"@type":"Answer","text":"Each compound page includes storage notes appropriate to its form (lyophilized solid, solution, or aqueous vehicle). Follow your institution’s chemical hygiene and storage procedures."}},{"@type":"Question","name":"Are these products for human use?","acceptedAnswer":{"@type":"Answer","text":"No. All Stacked Biologics products are sold strictly for research and laboratory use only. They are not for human consumption and are not a drug, cosmetic, or dietary supplement. See the full disclaimer."}},{"@type":"Question","name":"Who can purchase from Stacked Biologics?","acceptedAnswer":{"@type":"Answer","text":"Qualified researchers and institutions. By purchasing, the buyer represents that materials will be handled under appropriate laboratory controls and will not be redistributed for personal, cosmetic, dietary, or clinical use."}}]}</script>
 </head>
@@ -177,12 +177,39 @@
 </section>
 
 <!-- Bundles -->
+<section class="section tight" id="values">
+  <div class="container narrow">
+    <div class="section-head center">
+      <span class="eyebrow">What we're built on</span>
+      <h2>A short list, on purpose</h2>
+      <p>We carry fewer compounds than most suppliers, and group them deliberately. Three principles decide what makes the list.</p>
+    </div>
+    <div class="grid cols-3">
+      <article class="card">
+        <h3>Curated, not comprehensive</h3>
+        <p>A deliberately small Core Compound List. Each compound is selected for its documented research history and a defined role within a broader research model &mdash; not to pad a catalog.</p>
+        <p><a class="link-arrow" href="about.html#focused">Why we keep it focused</a></p>
+      </article>
+      <article class="card">
+        <h3>Studied as frameworks</h3>
+        <p>Complex biological systems rarely operate through a single pathway. Our stacks group compounds so related mechanisms can be evaluated together rather than in isolation.</p>
+        <p><a class="link-arrow" href="about.html#stacked-approach">Our research philosophy</a></p>
+      </article>
+      <article class="card">
+        <h3>Knowns and unknowns, stated</h3>
+        <p>Listings lead with public identity data and published research context. Where the literature is thin, we say so &mdash; we don't invent conclusions or exaggerate findings.</p>
+        <p><a class="link-arrow" href="research.html">Read the literature context</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="section section--alt" id="bundles">
   <div class="container">
     <div class="section-head center">
       <span class="eyebrow">Save more</span>
       <h2>Research stacks</h2>
-      <p>Three tiers of the Recomp stack plus focused pairings &mdash; every stack ships with the BAC solution to reconstitute it, free.</p>
+      <p>Compounds grouped so related mechanisms can be studied together. Three tiers of the Recomp stack plus focused pairings &mdash; every stack ships with the BAC solution to reconstitute it, free.</p>
     </div>
     <div class="bundle-grid">
       <div class="bundle-card" data-stack="stack-ultimate.html" style="border:3px solid #c9a227;box-sizing:border-box;cursor:pointer">
@@ -577,7 +604,7 @@
   </div>
 </footer>
 
-<script src="assets/app.js" defer></script>
+<script src="app.js" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
