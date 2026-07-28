@@ -9,7 +9,7 @@
    Fails silent: if the sheet is unreachable, nothing changes and the site
    behaves exactly as it does today (never blocks a sale on a network error).
 
-   INSTALL:  <script src="stock.js" defer></script>
+   INSTALL:  <script src="assets/stock.js" defer></script>
    ========================================================================== */
 (function () {
   "use strict";
@@ -22,12 +22,16 @@
   var LOW_DEFAULT = 3;
 
   var BUNDLES = {
-    "deluxe-bundle":    ["glp3-rt40", "enclomiphene", "klow", "ss31-10", "cjc-1295-ipamorelin", "bac-water"],
-    "standard-bundle":  ["glp3-rt40", "enclomiphene", "cjc-1295-ipamorelin", "bac-water"],
-    "sunset-bundle":    ["mt1-10", "ghk-cu", "bac-water"],
-    "nootropic-bundle": ["semax-10", "selank-10", "bac-water"],
-    "mito-bundle":      ["ss31-10", "motsc-10", "bac-water"]
+    "ultimate":   ["glp3-rt40", "cjc-1295-ipamorelin", "wolverine-blend", "ghk-cu-powder", "mt1-10", "bac-water-10ml"],
+    "glow":       ["wolverine-blend", "ghk-cu-powder", "bac-water-10ml"],
+    "deluxe":     ["glp3-rt40", "cjc-1295-ipamorelin", "wolverine-blend", "bac-water-10ml"],
+    "basic":      ["glp3-rt40", "cjc-1295-ipamorelin", "bac-water"],
+    "sunset":     ["mt1-10", "ghk-cu-powder", "bac-water-10ml"],
+    "nootropic":  ["semax-10", "selank-10", "bac-water-10ml"],
+    "mito":       ["ss31-10", "motsc-10", "bac-water"]
   };
+
+  var ADDONS = { "encl-addon": "enclomiphene", "mt1-addon": "mt1-10" };
 
   var css =
     ".sb-stock{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 'Inter',system-ui,sans-serif;" +
@@ -39,7 +43,7 @@
     ".sb-stock-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;}" +
     ".pc-photo .sb-stock{position:absolute;top:10px;left:10px;z-index:2;backdrop-filter:blur(6px);}" +
     ".product-card .pc-photo{position:relative;}" +
-    ".product-card.sb-card-out .pc-photo img{opacity:.45;filter:grayscale(.6);}" +
+    ".product-card.sb-card-out .pc-photo img{opacity:.72;}" +
     ".order-btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.4);}";
 
   function ensureStyle() {
@@ -165,7 +169,11 @@
     var seen = {};
     Array.prototype.forEach.call(btns, function (btn) {
       var code = String(btn.getAttribute("data-id") || "").trim().toLowerCase();
-      var rec = map[code];
+      var rec = map[code] || map[ADDONS[code] || ""] || null;
+      if (!rec && code.indexOf("bundle-") === 0) {
+        var bk = code.slice(7);
+        if (BUNDLES[bk]) rec = { state: bundleState(BUNDLES[bk], map), qty: null };
+      }
       if (!rec) return;
       if (rec.state === "out") {
         btn.disabled = true;
@@ -204,7 +212,8 @@
       var state = null, qty = null;
 
       var img = photo.querySelector("img");
-      var key = img ? (img.getAttribute("src") || "").split("/").pop().replace(/\.(webp|png|jpe?g)$/i, "") : "";
+      var key = card.getAttribute("data-bundle") ||
+        (img ? (img.getAttribute("src") || "").split("/").pop().replace(/\.(webp|png|jpe?g)$/i, "") : "");
       if (BUNDLES[key]) {
         state = bundleState(BUNDLES[key], map);
       } else {
@@ -218,6 +227,8 @@
   }
 
 
+  var sorting = false;
+
   /* Catalog: float available products to the top, sold-out to the bottom,
      preserving the curated order within each group. Re-applied whenever the
      built-in sort or filter re-renders. */
@@ -228,19 +239,29 @@
     function stateOf(card) {
       var photo = card.querySelector(".pc-photo");
       var img = photo && photo.querySelector("img");
-      var key = img ? (img.getAttribute("src") || "").split("/").pop().replace(/\.(webp|png|jpe?g)$/i, "") : "";
+      var key = card.getAttribute("data-bundle") ||
+        (img ? (img.getAttribute("src") || "").split("/").pop().replace(/\.(webp|png|jpe?g)$/i, "") : "");
       if (BUNDLES[key]) return bundleState(BUNDLES[key], map);
       var code = codeFromHref(card.getAttribute("href"));
       return code && map[code] ? map[code].state : "in";
     }
     var cards = Array.prototype.slice.call(grid.querySelectorAll("a.product-card"));
     cards.forEach(function (c, i) { if (!c.hasAttribute("data-order")) c.setAttribute("data-order", i); });
-    cards.sort(function (a, b) {
+    var sorted = cards.slice().sort(function (a, b) {
       var d = rank[stateOf(a)] - rank[stateOf(b)];
       if (d !== 0) return d;
       return (+a.getAttribute("data-order")) - (+b.getAttribute("data-order"));
     });
-    cards.forEach(function (c) { grid.appendChild(c); });
+    /* Only touch the DOM when the order actually changes. Re-appending nodes on
+       every observed mutation used to re-trigger the observer, which cancelled
+       in-flight clicks (links appeared dead) and dropped :hover mid-interaction. */
+    var same = sorted.length === cards.length && sorted.every(function (c, i) { return c === cards[i]; });
+    if (same) return;
+    sorting = true;
+    var frag = document.createDocumentFragment();
+    sorted.forEach(function (c) { frag.appendChild(c); });
+    grid.appendChild(frag);
+    setTimeout(function () { sorting = false; }, 0);
   }
 
   function boot() {
@@ -252,6 +273,7 @@
         if (grid) {
           var t;
           new MutationObserver(function () {
+            if (sorting) return;
             clearTimeout(t);
             t = setTimeout(function () { sortCatalogByStock(map); }, 40);
           }).observe(grid, { childList: true });

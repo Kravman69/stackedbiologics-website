@@ -1,8 +1,10 @@
 # Stacked Biologics
 # Search engines welcome
 User-agent: Googlebot
+Disallow: /glp3-rt-coa-dx7nhvr.pdf
 Allow: /
 User-agent: Bingbot
+Disallow: /glp3-rt-coa-dx7nhvr.pdf
 Allow: /
 
 # Block AI / LLM scrapers and data harvesters
@@ -49,6 +51,7 @@ Disallow: /
 
 # Everyone else: allowed, but no admin/asset scraping
 User-agent: *
+Disallow: /glp3-rt-coa-dx7nhvr.pdf
 Allow: /
 Disallow: /assets/
 

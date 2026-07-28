@@ -131,6 +131,7 @@
             '<div class="co-steps"><span class="co-step on">1 &middot; Shipping</span><span class="co-step">2 &middot; Pay</span></div>' +
             '<ul class="co-trust"><li>US-based</li><li>Third-party tested</li><li>Ships in 2 days</li><li>Secure manual payment</li></ul>' +
             '<div class="co-recon" hidden></div>' +
+            '<div class="co-addon" hidden></div>' +
             '<p class="co-eyebrow">Where should we ship it?</p>' +
             '<p class="co-lede">No payment is taken on this screen. Next you\u2019ll pay by Venmo \u2014 we only ship after your payment clears.</p>' +
             '<label class="co-field"><span>Full name *</span><input name="name" autocomplete="name" required></label>' +
@@ -202,21 +203,44 @@
   }
 
   var LYO_IDS = ['glp3-rt40','motsc-10','selank-10','semax-10','ss31-10','mt1-10','ghk-cu-powder','cjc-1295-ipamorelin'];
+  var BAC10_COVERS = 4;
   function reconNeed() {
     var lyo = cart.reduce(function (s, i) { return s + (LYO_IDS.indexOf(i.id) >= 0 ? i.qty : 0) + ((i.lyo || 0) * i.qty); }, 0);
-    var bacItem = find('bac-water');
-    return lyo - (bacItem ? bacItem.qty : 0);
+    var b3 = find('bac-water'), b10 = find('bac-water-10ml');
+    return lyo - (b3 ? b3.qty : 0) - (b10 ? b10.qty * BAC10_COVERS : 0);
   }
-  function addBac(n) { add('bac-water', 'Bacteriostatic Water \u2014 3 mL', 8, '3 mL vial', null, 0, n); }
+  function addBac(n) { add('bac-water', 'Bacteriostatic Water \u2014 3 mL', 9, '3 mL vial', null, 0, n); }
+  function addBac10(n) { add('bac-water-10ml', 'BAC Solution \u2014 10 mL', 19, '10 mL vial \u00b7 up to 4 vials', null, 0, n); }
+  var ALT_BTN = 'background:none;border:1px solid rgba(201,162,39,.4);color:#c9a227;border-radius:9px;padding:8px 12px;font:600 12px/1.2 inherit;letter-spacing:.02em;cursor:pointer';
+  function suggestHTML(lead) {
+    var need = reconNeed(), tens = Math.ceil(need / BAC10_COVERS), big = need > 1;
+    return '<div class="cs-txt"><b>Don\u2019t forget reconstitution solution</b><span>' + lead +
+        ' One 10 mL vial reconstitutes up to ' + BAC10_COVERS + ' vials, depending on the compound.</span></div>' +
+      '<div class="cs-btns" style="display:flex;flex-direction:column;gap:6px">' +
+        (big
+          ? '<button type="button" class="cs-add" data-bac="10">+ Add ' + tens + ' \u00d7 10 mL BAC</button>' +
+            '<button type="button" data-bac="3" style="' + ALT_BTN + '">or ' + need + ' \u00d7 3 mL instead</button>'
+          : '<button type="button" class="cs-add" data-bac="10">+ Add 10 mL BAC</button>' +
+            '<button type="button" data-bac="3" style="' + ALT_BTN + '">or a single 3 mL vial</button>') +
+      '</div>';
+  }
+  function wireSuggest(box, after) {
+    var need = reconNeed(), tens = Math.ceil(need / BAC10_COVERS);
+    Array.prototype.forEach.call(box.querySelectorAll('[data-bac]'), function (b) {
+      b.onclick = function () {
+        if (b.getAttribute('data-bac') === '10') addBac10(tens); else addBac(need);
+        if (after) after();
+      };
+    });
+  }
   function renderSuggest() {
     if (!cartView) return;
     var box = cartView.querySelector('.cart-suggest');
     var need = reconNeed();
     if (need > 0) {
       if (!box) { box = document.createElement('div'); box.className = 'cart-suggest'; listEl.insertAdjacentElement('afterend', box); }
-      box.innerHTML = '<div class="cs-txt"><b>Don\u2019t forget reconstitution solution</b><span>Lyophilized (freeze-dried) compounds must be reconstituted \u2014 add ' + need + ' \u00d7 bacteriostatic water (3 mL), one per vial.</span></div>' +
-        '<button type="button" class="cs-add">+ Add ' + need + ' \u00d7 BAC</button>';
-      box.querySelector('.cs-add').onclick = function () { addBac(need); };
+      box.innerHTML = suggestHTML('Lyophilized (freeze-dried) compounds must be reconstituted \u2014 you have ' + need + ' vial' + (need > 1 ? 's' : '') + ' with no solution.');
+      wireSuggest(box);
     } else if (box) { box.remove(); }
   }
   function fillReconBanner() {
@@ -225,11 +249,69 @@
     var need = reconNeed();
     if (need > 0) {
       el.hidden = false;
-      el.innerHTML = '<div class="cs-txt"><b>Don\u2019t forget reconstitution solution</b><span>Your order has ' + need + ' lyophilized vial' + (need > 1 ? 's' : '') + ' with no bacteriostatic water. Add ' + need + ' \u00d7 BAC (3 mL) to reconstitute \u2014 one per vial.</span></div>' +
-        '<button type="button" class="cs-add">+ Add ' + need + ' \u00d7 BAC</button>';
-      el.querySelector('.cs-add').onclick = function () { addBac(need); fillReconBanner(); };
+      el.innerHTML = suggestHTML('Your order has ' + need + ' lyophilized vial' + (need > 1 ? 's' : '') + ' with no bacteriostatic water.');
+      wireSuggest(el, fillReconBanner);
     } else { el.hidden = true; el.innerHTML = ''; }
   }
+
+  var ENCL_ADDON = { id: 'encl-addon', name: 'Enclomiphene \u2014 stack add-on (15% off)', price: 76, unit: 'stack add-on', full: 89,
+    blurb: 'Suggested pairing \u2014 most protocols running a recomp stack add it to cover the endogenous-testosterone arm. Oral solution, no reconstitution needed.', owns: 'enclomiphene' };
+  var MT1_ADDON = { id: 'mt1-addon', name: 'Melanotan 1 \u2014 stack add-on (10% off)', price: 44, unit: 'stack add-on', full: 49,
+    blurb: 'For advanced skin-pigmentation research.', owns: 'mt1-10' };
+  var MT1_STACKS = ['bundle-deluxe', 'bundle-basic'];
+  var GHKCU_ADDON = { id: 'ghkcu-addon', name: 'GHK-Cu aqueous \u2014 stack add-on (10% off)', price: 41, unit: 'stack add-on', full: 45,
+    blurb: 'Copper peptide in solution, for skin, collagen, and tissue-repair research.', owns: 'ghk-cu' };
+  var GHKCU_STACKS = ['bundle-nootropic'];
+  var WOLV_ADDON = { id: 'wolv-addon', name: 'Wolverine Blend \u2014 stack add-on (10% off)', price: 71, unit: 'stack add-on', full: 79,
+    blurb: 'BPC-157 + TB-500 for tissue-repair research \u2014 with the GHK-Cu in this stack it makes the GLOW pairing.', owns: 'wolverine-blend' };
+  var WOLV_STACKS = ['bundle-sunset'];
+  var ENCL_STACKS = ['bundle-ultimate', 'bundle-deluxe', 'bundle-basic', 'bundle-mito'];
+  function hasStack() {
+    for (var i = 0; i < cart.length; i++) if (ENCL_STACKS.indexOf(cart[i].id) > -1) return true;
+    return false;
+  }
+  function addFromCheckout(a) {
+    var it = find(a.id);
+    if (it) it.qty += 1;
+    else cart.push({ id: a.id, name: a.name, price: a.price, unit: a.unit, qty: 1, tiers: null, over: 0, lyo: 0 });
+    track('add_to_cart', { item_id: a.id, item_name: a.name });
+    save(); render(); fillAddonBanner(); fillReconBanner();
+  }
+  function hasAnyOf(ids) {
+    for (var i = 0; i < cart.length; i++) if (ids.indexOf(cart[i].id) > -1) return true;
+    return false;
+  }
+  function offerFor(a, gate) {
+    if (gate && !hasAnyOf(gate)) return null;
+    if (find(a.id) || find(a.owns)) return null;
+    return a;
+  }
+  function fillAddonBanner() {
+    var el = drawer && drawer.querySelector('.co-addon');
+    if (!el) return;
+    var offers = [];
+    var e = offerFor(ENCL_ADDON, ENCL_STACKS); if (e) offers.push(e);
+    var m = offerFor(MT1_ADDON, MT1_STACKS); if (m) offers.push(m);
+    var g = offerFor(GHKCU_ADDON, GHKCU_STACKS); if (g) offers.push(g);
+    var w = offerFor(WOLV_ADDON, WOLV_STACKS); if (w) offers.push(w);
+    if (!offers.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = offers.map(function (a, i) {
+      return '<div class="co-addon-row"' + (i ? ' style="margin-top:10px"' : '') + '>' +
+        '<div class="cs-txt"><b>Add ' + a.name.split(' \u2014')[0] + ' to this stack \u2014 ' + Math.round((1 - a.price / a.full) * 100) + '% off</b>' +        '<span>' + a.blurb + ' $' + a.full + ' on its own, $' + a.price + ' with a stack.</span></div>' +
+        '<button type="button" class="cs-add" data-addon="' + a.id + '">+ Add for $' + a.price + '</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('[data-addon]'), function (btn) {
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-addon');
+        addFromCheckout(id === MT1_ADDON.id ? MT1_ADDON : id === GHKCU_ADDON.id ? GHKCU_ADDON : id === WOLV_ADDON.id ? WOLV_ADDON : ENCL_ADDON);
+      };
+    });
+  }
+
+  var SHIP_FLAT = 13.99, SHIP_FREE_AT = 150;
+  function shipping() { return cart.length === 0 || subtotal() >= SHIP_FREE_AT ? 0 : SHIP_FLAT; }
+  function orderTotal() { return subtotal() + shipping(); }
 
   function render() {
     var n = count();
@@ -238,8 +320,24 @@
     listEl.innerHTML = cart.map(lineHTML).join('');
     emptyEl.hidden = cart.length > 0;
     renderSuggest();
-    subEl.textContent = money(subtotal());
-    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=150, st=subtotal(); if(cart.length===0){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 You\u2019ve unlocked <b>free US shipping</b>'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away from free US shipping'; } })();
+    subEl.textContent = money(orderTotal());
+    (function () {
+      var row = drawer.querySelector('.cart-subtotal');
+      if (!row) return;
+      var note = drawer.querySelector('.cart-ship-note');
+      if (!note) {
+        note = document.createElement('p');
+        note.className = 'cart-ship-note';
+        note.style.cssText = 'margin:2px 0 8px;font-size:12px;color:#aeb7c4;text-align:right';
+        row.insertAdjacentElement('afterend', note);
+      }
+      if (cart.length === 0) { note.hidden = true; return; }
+      note.hidden = false;
+      note.innerHTML = shipping() === 0
+        ? 'Includes <b style="color:#5fbe8b">free US shipping</b>'
+        : 'Includes ' + money(SHIP_FLAT) + ' US shipping \u2014 free over ' + money(SHIP_FREE_AT);
+    })();
+    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 You\u2019ve unlocked <b>free US shipping</b>'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away from free US shipping'; } })();
     var checkoutBtn = drawer.querySelector('.cart-checkout');
     if (checkoutBtn && !coViewOpen() && !sentOpen()) checkoutBtn.disabled = cart.length === 0;
   }
@@ -278,6 +376,7 @@
     drawer.querySelector('.cart-send').hidden = false;
     drawer.querySelector('.cart-foot-note').hidden = false;
     fillReconBanner();
+    fillAddonBanner();
     prefillRef();
   }
 
@@ -362,20 +461,24 @@
   function reallySend(name, email, addr, refcode) {
     refcode = (refcode || (window.sbReferral && window.sbReferral()) || '').toUpperCase();
     var orderNo = 'SB-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.floor(Math.random() * 36).toString(36).toUpperCase();
-    var total = money(subtotal());
+    var shipCost = shipping();
+    var total = money(orderTotal());
 
     var lines = cart.map(function (i) {
       return '  \u2022 ' + i.name + '  \u00d7 ' + i.qty + '   = ' + money(lineTotal(i));
     }).join('\n');
     var recapHtml = '<div class="pay-recap"><div class="pay-recap-title">Your order</div>' +
       cart.map(function (i) { return '<div class="pay-recap-row"><span>' + esc(i.name) + ' \u00d7 ' + i.qty + '</span><span>' + money(lineTotal(i)) + '</span></div>'; }).join('') +
-      '<div class="pay-recap-row pay-recap-total"><span>Subtotal</span><span>' + total + '</span></div></div>';
+      '<div class="pay-recap-row"><span>US shipping</span><span>' + (shipCost ? money(shipCost) : 'FREE') + '</span></div>' +
+      '<div class="pay-recap-row pay-recap-total"><span>Total due</span><span>' + total + '</span></div></div>';
     var rule = '----------------------------------------';
     var body =
       'NEW ORDER ' + orderNo + ' \u2014 Stacked Biologics\n' + rule + '\n' + lines + '\n' + rule +
-      '\nSubtotal: ' + money(subtotal()) + '\n\n' +
+      '\nSubtotal: ' + money(subtotal()) +
+      '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE (order over ' + money(SHIP_FREE_AT) + ')') +
+      '\nTOTAL DUE: ' + total + '\n\n' +
       'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nShip to:\n' + addr + '\n\n' +
-      'PAYMENT: Venmo @ProjectStacked \u2014 notes must include: ' + name + ' / ' + orderNo + '\n\n' +
+      'PAYMENT: Venmo @ProjectStacked or Cash App $ProjectStacked \u2014 notes must include: ' + name + ' / ' + orderNo + '\n\n' +
       (refcode ? 'REFERRED BY (IRRP): ' + refcode + '\n' + (window.sbReferral && window.sbReferral() === refcode ? '  (matched the referral link this visitor arrived on)' : '  (entered at checkout \u2014 verify against the partner list)') + '\n\n' : '') +
       'Research use only. Buyer confirms they are 21+ and a qualified researcher.';
 
@@ -383,14 +486,14 @@
       try {
         if (typeof window.Tawk_API.setAttributes === 'function') window.Tawk_API.setAttributes({ name: name, email: email }, function () {});
         if (typeof window.Tawk_API.addEvent === 'function') window.Tawk_API.addEvent('order-submitted', {
-          items: String(count()), subtotal: money(subtotal()), name: name, email: email,
+          items: String(count()), subtotal: money(subtotal()), total: total, name: name, email: email,
           summary: cart.map(function (i) { return i.name + ' x' + i.qty; }).join('; '), address: addr
         }, function () {});
       } catch (ex) {}
     }
     var copied = false;
     try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(body).then(function(){ copied = true; }).catch(function(){}); } } catch (ex) {}
-    var subject = 'New order ' + orderNo + ' \u2014 ' + name + ' (' + count() + ' item' + (count() === 1 ? '' : 's') + ', ' + money(subtotal()) + ')';
+    var subject = 'New order ' + orderNo + ' \u2014 ' + name + ' (' + count() + ' item' + (count() === 1 ? '' : 's') + ', ' + total + ')';
 
     // Order to info@ via Web3Forms (reliable); receipt to customer via FormSubmit autoresponse (best-effort).
     var sentOk = false;
@@ -411,7 +514,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ _subject: subject + ' (receipt copy)', _captcha: 'false',
-          _autoresponse: 'Thanks for your order with Stacked Biologics!\n\nYOUR ORDER NUMBER: ' + orderNo + '\n\nTO PAY: Venmo @ProjectStacked \u2014 put your name (' + name + ') and order number (' + orderNo + ') in the Venmo payment notes.\nPay here: https://www.paypal.com/qrcodes/venmocs/f33c0f30-84b1-42a4-8f05-6f88e7670e8b\n\nWe confirm payment and ship within 1 business day (2-day tracked delivery).\n\n' + body,
+          _autoresponse: 'Thanks for your order with Stacked Biologics!\n\nYOUR ORDER NUMBER: ' + orderNo + '\n\nTO PAY \u2014 choose either:\n  \u2022 Venmo: @ProjectStacked \u2014 https://venmo.com/u/ProjectStacked\n  \u2022 Cash App: $ProjectStacked \u2014 https://cash.app/$ProjectStacked\n\nPut your name (' + name + ') and order number (' + orderNo + ') in the payment note so we can match it.\n\nWe confirm payment and ship within 1 business day (2-day tracked delivery).\n\n' + body,
           _replyto: email, email: email, order: body })
       });
     } catch (ex) {}
@@ -438,17 +541,22 @@
           recapHtml +
           '<p class="venmo-amt">Amount due<br><b>' + total + '</b></p>' +
           '<p class="venmo-order">Order <b>' + orderNo + '</b></p>' +
-          '<a class="btn btn-primary pay-cta" href="https://www.paypal.com/qrcodes/venmocs/f33c0f30-84b1-42a4-8f05-6f88e7670e8b" target="_blank" rel="noopener">Step 1 \u2014 Pay ' + total + ' with Venmo \u2192</a>' +
-          '<p class="venmo-hint">or scan the code:</p>' +
+          '<p class="venmo-hint"><b>Step 1 \u2014 pay with Venmo or Cash App</b></p>' +
+          '<a class="btn btn-primary pay-cta" href="https://www.paypal.com/qrcodes/venmocs/f33c0f30-84b1-42a4-8f05-6f88e7670e8b" target="_blank" rel="noopener">Pay ' + total + ' with Venmo \u2192</a>' +
+          '<a class="btn btn-primary pay-cta" style="background:#00d54b;color:#04240f;margin-top:8px" href="https://cash.app/$ProjectStacked" target="_blank" rel="noopener">Pay ' + total + ' with Cash App \u2192</a>' +
+          '<p class="venmo-hint">or scan the Venmo code:</p>' +
           '<a href="https://www.paypal.com/qrcodes/venmocs/f33c0f30-84b1-42a4-8f05-6f88e7670e8b" target="_blank" rel="noopener"><img src="venmo-qr.png" alt="Venmo QR code for @ProjectStacked" class="venmo-qr"></a>' +
-          '<a class="venmo-link" href="https://venmo.com/u/ProjectStacked" target="_blank" rel="noopener">Open @ProjectStacked in the Venmo app \u2192</a>' +
-          '<div class="pay-note-box"><b>Step 2 \u2014 paste this into the Venmo notes:</b>' +
+          '<div class="pay-handles" style="display:flex;flex-direction:column;gap:6px;margin:10px 0 0;font-size:.92rem">' +
+            '<a class="venmo-link" href="https://venmo.com/u/ProjectStacked" target="_blank" rel="noopener">Venmo \u2014 @ProjectStacked \u2192</a>' +
+            '<a class="venmo-link" href="https://cash.app/$ProjectStacked" target="_blank" rel="noopener">Cash App \u2014 $ProjectStacked \u2192</a>' +
+          '</div>' +
+          '<div class="pay-note-box"><b>Step 2 \u2014 paste this into the payment note:</b>' +
             '<div class="pay-copy-row"><code class="pay-copy-text">' + esc(name) + ' \u2014 ' + orderNo + '</code>' +
             '<button type="button" class="pay-copy-btn" data-copy="' + esc(name) + ' \u2014 ' + orderNo + '">Copy</button></div>' +
             '<span>This is how we match your payment to your order.</span></div>' +
           '<p class="pay-done">Step 3 \u2014 that\u2019s it. We ship within 1 business day once your payment lands.</p>' +
-          '<div class="pay-badges"><span class="pay-badge"><img src="venmo.svg" alt="Venmo" width="20" height="20">Venmo</span></div>' +
-          '<p class="venmo-hint"><b>Zelle</b> &amp; <b>Cash App</b> coming soon.</p>' +
+          '<div class="pay-badges"><span class="pay-badge"><img src="venmo.svg" alt="Venmo" width="20" height="20">Venmo</span><span class="pay-badge"><img src="cashapp.svg" alt="Cash App" width="20" height="20">Cash App</span></div>' +
+          '<p class="venmo-hint"><b>Zelle</b> coming soon.</p>' +
           '<p class="pay-privacy">\uD83D\uDD12 Your details are used only to fulfil and ship this order \u2014 never sold or shared.</p>';
         msg.insertAdjacentElement('afterend', pay);
         var copyBtn = pay.querySelector('.pay-copy-btn');
@@ -466,7 +574,7 @@
       }
     }
 
-    track('submit_order', { value: subtotal() });
+    track('submit_order', { value: orderTotal() });
     cart = []; save();
     cartView.hidden = true; coView.hidden = true; sent.hidden = false;
     var msg = drawer.querySelector('.cart-sent p');
@@ -520,6 +628,13 @@
     var price = m ? parseFloat(m[0]) : 0;
     add(id, name, price, b.getAttribute('data-unit') || '', parseTiers(b.getAttribute('data-tiers')), parseFloat(b.getAttribute('data-over')) || 0, 1, parseInt(b.getAttribute('data-lyo'), 10) || 0);
   });
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest && e.target.closest('.bundle-card[data-stack]');
+    if (!card) return;
+    if (e.target.closest('button, a, input, label')) return;
+    window.location.href = card.getAttribute('data-stack');
+  });
+
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
 
   // Address autosuggest on the street field (Nominatim, debounced)
@@ -839,3 +954,23 @@
    window.SB_REVIEWS = { "ss31-10":[{name:"J.R.",stars:5,text:"…",date:"2026-07"}] }; */
 window.SB_REVIEWS = window.SB_REVIEWS || {};
 (function(){ document.addEventListener('DOMContentLoaded', function(){ var btn=document.querySelector('.order-btn[data-id]'); if(!btn) return; var id=btn.getAttribute('data-id'); var list=window.SB_REVIEWS[id]; if(!list||!list.length) return; var foot=document.querySelector('.site-footer'); if(!foot) return; var sec=document.createElement('section'); sec.className='section tight'; var avg=list.reduce(function(s,r){return s+(r.stars||5);},0)/list.length; var h='<div class="container narrow reviews"><h2>What researchers say</h2>'; list.forEach(function(r){ var n=r.stars||5; var st='\u2605'.repeat(n)+'\u2606'.repeat(5-n); h+='<div class="review"><span class="r-stars">'+st+'</span><span class="r-name">'+(r.name||'Verified buyer')+'</span><p class="r-text">'+(r.text||'')+'</p></div>'; }); h+='</div>'; sec.innerHTML=h; foot.parentNode.insertBefore(sec,foot); var ld=document.createElement('script'); ld.type='application/ld+json'; ld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"AggregateRating","ratingValue":avg.toFixed(1),"reviewCount":list.length}); document.head.appendChild(ld); }); })();
+/* You-may-also-like carousel arrows */
+(function () {
+  function init() {
+    document.querySelectorAll('.rel-carousel').forEach(function (c) {
+      var rail = c.querySelector('.related-rail');
+      var prev = c.querySelector('.rel-prev'), next = c.querySelector('.rel-next');
+      if (!rail || !prev || !next) return;
+      function upd() {
+        prev.disabled = rail.scrollLeft < 8;
+        next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 8;
+      }
+      prev.addEventListener('click', function () { rail.scrollBy({ left: -rail.clientWidth, behavior: 'smooth' }); });
+      next.addEventListener('click', function () { rail.scrollBy({ left: rail.clientWidth, behavior: 'smooth' }); });
+      rail.addEventListener('scroll', upd, { passive: true });
+      window.addEventListener('resize', upd);
+      upd();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
