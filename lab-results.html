@@ -25,16 +25,16 @@
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <link rel="dns-prefetch" href="https://embed.tawk.to">
 <link rel="dns-prefetch" href="https://api.web3forms.com">
-<link rel="preload" as="font" type="font/woff2" href="Inter-roman.var.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Inter-roman.var.woff2" crossorigin>
 <link rel="preload" as="image" href="sb-mark.webp">
 <link rel="preload" as="image" href="sb-wordmark.webp">
 <link rel="preload" as="image" href="bg-molecular.webp">
 <link rel="icon" type="image/png" href="sb-favicon.png">
 <link rel="apple-touch-icon" href="sb-favicon.png">
-<link rel="stylesheet" href="styles.css">
-<script src="age-gate.js" defer></script>
-<script src="analytics.js" defer></script>
-<script src="stock.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/age-gate.js" defer></script>
+<script src="assets/analytics.js" defer></script>
+<script src="assets/stock.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -102,68 +102,124 @@
         </thead>
         <tbody>
           <tr>
-            <td><a class="coa-link" href="glp3-rt40.html">GLP3-RT 40 mg</a></td>
-            <td class="mono">dx7nhvr</td>
-            <td>Purity, potency &amp; identity (HPLC-UV/MS)</td>
-            <td>Krause Analytical, Austin TX &middot; lab #208837</td>
-            <td><b style="color:#c9a227">&gt;99.9% pure</b><br><span style="font-size:.86rem;color:var(--muted)">10.6 mg per vial &mdash; 105.6% of label &middot; MS identity confirmed</span></td>
-            <td><a class="coa-link" href="glp3-rt-coa-dx7nhvr.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
+            <td data-label="Compound"><a class="coa-link" href="glp3-rt40.html">GLP3-RT 40 mg</a></td>
+            <td data-label="Batch ID" class="mono">dx7nhvr</td>
+            <td data-label="Test type">Purity, potency &amp; identity (HPLC-UV/MS)</td>
+            <td data-label="Lab">Krause Analytical, Austin TX &middot; lab #208837</td>
+            <td data-label="Result"><b style="color:#c9a227">&gt;99.9% pure</b><br><span style="font-size:.86rem;color:var(--muted)">10.6 mg per vial &mdash; 105.6% of label &middot; MS identity confirmed</span></td>
+            <td data-label="Document"><a class="coa-link" href="glp3-rt-coa-dx7nhvr.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
           </tr>
           <tr>
-            <td><a class="coa-link" href="cjc-1295-ipamorelin.html">CJC-1295 (blend component)</a></td>
-            <td class="mono">H5ZYV53</td>
-            <td>Purity, potency, identity &amp; composition (HPLC / FTIR)</td>
-            <td>BTLabs, West Palm Beach FL &middot; report IF-824-QSA-TR006-BTL26317-01</td>
-            <td><b style="color:#c9a227">99.5% pure</b><br><span style="font-size:.86rem;color:var(--muted)">6.5 mg measured against a 5 mg claim (130.4%) &middot; FTIR confirms CJC-1295 with excipients &middot; covers the CJC-1295 component only, and does not test sterility, particulates or endotoxins</span></td>
-            <td><a class="coa-link" href="cjc-1295-coa-h5zyv53.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
+            <td data-label="Compound"><a class="coa-link" href="cjc-1295-ipamorelin.html">CJC-1295 (blend component)</a></td>
+            <td data-label="Batch ID" class="mono">H5ZYV53</td>
+            <td data-label="Test type">Purity, potency, identity &amp; composition (HPLC / FTIR)</td>
+            <td data-label="Lab">BTLabs, West Palm Beach FL &middot; report IF-824-QSA-TR006-BTL26317-01</td>
+            <td data-label="Result"><b style="color:#c9a227">99.5% pure</b><br><span style="font-size:.86rem;color:var(--muted)">6.5 mg measured against a 5 mg claim (130.4%) &middot; FTIR confirms CJC-1295 with excipients &middot; covers the CJC-1295 component only, and does not test sterility, particulates or endotoxins</span></td>
+            <td data-label="Document"><a class="coa-link" href="cjc-1295-coa-h5zyv53.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
           </tr>
           <tr>
-            <td>Enclomiphene (ENCL-RSC)</td>
-            <td>SB-ENCL-0001</td>
-            <td>Identity &amp; potency</td>
-            <td>Third-party</td>
-            <td><span class="coa-pending">Pending publication</span></td>
-            <td>—</td>
+            <td data-label="Compound">Enclomiphene (ENCL-RSC)</td>
+            <td data-label="Batch ID">SB-ENCL-0001</td>
+            <td data-label="Test type">Identity &amp; potency</td>
+            <td data-label="Lab">Third-party</td>
+            <td data-label="Result"><span class="coa-pending">Pending publication</span></td>
+            <td data-label="Document">—</td>
           </tr>
           <tr>
-            <td><a class="coa-link" href="wolverine-blend.html">BPC-157 (blend component)</a></td>
-            <td class="mono">sxfyr7k</td>
-            <td>Purity, potency &amp; identity (HPLC-UV/MS)</td>
-            <td>Krause Analytical, Austin TX &middot; lab #206337</td>
-            <td><b style="color:#c9a227">&gt;99.9% pure</b><br><span style="font-size:.86rem;color:var(--muted)">5.39 mg measured against a 5 mg claim (107.8%) &middot; MS identity confirmed &middot; covers the BPC-157 component only, and does not report sterility, microbial, endotoxin or metals results</span></td>
-            <td><a class="coa-link" href="bpc-157-coa-sxfyr7k.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
+            <td data-label="Compound"><a class="coa-link" href="wolverine-blend.html">BPC-157 (blend component)</a></td>
+            <td data-label="Batch ID" class="mono">sxfyr7k</td>
+            <td data-label="Test type">Purity, potency &amp; identity (HPLC-UV/MS)</td>
+            <td data-label="Lab">Krause Analytical, Austin TX &middot; lab #206337</td>
+            <td data-label="Result"><b style="color:#c9a227">&gt;99.9% pure</b><br><span style="font-size:.86rem;color:var(--muted)">5.39 mg measured against a 5 mg claim (107.8%) &middot; MS identity confirmed &middot; covers the BPC-157 component only, and does not report sterility, microbial, endotoxin or metals results</span></td>
+            <td data-label="Document"><a class="coa-link" href="bpc-157-coa-sxfyr7k.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
           </tr>
           <tr>
-            <td><a class="coa-link" href="wolverine-blend.html">TB-500 (blend component)</a></td>
-            <td class="mono">5zpyf54</td>
-            <td>Purity, potency &amp; identity (HPLC-UV/MS)</td>
-            <td>Krause Analytical, Austin TX &middot; lab #206418</td>
-            <td><b style="color:#c9a227">&gt;99.9% pure</b><br><span style="font-size:.86rem;color:var(--muted)">4.73 mg measured against a 5 mg claim (94.6%) &middot; MS identity confirmed as thymosin &beta;4 &middot; does not report sterility, microbial, endotoxin or metals results</span></td>
-            <td><a class="coa-link" href="tb-500-coa-5zpyf54.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
+            <td data-label="Compound"><a class="coa-link" href="wolverine-blend.html">TB-500 (blend component)</a></td>
+            <td data-label="Batch ID" class="mono">5zpyf54</td>
+            <td data-label="Test type">Purity, potency &amp; identity (HPLC-UV/MS)</td>
+            <td data-label="Lab">Krause Analytical, Austin TX &middot; lab #206418</td>
+            <td data-label="Result"><b style="color:#c9a227">&gt;99.9% pure</b><br><span style="font-size:.86rem;color:var(--muted)">4.73 mg measured against a 5 mg claim (94.6%) &middot; MS identity confirmed as thymosin &beta;4 &middot; does not report sterility, microbial, endotoxin or metals results</span></td>
+            <td data-label="Document"><a class="coa-link" href="tb-500-coa-5zpyf54.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
           </tr>
           <tr>
-            <td><a class="coa-link" href="ss31-10.html">SS-31 10 mg</a></td>
-            <td class="mono">p28qhax</td>
-            <td>Purity, potency &amp; identity (HPLC-UV/MS)</td>
-            <td>Krause Analytical, Austin TX &middot; lab #206416</td>
-            <td><b style="color:#c9a227">99.5% pure</b><br><span style="font-size:.86rem;color:var(--muted)">MS identity confirmed &middot; source lot for our 10 mg fills &mdash; the lab measured 56.6 mg in the 50 mg bulk unit it tested (113.3% of that claim) &middot; does not report sterility, microbial, endotoxin or metals results</span></td>
-            <td><a class="coa-link" href="ss-31-coa-p28qhax.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
+            <td data-label="Compound"><a class="coa-link" href="ss31-10.html">SS-31 10 mg</a></td>
+            <td data-label="Batch ID" class="mono">p28qhax</td>
+            <td data-label="Test type">Purity, potency &amp; identity (HPLC-UV/MS)</td>
+            <td data-label="Lab">Krause Analytical, Austin TX &middot; lab #206416</td>
+            <td data-label="Result"><b style="color:#c9a227">99.5% pure</b><br><span style="font-size:.86rem;color:var(--muted)">MS identity confirmed &middot; source lot for our 10 mg fills &mdash; the lab measured 56.6 mg in the 50 mg bulk unit it tested (113.3% of that claim) &middot; does not report sterility, microbial, endotoxin or metals results</span></td>
+            <td data-label="Document"><a class="coa-link" href="ss-31-coa-p28qhax.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
           </tr>
           <tr>
-            <td><a class="coa-link" href="motsc-10.html">MOTS-c 10 mg</a></td>
-            <td class="mono">6c88wv9</td>
-            <td>Purity, potency, identity &amp; endotoxin (HPLC-UV/MS)</td>
-            <td>Krause Analytical, Austin TX &middot; lab #208300</td>
-            <td><b style="color:#c9a227">99.8% pure</b><br><span style="font-size:.86rem;color:var(--muted)">10.4 mg per vial &mdash; 103.6% of label &middot; MS identity confirmed &middot; <b>endotoxins not detected</b> (LOQ 0.5 EU) &middot; does not report sterility, broader microbial or metals results</span></td>
-            <td><a class="coa-link" href="motsc-coa-6c88wv9.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
+            <td data-label="Compound"><a class="coa-link" href="motsc-10.html">MOTS-c 10 mg</a></td>
+            <td data-label="Batch ID" class="mono">6c88wv9</td>
+            <td data-label="Test type">Purity, potency, identity &amp; endotoxin (HPLC-UV/MS)</td>
+            <td data-label="Lab">Krause Analytical, Austin TX &middot; lab #208300</td>
+            <td data-label="Result"><b style="color:#c9a227">99.8% pure</b><br><span style="font-size:.86rem;color:var(--muted)">10.4 mg per vial &mdash; 103.6% of label &middot; MS identity confirmed &middot; <b>endotoxins not detected</b> (LOQ 0.5 EU) &middot; does not report sterility, broader microbial or metals results</span></td>
+            <td data-label="Document"><a class="coa-link" href="motsc-coa-6c88wv9.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
           </tr>
           <tr>
-            <td><a class="coa-link" href="ghk-cu-powder.html">GHK-Cu 50 mg (powder)</a></td>
-            <td class="mono">pus7spj</td>
-            <td>Purity, potency &amp; identity (HPLC-UV/MS)</td>
-            <td>Krause Analytical, Austin TX &middot; lab #208071</td>
-            <td><b style="color:#c9a227">99.8% pure</b><br><span style="font-size:.86rem;color:var(--muted)">MS identity confirmed &middot; source lot for our 50 mg fills &mdash; the lab measured 74.4 mg in the 100 mg bulk unit it tested, so we publish it as a purity &amp; identity result, not a 100 mg potency pass</span></td>
-            <td><a class="coa-link" href="ghk-cu-coa-pus7spj.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
+            <td data-label="Compound"><a class="coa-link" href="ghk-cu-powder.html">GHK-Cu 50 mg (powder)</a></td>
+            <td data-label="Batch ID" class="mono">pus7spj</td>
+            <td data-label="Test type">Purity, potency &amp; identity (HPLC-UV/MS)</td>
+            <td data-label="Lab">Krause Analytical, Austin TX &middot; lab #208071</td>
+            <td data-label="Result"><b style="color:#c9a227">99.8% pure</b><br><span style="font-size:.86rem;color:var(--muted)">MS identity confirmed &middot; source lot for our 50 mg fills &mdash; the lab measured 74.4 mg in the 100 mg bulk unit it tested, so we publish it as a purity &amp; identity result, not a 100 mg potency pass</span></td>
+            <td data-label="Document"><a class="coa-link" href="ghk-cu-coa-pus7spj.pdf" target="_blank" rel="noopener">Download PDF &rarr;</a></td>
+          </tr>
+          <tr>
+            <td data-label="Compound"><a class="coa-link" href="semax-10.html">Semax 10 mg</a></td>
+            <td data-label="Batch ID">Assigned per lot</td>
+            <td data-label="Test type">Purity &amp; identity (HPLC/MS)</td>
+            <td data-label="Lab">Third-party</td>
+            <td data-label="Result"><span class="coa-pending">Pending publication</span></td>
+            <td data-label="Document">—</td>
+          </tr>
+          <tr>
+            <td data-label="Compound"><a class="coa-link" href="selank-10.html">Selank 10 mg</a></td>
+            <td data-label="Batch ID">Assigned per lot</td>
+            <td data-label="Test type">Purity &amp; identity (HPLC/MS)</td>
+            <td data-label="Lab">Third-party</td>
+            <td data-label="Result"><span class="coa-pending">Pending publication</span></td>
+            <td data-label="Document">—</td>
+          </tr>
+          <tr>
+            <td data-label="Compound"><a class="coa-link" href="mt1-10.html">Melanotan 1 10 mg</a></td>
+            <td data-label="Batch ID">Assigned per lot</td>
+            <td data-label="Test type">Purity &amp; identity (HPLC/MS)</td>
+            <td data-label="Lab">Third-party</td>
+            <td data-label="Result"><span class="coa-pending">Pending publication</span></td>
+            <td data-label="Document">—</td>
+          </tr>
+          <tr>
+            <td data-label="Compound"><a class="coa-link" href="ghk-cu.html">GHK-Cu 50 mg (aqueous)</a></td>
+            <td data-label="Batch ID">Assigned per lot</td>
+            <td data-label="Test type">Purity &amp; identity (HPLC/MS)</td>
+            <td data-label="Lab">Third-party</td>
+            <td data-label="Result"><span class="coa-pending">Pending publication</span></td>
+            <td data-label="Document">—</td>
+          </tr>
+          <tr>
+            <td data-label="Compound"><a class="coa-link" href="klow.html">KLOW blend</a></td>
+            <td data-label="Batch ID">Assigned per lot</td>
+            <td data-label="Test type">Purity &amp; identity per component (HPLC/MS)</td>
+            <td data-label="Lab">Third-party</td>
+            <td data-label="Result"><span class="coa-pending">Pending publication</span></td>
+            <td data-label="Document">—</td>
+          </tr>
+          <tr>
+            <td data-label="Compound"><a class="coa-link" href="bac-water.html">Bacteriostatic Water 3 mL</a></td>
+            <td data-label="Batch ID">Assigned per lot</td>
+            <td data-label="Test type">Sterility &amp; content</td>
+            <td data-label="Lab">Third-party</td>
+            <td data-label="Result"><span class="coa-pending">Pending publication</span></td>
+            <td data-label="Document">—</td>
+          </tr>
+          <tr>
+            <td data-label="Compound"><a class="coa-link" href="bac-water-10ml.html">Bacteriostatic Water 10 mL</a></td>
+            <td data-label="Batch ID">Assigned per lot</td>
+            <td data-label="Test type">Sterility &amp; content</td>
+            <td data-label="Lab">Third-party</td>
+            <td data-label="Result"><span class="coa-pending">Pending publication</span></td>
+            <td data-label="Document">—</td>
           </tr>
         </tbody>
       </table>
@@ -246,7 +302,7 @@
   </div>
 </footer>
 
-<script src="app.js" defer></script>
+<script src="assets/app.js" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();

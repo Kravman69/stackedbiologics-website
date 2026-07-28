@@ -2129,3 +2129,133 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
     margin-inline: -48px;
   }
 }
+
+
+/* === Mobile: COA + spec tables become stacked cards (no horizontal scrolling) === */
+@media (max-width: 768px) {
+  .coa-table th, .coa-table td { white-space: normal; }
+  .coa-table-wrap { overflow-x: visible; border: none; background: none; border-radius: 0; }
+  .coa-table { display: block; width: 100%; font-size: 0.95rem; }
+  .coa-table thead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .coa-table tbody { display: grid; gap: 12px; }
+  .coa-table tbody tr {
+    display: block;
+    background: var(--ink-800);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 15px 16px;
+  }
+  .coa-table tbody td { display: block; padding: 0; border: none; }
+  .coa-table tbody tr td + td { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--line); }
+  .coa-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 0.67rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    font-weight: 640;
+    color: var(--muted);
+    opacity: 0.72;
+  }
+  .coa-table tbody td:first-child { font-size: 1.05rem; line-height: 1.3; }
+  .coa-table tbody td:first-child::before,
+  .coa-table tbody td:last-child::before { display: none; }
+  .coa-table tbody td:last-child a.coa-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 9px 15px;
+    border: 1px solid rgba(201, 162, 39, 0.42);
+    border-radius: 10px;
+    text-decoration: none;
+  }
+  .coa-table tbody td:last-child a.coa-link + a.coa-link { margin-top: 8px; }
+  .coa-table tbody td:last-child br { display: none; }
+
+  /* Product spec tables: label above value instead of a scrolling 2-column grid */
+  .specs-table { display: block; overflow-x: visible; }
+  .specs-table tbody { display: grid; gap: 0; }
+  .specs-table tr { display: block; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .specs-table tr:last-child { border-bottom: none; }
+  .specs-table th, .specs-table td { display: block; min-width: 0; padding: 0; border: none; }
+  .specs-table th {
+    font-size: 0.68rem; letter-spacing: 0.09em; text-transform: uppercase;
+    font-weight: 640; color: var(--muted); opacity: 0.78; margin-bottom: 4px;
+  }
+  .specs-table td { color: var(--on-dark); }
+}
+
+
+/* Discount code field in the cart footer */
+.cart-promo { display: flex; gap: 8px; margin: 0 0 8px; }
+.cart-promo .promo-input {
+  flex: 1 1 auto; min-width: 0;
+  background: var(--ink-900); color: var(--on-dark);
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: 0 12px; height: 42px; font: inherit; font-size: 0.92rem;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.cart-promo .promo-input::placeholder { color: var(--muted); opacity: 0.7; text-transform: none; letter-spacing: 0; }
+.cart-promo .promo-input:focus-visible { outline: none; border-color: rgba(201, 162, 39, 0.55); }
+.cart-promo .promo-apply {
+  flex: 0 0 auto; height: 42px; padding: 0 16px;
+  background: transparent; color: var(--gold, #c9a227);
+  border: 1px solid rgba(201, 162, 39, 0.45); border-radius: 10px;
+  font: inherit; font-size: 0.9rem; font-weight: 640; cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+.cart-promo .promo-apply:hover { background: rgba(201, 162, 39, 0.1); border-color: rgba(201, 162, 39, 0.7); }
+.promo-msg { margin: 0 0 8px; font-size: 0.8rem; color: var(--muted); }
+.promo-msg.is-good { color: #5fbe8b; }
+.promo-msg.is-bad { color: #e08585; }
+.cart-discount {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 0 0 4px; font-size: 0.92rem; color: #5fbe8b;
+}
+.cart-discount b { font-weight: 700; }
+
+
+/* ── Welcome offer modal ───────────────────────────────────────────────────── */
+.wo-root { position: fixed; inset: 0; z-index: 1200; }
+.wo-backdrop { position: absolute; inset: 0; background: rgba(4, 9, 17, 0.78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.3s var(--ease); }
+.wo-card {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -48%) scale(0.985);
+  width: min(500px, calc(100vw - 28px)); max-height: calc(100vh - 28px); overflow: auto;
+  opacity: 0; transition: opacity 0.32s var(--ease), transform 0.32s var(--ease);
+  background: linear-gradient(180deg, #101d2f 0%, #0a1421 62%);
+  border: 1px solid rgba(201, 162, 39, 0.5); border-radius: var(--r-lg);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.62), 0 0 70px rgba(201, 162, 39, 0.10);
+}
+.wo-open .wo-backdrop { opacity: 1; }
+.wo-open .wo-card { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.wo-x { position: absolute; top: 8px; right: 10px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; background: rgba(4, 9, 17, 0.55); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; color: #cdd5e1; font-size: 1.35rem; line-height: 1; cursor: pointer; transition: color 0.2s var(--ease), border-color 0.2s var(--ease); }
+.wo-x:hover { color: #fff; border-color: rgba(201, 162, 39, 0.6); }
+.wo-media { margin: 0; height: 168px; overflow: hidden; border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; background: #060d16; }
+.wo-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; mask-image: linear-gradient(180deg, #000 0%, #000 62%, rgba(0, 0, 0, 0) 100%); -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, rgba(0, 0, 0, 0) 100%); }
+.wo-body { padding: 4px 26px 24px; text-align: center; margin-top: -22px; position: relative; }
+.wo-eyebrow { margin: 0 0 8px; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand-200); font-weight: 700; }
+.wo-card h2 { margin: 0 0 10px; font-size: clamp(1.28rem, 4.4vw, 1.6rem); line-height: 1.16; letter-spacing: -0.01em; text-wrap: pretty; }
+.wo-copy { margin: 0 auto 14px; max-width: 38ch; color: #cdd5e1; font-size: 0.95rem; line-height: 1.5; text-wrap: pretty; }
+.wo-pricing { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0 0 16px; }
+.wo-pricing s { color: #8b97a8; font-size: 1.05rem; }
+.wo-now { font-size: 2rem; letter-spacing: -0.02em; color: var(--brand-200); }
+.wo-save { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0a1421; background: var(--brand); padding: 4px 9px; border-radius: 999px; }
+.wo-code { display: inline-flex; align-items: center; gap: 9px; margin: 0 auto 14px; padding: 10px 16px; min-height: 44px; background: rgba(201, 162, 39, 0.08); border: 1px dashed rgba(201, 162, 39, 0.6); border-radius: 10px; color: #e8edf5; cursor: pointer; transition: background 0.2s var(--ease), border-color 0.2s var(--ease); }
+.wo-code:hover { background: rgba(201, 162, 39, 0.14); border-color: var(--brand); }
+.wo-code b { font-size: 1.06rem; letter-spacing: 0.1em; color: var(--brand-200); }
+.wo-code-k, .wo-code-hint { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: #8b97a8; }
+.wo-code.is-copied { border-style: solid; border-color: var(--brand); }
+.wo-code.is-copied .wo-code-hint { color: var(--brand-200); }
+.wo-cta { display: flex; width: 100%; align-items: center; justify-content: center; height: 50px; font-size: 1rem; }
+.wo-skip { display: block; margin: 12px auto 0; padding: 8px 12px; min-height: 44px; background: none; border: 0; color: #8b97a8; font-size: 0.85rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.wo-skip:hover { color: #cdd5e1; }
+.wo-fine { margin: 14px 0 0; font-size: 0.72rem; line-height: 1.5; color: #7d8899; text-wrap: pretty; }
+@media (max-width: 480px) {
+  .wo-media { height: 132px; }
+  .wo-body { padding: 4px 18px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wo-card, .wo-backdrop { transition: opacity 0.2s linear; }
+  .wo-card { transform: translate(-50%, -50%); }
+  .wo-open .wo-card { transform: translate(-50%, -50%); }
+}

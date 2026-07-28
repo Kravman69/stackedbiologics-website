@@ -53,9 +53,61 @@
   try { cart = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { cart = []; }
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
+
+  /* ---- discount codes ---- */
+  var PKEY = 'sb-promo';
+  var PROMOS = {
+    RT150: { id: 'glp3-rt40', unit: 150, label: 'GLP3-RT at $150' },
+    SAVE50: { id: 'glp3-rt40', unit: 149, max: 1, label: 'GLP3-RT at $149 (first vial)' }
+  };
+  var promo = null;
+  try { var pc0 = (localStorage.getItem(PKEY) || '').toUpperCase(); if (PROMOS[pc0]) promo = pc0; } catch (e) {}
+  try {
+    var qs0 = new URLSearchParams(location.search);
+    var qc = (qs0.get('code') || qs0.get('promo') || '').toUpperCase();
+    if (PROMOS[qc]) { promo = qc; try { localStorage.setItem(PKEY, promo); } catch (e2) {} }
+  } catch (e) {}
+  function promoRule() { return promo && PROMOS[promo] ? PROMOS[promo] : null; }
+  window.sbSetPromo = function (c) { var r = setPromo(c); try { render(); } catch (e) {} return r; };
+  window.sbActivePromo = function () { return promo || ''; };
+  function promoApplies() { var r = promoRule(); return !!(r && find(r.id)); }
+  function setPromo(code) {
+    code = String(code || '').trim().toUpperCase();
+    if (!code) { promo = null; try { localStorage.removeItem(PKEY); } catch (e) {} return { ok: true, cleared: true }; }
+    if (!PROMOS[code]) return { ok: false, msg: 'That code isn\u2019t valid.' };
+    promo = code;
+    try { localStorage.setItem(PKEY, promo); } catch (e) {}
+    return { ok: true, rule: PROMOS[code], applies: promoApplies() };
+  }
+  /* A cart persisted before a price change would otherwise keep charging the
+     old price — refresh stored lines from whatever product data is on the page. */
+  function refreshPrices() {
+    var btns = document.querySelectorAll('.order-btn[data-id]'), touched = false;
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i], it = find(b.getAttribute('data-id'));
+      if (!it) continue;
+      var p = parseFloat(String(b.getAttribute('data-price') || '').replace(/[^0-9.]/g, ''));
+      if (!p || p === it.price) continue;
+      it.price = p;
+      var t = b.getAttribute('data-tiers');
+      if (t) {
+        var out = [], parts = t.split(',');
+        for (var j = 0; j < parts.length; j++) {
+          var kv = parts[j].split(':');
+          if (kv.length === 2) out.push({ q: parseInt(kv[0], 10), t: parseFloat(kv[1]) });
+        }
+        it.tiers = out.length ? out : null;
+      }
+      var ov = parseFloat(String(b.getAttribute('data-over') || '').replace(/[^0-9.]/g, ''));
+      if (ov) it.over = ov;
+      touched = true;
+    }
+    return touched;
+  }
+
   function isUnlocked() { try { return !!localStorage.getItem('sb-unlocked'); } catch (e) { return false; } }
   function count() { return cart.reduce(function (n, i) { return n + i.qty; }, 0); }
-  function lineTotal(it) {
+  function tierTotal(it) {
     if (it.tiers && it.tiers.length && isUnlocked()) {
       var best = null;
       for (var i = 0; i < it.tiers.length; i++) if (it.qty >= it.tiers[i].q) best = it.tiers[i];
@@ -63,7 +115,22 @@
     }
     return it.price * it.qty;
   }
+  function lineTotal(it) {
+    var base = tierTotal(it);
+    var r = promoRule();
+    if (r && r.id === it.id) {
+      if (r.max) {
+        var n = Math.min(r.max, it.qty), rest = it.qty - n, restCost = 0;
+        if (rest) restCost = tierTotal({ id: it.id, qty: rest, tiers: it.tiers, over: it.over, price: it.price });
+        return Math.min(base, r.unit * n + restCost);
+      }
+      return Math.min(base, r.unit * it.qty);
+    }
+    return base;
+  }
   function subtotal() { return cart.reduce(function (s, i) { return s + lineTotal(i); }, 0); }
+  function fullSubtotal() { return cart.reduce(function (s, i) { return s + tierTotal(i); }, 0); }
+  function discount() { return Math.max(0, Math.round((fullSubtotal() - subtotal()) * 100) / 100); }
   function parseTiers(str) {
     if (!str) return null;
     var out = str.split(',').map(function (p) { var a = p.split(':'); return { q: parseInt(a[0], 10), t: parseFloat(a[1]) }; })
@@ -79,7 +146,11 @@
   }
   function add(id, name, price, unit, tiers, over, qty, lyo) {
     var it = find(id);
-    if (it) it.qty += (qty || 1);
+    if (it) {
+      it.qty += (qty || 1);
+      it.name = name; it.price = price; it.unit = unit || '';
+      it.tiers = tiers || null; it.over = over || 0; it.lyo = lyo || 0;
+    }
     else cart.push({ id: id, name: name, price: price, unit: unit || '', qty: qty || 1, tiers: tiers || null, over: over || 0, lyo: lyo || 0 });
     track('add_to_cart', { item_id: id, item_name: name });
     save(); showCartView(); render(); openDrawer();
@@ -156,6 +227,12 @@
         '</div>' +
         '<footer class="cart-foot">' +
           '<div class="ship-progress" hidden><p class="sp-label"></p><div class="sp-track"><div class="sp-fill"></div></div></div>' +
+          '<div class="cart-promo">' +
+            '<input class="promo-input" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Discount code" aria-label="Discount code">' +
+            '<button class="promo-apply" type="button">Apply</button>' +
+          '</div>' +
+          '<p class="promo-msg" hidden></p>' +
+          '<div class="cart-discount" hidden><span class="cart-disc-label">Discount</span><b class="cart-disc-amt">\u2212$0</b></div>' +
           '<div class="cart-subtotal"><span>Subtotal</span><b class="cart-sub-amt">$0</b></div>' +
           '<button class="btn btn-primary cart-checkout" type="button">Continue to shipping \u2192</button>' +
           '<button class="btn btn-ghost cart-back" type="button" hidden>Back to cart</button>' +
@@ -182,9 +259,13 @@
         if (e.target.closest('[data-dec]')) { setQty(id, (it ? it.qty : 0) - 1); return; }
         if (e.target.closest('[data-remove]')) { setQty(id, 0); return; }
       }
+      if (e.target.closest('.promo-apply')) { applyPromoFromInput(); return; }
       if (e.target.closest('.cart-checkout')) { goCheckout(); return; }
       if (e.target.closest('.cart-back')) { showCartView(); return; }
       if (e.target.closest('.cart-send')) { sendOrder(); return; }
+    });
+    drawer.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.closest('.promo-input')) { e.preventDefault(); applyPromoFromInput(); }
     });
   }
 
@@ -309,6 +390,19 @@
     });
   }
 
+  function applyPromoFromInput() {
+    var input = drawer.querySelector('.promo-input');
+    var msg = drawer.querySelector('.promo-msg');
+    if (!input || !msg) return;
+    var res = setPromo(input.value);
+    msg.hidden = false;
+    if (res.cleared) { msg.textContent = 'Code removed.'; msg.className = 'promo-msg'; }
+    else if (!res.ok) { msg.textContent = res.msg; msg.className = 'promo-msg is-bad'; }
+    else if (!res.applies) { msg.innerHTML = '<b>' + esc(promo) + '</b> saved \u2014 add GLP3-RT to your cart to use it.'; msg.className = 'promo-msg'; }
+    else { msg.innerHTML = '<b>' + esc(promo) + '</b> applied \u2014 ' + esc(res.rule.label) + '.'; msg.className = 'promo-msg is-good'; track('promo_applied', { code: promo }); }
+    render();
+  }
+
   var SHIP_FLAT = 13.99, SHIP_FREE_AT = 150;
   function shipping() { return cart.length === 0 || subtotal() >= SHIP_FREE_AT ? 0 : SHIP_FLAT; }
   function orderTotal() { return subtotal() + shipping(); }
@@ -321,6 +415,23 @@
     emptyEl.hidden = cart.length > 0;
     renderSuggest();
     subEl.textContent = money(orderTotal());
+    (function () {
+      var row = drawer.querySelector('.cart-discount');
+      if (!row) return;
+      var d = discount();
+      row.hidden = !(d > 0);
+      if (d > 0) {
+        row.querySelector('.cart-disc-label').textContent = 'Discount' + (promo ? ' (' + promo + ')' : '');
+        row.querySelector('.cart-disc-amt').textContent = '\u2212' + money(d);
+      }
+      var input = drawer.querySelector('.promo-input');
+      if (input && !input.value && promo) input.value = promo;
+      var pm = drawer.querySelector('.promo-msg');
+      if (pm && promo && d > 0 && pm.hidden) {
+        pm.hidden = false; pm.className = 'promo-msg is-good';
+        pm.innerHTML = '<b>' + esc(promo) + '</b> applied \u2014 ' + esc(PROMOS[promo].label) + '.';
+      }
+    })();
     (function () {
       var row = drawer.querySelector('.cart-subtotal');
       if (!row) return;
@@ -469,11 +580,13 @@
     }).join('\n');
     var recapHtml = '<div class="pay-recap"><div class="pay-recap-title">Your order</div>' +
       cart.map(function (i) { return '<div class="pay-recap-row"><span>' + esc(i.name) + ' \u00d7 ' + i.qty + '</span><span>' + money(lineTotal(i)) + '</span></div>'; }).join('') +
+      (discount() > 0 ? '<div class="pay-recap-row"><span>Discount (' + esc(promo) + ')</span><span>\u2212' + money(discount()) + '</span></div>' : '') +
       '<div class="pay-recap-row"><span>US shipping</span><span>' + (shipCost ? money(shipCost) : 'FREE') + '</span></div>' +
       '<div class="pay-recap-row pay-recap-total"><span>Total due</span><span>' + total + '</span></div></div>';
     var rule = '----------------------------------------';
     var body =
       'NEW ORDER ' + orderNo + ' \u2014 Stacked Biologics\n' + rule + '\n' + lines + '\n' + rule +
+      (discount() > 0 ? '\nDiscount code ' + promo + ': \u2212' + money(discount()) : '') +
       '\nSubtotal: ' + money(subtotal()) +
       '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE (order over ' + money(SHIP_FREE_AT) + ')') +
       '\nTOTAL DUE: ' + total + '\n\n' +
@@ -505,6 +618,7 @@
       email: email,
       order_number: orderNo,
       shipping_address: addr,
+      discount_code: (discount() > 0 && promo) ? promo : '',
       irrp_referral: refcode || '',
       irrp_link_code: (window.sbReferral && window.sbReferral()) || '',
       message: body
@@ -687,6 +801,7 @@
   });
 
   buildBtn();
+  if (refreshPrices()) save();
   render();
   window.addEventListener('sb-unlocked', render);
 })();
@@ -973,4 +1088,112 @@ window.SB_REVIEWS = window.SB_REVIEWS || {};
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+
+/* ── Welcome offer ────────────────────────────────────────────────────────────
+   One-time modal, shown after 30s of ACTIVE time on the site (accumulated
+   across pages, paused while the tab is hidden or the age gate is up). Never
+   interrupts the gate, the intro video, or an open cart. */
+(function () {
+  'use strict';
+  var SEEN = 'sb-welcome-v1', SPENT = 'sb-welcome-ms', NEED = 30000, TICK = 1000;
+  var CODE = 'SAVE50', HREF = 'glp3-rt40.html?code=' + CODE;
+
+  function ss() { try { return window.sessionStorage; } catch (e) { return null; } }
+  function seen() { try { return localStorage.getItem(SEEN) === '1'; } catch (e) { return true; } }
+  function markSeen() { try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
+  function ev(n, p) { if (typeof window.gtag === 'function') { try { window.gtag('event', n, p || {}); } catch (e) {} } }
+  function gateUp() { return document.documentElement.classList.contains('sb-gate-lock'); }
+  function cartOpen() { var d = document.querySelector('.cart-drawer.open'); return !!d; }
+  function already() { try { return (localStorage.getItem('sb-promo') || '') === CODE; } catch (e) { return false; } }
+
+  if (seen() || already()) { if (already()) markSeen(); return; }
+
+  var wrap = null, lastFocus = null;
+
+  function close(reason) {
+    if (!wrap) return;
+    markSeen();
+    document.documentElement.classList.remove('wo-open');
+    document.removeEventListener('keydown', onKey, true);
+    var w = wrap; wrap = null;
+    setTimeout(function () { if (w.parentNode) w.remove(); }, 320);
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    if (reason) ev('welcome_offer_' + reason, { code: CODE });
+  }
+
+  function onKey(e) {
+    if (!wrap) return;
+    if (e.key === 'Escape') { e.preventDefault(); close('dismissed'); return; }
+    if (e.key === 'Tab') {
+      var f = wrap.querySelectorAll('a[href],button');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+
+  function show() {
+    if (wrap || seen()) return;
+    lastFocus = document.activeElement;
+    wrap = document.createElement('div');
+    wrap.className = 'wo-root';
+    wrap.innerHTML =
+      '<div class="wo-backdrop" data-wo-close></div>' +
+      '<div class="wo-card" role="dialog" aria-modal="true" aria-labelledby="wo-title">' +
+        '<button class="wo-x" type="button" data-wo-close aria-label="Close offer">&times;</button>' +
+        '<figure class="wo-media"><img src="glp3-rt40-vial.webp" width="1280" height="720" alt="GLP3-RT 40 mg research vial" loading="lazy" decoding="async"></figure>' +
+        '<div class="wo-body">' +
+          '<p class="wo-eyebrow">Welcome &middot; first order</p>' +
+          '<h2 id="wo-title">Take $50 off our most-requested compound</h2>' +
+          '<p class="wo-copy"><b>GLP3-RT 40 mg</b> &mdash; third-party tested at <b>&gt;99.9% purity</b>, certificate published in full.</p>' +
+          '<p class="wo-pricing"><s>$199</s><b class="wo-now">$149</b><span class="wo-save">save $50</span></p>' +
+          '<button class="wo-code" type="button" data-wo-copy="' + CODE + '"><span class="wo-code-k">Code</span><b>' + CODE + '</b><span class="wo-code-hint">copy</span></button>' +
+          '<a class="btn btn-primary wo-cta" href="' + HREF + '">Apply code &amp; view GLP3-RT</a>' +
+          '<button class="wo-skip" type="button" data-wo-close>Not right now</button>' +
+          '<p class="wo-fine">One vial per customer, first order, while batch dx7nhvr is in stock. Research use only &mdash; not for human consumption.</p>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    wrap.addEventListener('click', function (e) {
+      if (e.target.closest('[data-wo-close]')) { e.preventDefault(); close('dismissed'); return; }
+      var c = e.target.closest('[data-wo-copy]');
+      if (c) {
+        var t = c.getAttribute('data-wo-copy');
+        function flash() { c.classList.add('is-copied'); var h = c.querySelector('.wo-code-hint'); if (h) h.textContent = 'copied'; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(flash, flash);
+        else flash();
+        return;
+      }
+      if (e.target.closest('.wo-cta')) {
+        markSeen();
+        if (window.sbSetPromo) { try { window.sbSetPromo(CODE); } catch (err) {} }
+        ev('welcome_offer_claimed', { code: CODE });
+      }
+    });
+    document.addEventListener('keydown', onKey, true);
+    requestAnimationFrame(function () {
+      document.documentElement.classList.add('wo-open');
+      var cta = wrap.querySelector('.wo-cta'); if (cta) cta.focus({ preventScroll: true });
+    });
+    ev('welcome_offer_shown', { code: CODE });
+  }
+
+  function maybeShow() {
+    if (seen()) return;
+    if (gateUp() || cartOpen()) { setTimeout(maybeShow, 5000); return; }
+    show();
+  }
+
+  var spent = 0;
+  try { var s = ss(); spent = s ? (parseInt(s.getItem(SPENT) || '0', 10) || 0) : 0; } catch (e) {}
+  var timer = setInterval(function () {
+    if (document.hidden || gateUp()) return;
+    spent += TICK;
+    try { var st = ss(); if (st) st.setItem(SPENT, String(spent)); } catch (e) {}
+    if (spent >= NEED) { clearInterval(timer); maybeShow(); }
+  }, TICK);
 })();

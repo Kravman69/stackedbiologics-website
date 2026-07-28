@@ -24,16 +24,16 @@
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <link rel="dns-prefetch" href="https://embed.tawk.to">
-<link rel="preload" as="font" type="font/woff2" href="Inter-roman.var.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Inter-roman.var.woff2" crossorigin>
 <link rel="preload" as="image" href="sb-mark.webp">
 <link rel="preload" as="image" href="sb-wordmark.webp">
 <link rel="preload" as="image" href="bg-molecular.webp">
 <link rel="icon" type="image/png" href="sb-favicon.png">
 <link rel="apple-touch-icon" href="sb-favicon.png">
-<link rel="stylesheet" href="styles.css">
-<script src="age-gate.js" defer></script>
-<script src="analytics.js" defer></script>
-<script src="stock.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/age-gate.js" defer></script>
+<script src="assets/analytics.js" defer></script>
+<script src="assets/stock.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Basic Recomp Stack","sku":"bundle-basic","category":"Research stack (RUO)","description":"Basic Recomp Stack — includes GLP3-RT, CJC-1295 + Ipamorelin. BAC solution included. 15% off.","brand":{"@type":"Brand","name":"Stacked Biologics"},"offers":{"@type":"Offer","priceCurrency":"USD","price":"249","availability":"https://schema.org/InStock","url":"https://www.stackedbiologics.com/stack-basic.html"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.stackedbiologics.com/"},{"@type":"ListItem","position":2,"name":"Catalog","item":"https://www.stackedbiologics.com/catalog.html"},{"@type":"ListItem","position":3,"name":"Basic Recomp Stack","item":"https://www.stackedbiologics.com/stack-basic.html"}]}</script>
 </head>
@@ -142,6 +142,21 @@
       </ul>
     </div>
 
+    <div class="prose-block" id="research-context">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L5.6 18a2 2 0 0 0 1.8 3h9.2a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>
+        Research context
+      </h2>
+      <p>These two are the most common starting pair in body-composition research because they approach it from different mechanisms &mdash; incretin-receptor signalling on one side, the growth-hormone axis on the other. The open question is whether their endpoints move independently or interact when observed together.</p>
+      <p>The standard design here is a straightforward parallel comparison:</p>
+      <ul>
+        <li>Three arms &mdash; each compound alone, then both together &mdash; against a vehicle-only control.</li>
+        <li>A shared endpoint panel: metabolic markers, body-composition measures and IGF-1, read on the same schedule in every arm.</li>
+        <li>A baseline period before the window opens, so each arm is compared against its own starting point.</li>
+        <li>The same reconstitution vehicle and lot across arms, so vehicle is not a variable.</li>
+      </ul>
+      <p style="margin-top:14px;font-size:.92rem;color:var(--muted);text-wrap:pretty">This describes how these compounds are examined in the published literature. It is not a protocol, a dosing recommendation, or a claim of any effect. For laboratory research use only &mdash; not for human or veterinary use.</p>
+    </div>
+
     <div class="prose-block">
       <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         Add-ons for this stack
@@ -164,7 +179,7 @@
       <ul>
         <li>Store lyophilized vials cool and dry in the original sealed packaging; reconstituted solutions per your method conditions.</li>
         <li>Reconstitute with the included BAC solution using aseptic technique; wipe each stopper with an alcohol swab before withdrawal.</li>
-        <li>Record batch IDs and volumes used &mdash; certificates of analysis are available per batch on request.</li>
+        <li>Record batch IDs and volumes used &mdash; testing status for each lot is listed on our <a href="lab-results.html">lab results page</a>.</li>
         <li>For laboratory research use only &mdash; not for human or veterinary use.</li>
       </ul>
     </div>
@@ -179,7 +194,7 @@
           <tr><th>Compounds</th><td>2 (GLP3-RT, CJC-1295 + Ipamorelin)</td></tr>
           <tr><th>Reconstitution vehicle</th><td>1 &times; 3 mL BAC solution, included free</td></tr>
           <tr><th>Bundle discount</th><td>Save $48 vs buying singles &mdash; $297 &rarr; $249</td></tr>
-          <tr><th>Certificate of Analysis</th><td><a class="coa-link" href="lab-results.html">Available on request per batch</a></td></tr>
+          <tr><th>Certificate of Analysis</th><td><a class="coa-link" href="lab-results.html">See lab results &rarr;</a></td></tr>
           <tr><th>Intended use</th><td>Laboratory research only (RUO)</td></tr>
         </tbody>
       </table>
@@ -257,7 +272,7 @@
   </div>
 </footer>
 
-<script src="app.js" defer></script>
+<script src="assets/app.js" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
