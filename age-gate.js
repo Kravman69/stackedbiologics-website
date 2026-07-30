@@ -112,8 +112,24 @@
     if (!box.height) return;
 
     var CROP = 0.65;
-    var VID_H = Math.min(300, Math.max(180, window.innerHeight * 0.34));
-    var VID_W = VID_H * (448 / 672);
+    var RATIO = 448 / 672;
+    var MARGIN = 8;
+
+    /* The animation stays CENTRED on the header mark (that's the whole effect —
+       it collapses into the logo), so its size, not its position, is what has to
+       give. The mark sits near the top-left corner, so work out how large it can
+       be while both edges still clear the viewport, and take the smaller of that
+       and the preferred size. Never repositioned. */
+    var cx = box.left + box.width / 2;
+    var cy = box.top + box.height / 2;
+    var maxW = 2 * Math.max(40, cx - MARGIN);              // left edge clears
+    var maxWrapH = 2 * Math.max(30, cy - MARGIN);          // top edge clears
+    var VID_H = Math.min(
+      Math.max(105, window.innerHeight * 0.17),            // preferred
+      maxW / RATIO,                                        // width-limited
+      maxWrapH / CROP                                      // height-limited
+    );
+    var VID_W = VID_H * RATIO;
     var WRAP_H = VID_H * CROP;
 
     var wrap = document.createElement("div");

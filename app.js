@@ -1,5 +1,5 @@
 
-// IRRP referral capture — remembers ?ref= / ?irrp= so referred orders can be attributed
+// RPP referral capture — remembers ?ref= / ?irrp= so referred orders can be attributed
 (function () {
   var KEY = 'sb-irrp-ref', DAYS = 90;
   function clean(v) { return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '').slice(0, 32); }
@@ -45,9 +45,20 @@
   });
 })();
 
-// Cart + checkout — order details go straight to info@stackedbiologics.com
+// Cart + checkout — order details go straight to orders@stackedbiologics.com
 (function () {
-  var CONTACT = 'info@stackedbiologics.com';
+  var CONTACT = 'orders@stackedbiologics.com';
+
+  /* ---------------------------------------------------------------------------
+     ORDER EMAIL DESTINATION  — change it HERE, in one place.
+
+     WEB3FORMS_KEY is the ONLY thing that decides which inbox order
+     notifications land in. The recipient is baked into the key itself (it is the
+     address that created it) — it is NOT set anywhere in this file. So pointing
+     orders at a different inbox means generating a NEW key at web3forms.com
+     using that address, then pasting it below. Nothing else needs to change.
+     --------------------------------------------------------------------------- */
+  var WEB3FORMS_KEY = 'faaef774-7050-4340-a58c-805562ce6867';   // TODO: replace with a key created from a WORKING inbox (info@ or scott@) — the current one delivers to a personal Gmail
   var KEY = 'sb-cart';
   var cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { cart = []; }
@@ -189,6 +200,7 @@
       '<div class="cart-backdrop" data-cart-close></div>' +
       '<aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Your cart">' +
         '<header class="cart-head">' +
+          '<button class="cart-head-back" type="button" data-cart-back>\u2190 Cart</button>' +
           '<h2 class="cart-title">Your cart</h2>' +
           '<button class="cart-x" type="button" data-cart-close aria-label="Close cart">&times;</button>' +
         '</header>' +
@@ -205,9 +217,10 @@
             '<div class="co-addon" hidden></div>' +
             '<p class="co-eyebrow">Where should we ship it?</p>' +
             '<p class="co-lede">No payment is taken on this screen. Next you\u2019ll pay by Venmo \u2014 we only ship after your payment clears.</p>' +
-            '<label class="co-field"><span>Full name *</span><input name="name" autocomplete="name" required></label>' +
-            '<label class="co-field"><span>Email *</span><input name="email" type="email" autocomplete="email" required></label>' +
-            '<label class="co-field"><span>Phone (optional)</span><input name="phone" type="tel" autocomplete="tel" placeholder="For delivery questions only"></label>' +
+            '<div class="co-2col">' +
+              '<label class="co-field"><span>Full name *</span><input name="name" autocomplete="name" required></label>' +
+              '<label class="co-field"><span>Email *</span><input name="email" type="email" autocomplete="email" required></label>' +
+            '</div>' +
             '<label class="co-field"><span>Street address *</span><input name="street" autocomplete="address-line1" placeholder="123 Main St, Apt 4" required></label>' +
             '<div class="co-row">' +
               '<label class="co-field"><span>City *</span><input name="city" autocomplete="address-level2" required></label>' +
@@ -227,17 +240,21 @@
         '</div>' +
         '<footer class="cart-foot">' +
           '<div class="ship-progress" hidden><p class="sp-label"></p><div class="sp-track"><div class="sp-fill"></div></div></div>' +
-          '<div class="cart-promo">' +
+          '<div class="co-recap" hidden><p class="co-recap-h">Order summary</p><div class="co-recap-list"></div><button type="button" class="co-recap-edit" data-cart-back>Edit cart</button></div>' +
+          '<button type="button" class="promo-toggle">Have a discount code?</button>' +
+          '<div class="cart-promo is-collapsed">' +
             '<input class="promo-input" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Discount code" aria-label="Discount code">' +
             '<button class="promo-apply" type="button">Apply</button>' +
           '</div>' +
           '<p class="promo-msg" hidden></p>' +
-          '<div class="cart-discount" hidden><span class="cart-disc-label">Discount</span><b class="cart-disc-amt">\u2212$0</b></div>' +
+          '<div class="cart-actions">' +
+            '<div class="cart-discount" hidden><span class="cart-disc-label">Discount</span><b class="cart-disc-amt">\u2212$0</b></div>' +
           '<div class="cart-subtotal"><span>Subtotal</span><b class="cart-sub-amt">$0</b></div>' +
           '<button class="btn btn-primary cart-checkout" type="button">Continue to shipping \u2192</button>' +
           '<button class="btn btn-ghost cart-back" type="button" hidden>Back to cart</button>' +
           '<button class="btn btn-primary cart-send" type="button" hidden>Place my order \u2192</button>' +
           '<p class="cart-foot-note">Secure checkout \u00b7 no payment is taken until the next screen.</p>' +
+          '</div>' +
         '</footer>' +
       '</aside>';
     document.body.appendChild(drawer);
@@ -259,6 +276,13 @@
         if (e.target.closest('[data-dec]')) { setQty(id, (it ? it.qty : 0) - 1); return; }
         if (e.target.closest('[data-remove]')) { setQty(id, 0); return; }
       }
+      if (e.target.closest('.promo-toggle')) {
+        var pw = drawer.querySelector('.cart-promo');
+        pw.classList.toggle('is-collapsed');
+        if (!pw.classList.contains('is-collapsed')) { var pi = pw.querySelector('.promo-input'); if (pi) pi.focus(); }
+        return;
+      }
+      if (e.target.closest('[data-cart-back]')) { showCartView(); return; }
       if (e.target.closest('.promo-apply')) { applyPromoFromInput(); return; }
       if (e.target.closest('.cart-checkout')) { goCheckout(); return; }
       if (e.target.closest('.cart-back')) { showCartView(); return; }
@@ -284,19 +308,19 @@
   }
 
   var LYO_IDS = ['glp3-rt40','motsc-10','selank-10','semax-10','ss31-10','mt1-10','ghk-cu-powder','cjc-1295-ipamorelin'];
-  var BAC10_COVERS = 4;
+  var BAC10_COVERS = 3;   // 3 mL reconstitutes one vial, so 10 mL covers three
   function reconNeed() {
     var lyo = cart.reduce(function (s, i) { return s + (LYO_IDS.indexOf(i.id) >= 0 ? i.qty : 0) + ((i.lyo || 0) * i.qty); }, 0);
     var b3 = find('bac-water'), b10 = find('bac-water-10ml');
     return lyo - (b3 ? b3.qty : 0) - (b10 ? b10.qty * BAC10_COVERS : 0);
   }
   function addBac(n) { add('bac-water', 'Bacteriostatic Water \u2014 3 mL', 9, '3 mL vial', null, 0, n); }
-  function addBac10(n) { add('bac-water-10ml', 'BAC Solution \u2014 10 mL', 19, '10 mL vial \u00b7 up to 4 vials', null, 0, n); }
+  function addBac10(n) { add('bac-water-10ml', 'BAC Solution \u2014 10 mL', 19, '10 mL vial \u00b7 up to 3 vials', null, 0, n); }
   var ALT_BTN = 'background:none;border:1px solid rgba(201,162,39,.4);color:#c9a227;border-radius:9px;padding:8px 12px;font:600 12px/1.2 inherit;letter-spacing:.02em;cursor:pointer';
   function suggestHTML(lead) {
     var need = reconNeed(), tens = Math.ceil(need / BAC10_COVERS), big = need > 1;
     return '<div class="cs-txt"><b>Don\u2019t forget reconstitution solution</b><span>' + lead +
-        ' One 10 mL vial reconstitutes up to ' + BAC10_COVERS + ' vials, depending on the compound.</span></div>' +
+        ' One 10 mL vial reconstitutes up to ' + BAC10_COVERS + ' vials.</span></div>' +
       '<div class="cs-btns" style="display:flex;flex-direction:column;gap:6px">' +
         (big
           ? '<button type="button" class="cs-add" data-bac="10">+ Add ' + tens + ' \u00d7 10 mL BAC</button>' +
@@ -451,13 +475,29 @@
     (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 You\u2019ve unlocked <b>free US shipping</b>'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away from free US shipping'; } })();
     var checkoutBtn = drawer.querySelector('.cart-checkout');
     if (checkoutBtn && !coViewOpen() && !sentOpen()) checkoutBtn.disabled = cart.length === 0;
+    if (coViewOpen()) fillRecap();
   }
 
   function coViewOpen() { return coView && !coView.hidden; }
   function sentOpen() { return sent && !sent.hidden; }
 
+  function scrollTop() { var s = drawer && drawer.querySelector('.cart-scroll'); if (s) s.scrollTop = 0; }
+
+  function fillRecap() {
+    if (!drawer) return;
+    var box = drawer.querySelector('.co-recap');
+    if (!box) return;
+    box.hidden = !coViewOpen();
+    if (box.hidden) return;
+    box.querySelector('.co-recap-list').innerHTML = cart.map(function (i) {
+      return '<div class="co-recap-line"><span>' + esc(i.name) + '<i class="crl-q">\u00d7' + i.qty + '</i></span><b>' + money(lineTotal(i)) + '</b></div>';
+    }).join('');
+  }
+
   function showCartView() {
     if (!drawer) return;
+    drawer.classList.remove('co-mode');
+    drawer.classList.remove('pay-mode');
     cartView.hidden = false; coView.hidden = true; sent.hidden = true;
     drawer.querySelector('.cart-title').textContent = 'Your cart';
     drawer.querySelector('.cart-subtotal').hidden = false;
@@ -466,19 +506,20 @@
     drawer.querySelector('.cart-send').hidden = true;
     drawer.querySelector('.cart-foot-note').hidden = false;
     render();
+    fillRecap();
+    scrollTop();
   }
 
-  function prefillRef() {
-    if (!coForm) return;
-    var el = coForm.querySelector('[name=refcode]');
-    if (!el || el.value) return;
-    var c = (window.sbReferral && window.sbReferral()) || '';
-    if (c) { el.value = c; el.setAttribute('data-from-link', '1'); }
-  }
+  /* The referral field is left blank on purpose — the customer types their own
+     code or nothing at all. The code from a referral link is still captured and
+     reported separately as irrp_link_code, so attribution is not lost. */
+  function prefillRef() {}
 
   function goCheckout() {
     if (cart.length === 0) return;
     track('begin_checkout', { value: subtotal() });
+    drawer.classList.remove('pay-mode');
+    drawer.classList.add('co-mode');
     cartView.hidden = true; coView.hidden = false; sent.hidden = true;
     drawer.querySelector('.cart-title').textContent = 'Checkout';
     drawer.querySelector('.cart-subtotal').hidden = false;
@@ -489,13 +530,18 @@
     fillReconBanner();
     fillAddonBanner();
     prefillRef();
+    fillRecap();
+    scrollTop();
+    if (window.matchMedia && window.matchMedia('(min-width: 901px)').matches) {
+      var f = coForm.querySelector('[name=name]');
+      if (f && !f.value) setTimeout(function () { f.focus({ preventScroll: true }); }, 60);
+    }
   }
 
   function sendOrder() {
     var _hp = coForm.querySelector('[name=website]'); if (_hp && _hp.value) { return; }
     var name = (coForm.querySelector('[name=name]').value || '').trim();
     var email = (coForm.querySelector('[name=email]').value || '').trim();
-    var phone = (coForm.querySelector('[name=phone]').value || '').trim();
     var street = (coForm.querySelector('[name=street]').value || '').trim();
     var city = (coForm.querySelector('[name=city]').value || '').trim();
     var state = (coForm.querySelector('[name=state]').value || '').trim();
@@ -517,7 +563,7 @@
       if (!checks[k]) bad = true;
     });
     if (bad) return;
-    var addr = street + ', ' + city + ', ' + state.toUpperCase() + ' ' + zip + (phone ? '\nPhone: ' + phone : '');
+    var addr = street + ', ' + city + ', ' + state.toUpperCase() + ' ' + zip;
     var geoAddr = street + ', ' + city + ', ' + state.toUpperCase() + ' ' + zip;
     var addrEl = coForm.querySelector('[name=zip]');
     var noteEl = coForm.querySelector('.co-addr-note');
@@ -525,26 +571,39 @@
     if (window.__sbAddrPass !== geoAddr) {
       noteEl.className = 'co-addr-note'; noteEl.textContent = 'Checking address\u2026';
       var sendBtn = drawer.querySelector('.cart-send'); if (sendBtn) sendBtn.disabled = true;
+      /* Address verification must NEVER block a sale. Nominatim is rate-limited and
+         can stall without erroring, so we race it against a hard timeout and fall
+         through to the order on anything other than a clean "not found". */
+      var settled = false;
+      function release() { if (sendBtn) sendBtn.disabled = false; }
+      function proceed() {
+        if (settled) return; settled = true;
+        release();
+        window.__sbAddrPass = geoAddr;
+        reallySend(name, email, addr, refcode);
+      }
+      var geoTimer = setTimeout(function () {
+        if (settled) return;
+        noteEl.className = 'co-addr-note'; noteEl.textContent = '';
+        proceed();
+      }, 6000);
       fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(geoAddr))
         .then(function (r) { return r.json(); })
         .then(function (results) {
-          if (sendBtn) sendBtn.disabled = false;
+          if (settled) return;
+          clearTimeout(geoTimer);
           if (results && results.length) {
-            window.__sbAddrPass = geoAddr;
             noteEl.className = 'co-addr-note ok';
             noteEl.textContent = '\u2713 Address found: ' + results[0].display_name.slice(0, 90);
-            reallySend(name, email, addr, refcode);
+            proceed();
           } else {
+            settled = true; release();
             noteEl.className = 'co-addr-note warn';
             noteEl.textContent = 'Address not verified.';
             showAddrPopup(geoAddr, function () { reallySend(name, email, addr, refcode); });
           }
         })
-        .catch(function () {
-          if (sendBtn) sendBtn.disabled = false;
-          window.__sbAddrPass = geoAddr;
-          reallySend(name, email, addr, refcode);
-        });
+        .catch(function () { clearTimeout(geoTimer); proceed(); });
       return;
     }
     reallySend(name, email, addr, refcode);
@@ -569,11 +628,17 @@
     pop.addEventListener('click', function (e) { if (e.target === pop) pop.remove(); });
   }
 
-  function reallySend(name, email, addr, refcode) {
-    refcode = (refcode || (window.sbReferral && window.sbReferral()) || '').toUpperCase();
-    var orderNo = 'SB-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.floor(Math.random() * 36).toString(36).toUpperCase();
+  var submitting = false;
+  function reallySend(name, email, addr, refcode, keepOrderNo) {
+    if (submitting) return;                      // no double-submits
+    submitting = true;
+    var sendBtn0 = drawer.querySelector('.cart-send');
+    if (sendBtn0) sendBtn0.disabled = true;
+    refcode = (refcode || '').toUpperCase();   // only what was actually entered
+    var orderNo = keepOrderNo || ('SB-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.floor(Math.random() * 36).toString(36).toUpperCase());
     var shipCost = shipping();
-    var total = money(orderTotal());
+    var orderTot = orderTotal();
+    var total = money(orderTot);
 
     var lines = cart.map(function (i) {
       return '  \u2022 ' + i.name + '  \u00d7 ' + i.qty + '   = ' + money(lineTotal(i));
@@ -592,15 +657,27 @@
       '\nTOTAL DUE: ' + total + '\n\n' +
       'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nShip to:\n' + addr + '\n\n' +
       'PAYMENT: Venmo @ProjectStacked or Cash App $ProjectStacked \u2014 notes must include: ' + name + ' / ' + orderNo + '\n\n' +
-      (refcode ? 'REFERRED BY (IRRP): ' + refcode + '\n' + (window.sbReferral && window.sbReferral() === refcode ? '  (matched the referral link this visitor arrived on)' : '  (entered at checkout \u2014 verify against the partner list)') + '\n\n' : '') +
+      (refcode ? 'REFERRED BY (RPP): ' + refcode + '\n' + (window.sbReferral && window.sbReferral() === refcode ? '  (matched the referral link this visitor arrived on)' : '  (entered at checkout \u2014 verify against the partner list)') + '\n\n' : '') +
       'Research use only. Buyer confirms they are 21+ and a qualified researcher.';
+
+    /* Keep a durable copy BEFORE submitting. If the request fails, times out or
+       the connection drops, the order is still recoverable and the cart is not
+       destroyed. */
+    try {
+      localStorage.setItem('sb-pending-order', JSON.stringify({
+        orderNo: orderNo, name: name, email: email, addr: addr, refcode: refcode,
+        items: cart.map(function (i) { return { id: i.id, name: i.name, qty: i.qty, price: i.price }; }),
+        total: total, body: body, ts: Date.now(), status: 'submitting'
+      }));
+    } catch (e) {}
 
     if (window.Tawk_API) {
       try {
         if (typeof window.Tawk_API.setAttributes === 'function') window.Tawk_API.setAttributes({ name: name, email: email }, function () {});
+        /* Order number + totals only — the shipping address and line items stay
+           out of the chat vendor. */
         if (typeof window.Tawk_API.addEvent === 'function') window.Tawk_API.addEvent('order-submitted', {
-          items: String(count()), subtotal: money(subtotal()), total: total, name: name, email: email,
-          summary: cart.map(function (i) { return i.name + ' x' + i.qty; }).join('; '), address: addr
+          order_number: orderNo, items: String(count()), total: total
         }, function () {});
       } catch (ex) {}
     }
@@ -608,12 +685,31 @@
     try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(body).then(function(){ copied = true; }).catch(function(){}); } } catch (ex) {}
     var subject = 'New order ' + orderNo + ' \u2014 ' + name + ' (' + count() + ' item' + (count() === 1 ? '' : 's') + ', ' + total + ')';
 
-    // Order to info@ via Web3Forms (reliable); receipt to customer via FormSubmit autoresponse (best-effort).
+    /* EMAIL STATE OF PLAY (read before changing any address here)
+
+       Web3Forms -> the order notification. This is the channel that actually works.
+       Its recipient is baked into WEB3FORMS_KEY, not set in this file.
+
+       FormSubmit -> was meant to carry the customer's receipt via _autoresponse.
+       It does NOT work and cannot: FormSubmit's own docs state _autoresponse will
+       not fire for AJAX submissions or when reCAPTCHA is disabled, and this call is
+       both. The request still returns success:true because the form copy IS accepted
+       -- that success says nothing about the customer receiving anything. Never
+       surface it to the customer as "receipt sent".
+
+       ADDRESSES: order mail goes to orders@; the general inquiry form on
+       how-to-order.html stays on info@ (confirmed receiving). sales@ BOUNCES -- it
+       was an alias of scott@ that never delivered, and that single fault is what
+       broke FormSubmit activation and Web3Forms key verification alike. scott@ is
+       the real underlying mailbox. Customer receipts stay manual (reply from the
+       inbox, or the customer taps "Email me a copy") until order mail moves
+       server-side. */
     var sentOk = false;
     var payload = {
-      access_key: 'faaef774-7050-4340-a58c-805562ce6867',
+      access_key: WEB3FORMS_KEY,
       subject: subject,
       from_name: 'Stacked Biologics Orders',
+      replyto: email,          // reply straight to the customer from the order email
       name: name,
       email: email,
       order_number: orderNo,
@@ -623,23 +719,97 @@
       irrp_link_code: (window.sbReferral && window.sbReferral()) || '',
       message: body
     };
-    try {
-      fetch('https://formsubmit.co/ajax/cf1eadf38a23f20c76285c47d72a1ce1', {
+    function autoResponse() {
+      return [
+        'Thanks for your order with Stacked Biologics.',
+        '',
+        'ORDER NUMBER: ' + orderNo,
+        'TOTAL DUE: ' + total,
+        '',
+        '--- HOW TO PAY (choose either) ---',
+        '  Venmo:    @ProjectStacked    https://venmo.com/u/ProjectStacked',
+        '  Cash App: $ProjectStacked    https://cash.app/$ProjectStacked',
+        '',
+        'IMPORTANT: put this exact note on the payment so we can match it to you:',
+        '  ' + name + ' \u2014 ' + orderNo,
+        '',
+        'Once payment clears we confirm by email and ship within 2 business days,',
+        'with 2-day tracked delivery. Nothing ships before payment is confirmed.',
+        '',
+        '--- YOUR ORDER ---',
+        body,
+        '',
+        'All products are sold for laboratory research use only (RUO) and are not',
+        'for human or veterinary use.',
+        '',
+        'Questions? Just reply to this email.',
+        'Stacked Biologics \u2014 orders@stackedbiologics.com'
+      ].join('\n');
+    }
+    /* No automatic customer receipt is possible on this stack today: FormSubmit's
+       _autoresponse explicitly does not fire for AJAX submissions or when reCAPTCHA
+       is disabled, and this call is both. So NEVER tell the customer a receipt was
+       emailed. We confirm what is actually true (we received the order) and hand them
+       a one-tap way to mail themselves the details. Revisit when order mail moves
+       server-side (WooCommerce) or Web3Forms Pro's autoresponder is in place. */
+    function setReceipt() {}
+    function paintReceipt() {}
+    var RECEIPT_TO = 'orders@stackedbiologics.com';   // order mail goes here and nowhere else
+    function receiptPayload() {
+      return JSON.stringify({
+          _subject: subject + ' (customer receipt copy)',
+          _captcha: 'false',
+          _template: 'table',
+          _autoresponse: autoResponse(),
+          _replyto: email,
+          name: name,
+          email: email,
+          order_number: orderNo,
+          total_due: total,
+          shipping_address: addr,
+          order: body
+      });
+    }
+    function postReceipt(to) {
+      return fetch('https://formsubmit.co/ajax/' + to, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ _subject: subject + ' (receipt copy)', _captcha: 'false',
-          _autoresponse: 'Thanks for your order with Stacked Biologics!\n\nYOUR ORDER NUMBER: ' + orderNo + '\n\nTO PAY \u2014 choose either:\n  \u2022 Venmo: @ProjectStacked \u2014 https://venmo.com/u/ProjectStacked\n  \u2022 Cash App: $ProjectStacked \u2014 https://cash.app/$ProjectStacked\n\nPut your name (' + name + ') and order number (' + orderNo + ') in the payment note so we can match it.\n\nWe confirm payment and ship within 1 business day (2-day tracked delivery).\n\n' + body,
-          _replyto: email, email: email, order: body })
-      });
+        body: receiptPayload()
+      }).then(function (r) { return r.json(); })
+        .then(function (d) { return !!(d && String(d.success) === 'true'); });
+    }
+    try {
+      postReceipt(RECEIPT_TO).catch(function () {});
     } catch (ex) {}
     fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(payload)
     }).then(function (r) { return r.json(); }).then(function (d) {
-      sentOk = d && d.success === true;
-      showSentMsg(sentOk);
-    }).catch(function () { showSentMsg(false); });
+      finish(!!(d && d.success === true));
+    }).catch(function () { finish(false); });
+
+    function finish(ok) {
+      submitting = false;
+      sentOk = ok;
+      if (ok) {
+        /* Only now is the order safely received. Clearing any earlier would wipe
+           the customer's cart on a failed request. */
+        cart = []; save();
+        try { localStorage.removeItem('sb-pending-order'); } catch (e) {}
+        track('submit_order', { value: orderTot });
+        var ttl = drawer.querySelector('.cart-title');
+        if (ttl) ttl.textContent = 'Thank you';
+        render();
+      } else {
+        if (sendBtn0) sendBtn0.disabled = false;
+        try {
+          var s = JSON.parse(localStorage.getItem('sb-pending-order') || 'null');
+          if (s) { s.status = 'failed'; localStorage.setItem('sb-pending-order', JSON.stringify(s)); }
+        } catch (e) {}
+      }
+      showSentMsg(ok);
+    }
 
     function showSentMsg(ok) {
       var msg = drawer.querySelector('.cart-sent p');
@@ -647,32 +817,56 @@
       if (h) h.textContent = ok ? 'Order received — now submit payment' : 'Almost there';
       if (!msg) return;
       if (ok) {
-        msg.innerHTML = '\u2713 Order received! A copy is on its way to <b>' + esc(email) + '</b>. One last step \u2014 send your payment to lock it in:';
+        msg.innerHTML = '\u2713 Order received \u2014 <b>' + orderNo + '</b>. One last step \u2014 send your payment to lock it in:';
+        var mailBody = 'Your Stacked Biologics order\n\nORDER NUMBER: ' + orderNo + '\nTotal due: ' + total +
+          '\n\nTO PAY \u2014 either one:\n  \u2022 Venmo: @ProjectStacked\n  \u2022 Cash App: $ProjectStacked\n\nPayment note must read: ' + name + ' \u2014 ' + orderNo +
+          '\n\nWe ship within 2 business days of cleared payment, 2-day tracked delivery.\n\n' + body;
+        var mailtoSelf = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('Your Stacked Biologics order ' + orderNo) + '&body=' + encodeURIComponent(mailBody);
         var pay = document.createElement('div');
         pay.className = 'venmo-pay';
         pay.innerHTML =
           '<div class="pay-banner">\u26A0 Your order ships after payment \u2014 pay now</div>' +
+          /* Two real column wrappers, not grid-column assignments: assigning columns
+             on individual items still gives each one its own row, so the panel height
+             stayed the sum of every item instead of the taller column. */
+          '<div class="pay-col pay-col--order">' +
           recapHtml +
           '<p class="venmo-amt">Amount due<br><b>' + total + '</b></p>' +
           '<p class="venmo-order">Order <b>' + orderNo + '</b></p>' +
-          '<p class="venmo-hint"><b>Step 1 \u2014 pay with Venmo or Cash App</b></p>' +
-          '<a class="btn btn-primary pay-cta" href="https://www.paypal.com/qrcodes/venmocs/f33c0f30-84b1-42a4-8f05-6f88e7670e8b" target="_blank" rel="noopener">Pay ' + total + ' with Venmo \u2192</a>' +
-          '<a class="btn btn-primary pay-cta" style="background:#00d54b;color:#04240f;margin-top:8px" href="https://cash.app/$ProjectStacked" target="_blank" rel="noopener">Pay ' + total + ' with Cash App \u2192</a>' +
-          '<p class="venmo-hint">or scan the Venmo code:</p>' +
-          '<a href="https://www.paypal.com/qrcodes/venmocs/f33c0f30-84b1-42a4-8f05-6f88e7670e8b" target="_blank" rel="noopener"><img src="venmo-qr.png" alt="Venmo QR code for @ProjectStacked" class="venmo-qr"></a>' +
-          '<div class="pay-handles" style="display:flex;flex-direction:column;gap:6px;margin:10px 0 0;font-size:.92rem">' +
-            '<a class="venmo-link" href="https://venmo.com/u/ProjectStacked" target="_blank" rel="noopener">Venmo \u2014 @ProjectStacked \u2192</a>' +
-            '<a class="venmo-link" href="https://cash.app/$ProjectStacked" target="_blank" rel="noopener">Cash App \u2014 $ProjectStacked \u2192</a>' +
-          '</div>' +
-          '<div class="pay-note-box"><b>Step 2 \u2014 paste this into the payment note:</b>' +
+          '<div class="pay-note-box"><b>Put this in the payment note</b>' +
             '<div class="pay-copy-row"><code class="pay-copy-text">' + esc(name) + ' \u2014 ' + orderNo + '</code>' +
             '<button type="button" class="pay-copy-btn" data-copy="' + esc(name) + ' \u2014 ' + orderNo + '">Copy</button></div>' +
             '<span>This is how we match your payment to your order.</span></div>' +
-          '<p class="pay-done">Step 3 \u2014 that\u2019s it. We ship within 1 business day once your payment lands.</p>' +
-          '<div class="pay-badges"><span class="pay-badge"><img src="venmo.svg" alt="Venmo" width="20" height="20">Venmo</span><span class="pay-badge"><img src="cashapp.svg" alt="Cash App" width="20" height="20">Cash App</span></div>' +
-          '<p class="venmo-hint"><b>Zelle</b> coming soon.</p>' +
+          '<p class="pay-done">Once it lands we confirm by email and ship within 2 business days.</p>' +
+          '<p class="pay-receipt is-note">Keep a copy for your records \u2014 tap <b>Email me a copy</b> below. We\u2019ve got your order either way, and we\u2019ll reply to <b>' + esc(email) + '</b> once payment clears.</p>' +
+          '<a class="btn pay-mail-self" href="' + mailtoSelf + '">\u2709 Email me a copy of this order</a>' +
+          '</div>' +
+          '<div class="pay-col pay-col--how">' +
+          '<p class="venmo-hint"><b>Pay with Venmo or Cash App</b></p>' +
+          '<div class="pay-ctas">' +
+            '<a class="btn pay-cta pay-cta--venmo" href="https://venmo.com/u/ProjectStacked" target="_blank" rel="noopener">Pay with Venmo \u2192</a>' +
+            '<a class="btn pay-cta pay-cta--cash" href="https://cash.app/$ProjectStacked" target="_blank" rel="noopener">Pay with Cash App \u2192</a>' +
+          '</div>' +
+          '<p class="venmo-hint">or scan a code with your phone:</p>' +
+          '<div class="pay-qrs">' +
+            '<a class="pay-qr pay-qr--venmo" href="https://venmo.com/u/ProjectStacked" target="_blank" rel="noopener">' +
+              '<span class="pay-qr-head"><img src="venmo.svg" alt="" width="18" height="18">Venmo</span>' +
+              '<span class="pay-qr-tile"><img src="venmo-qr-code.png" alt="Venmo QR code for @ProjectStacked"></span>' +
+              '<b class="pay-qr-handle">@ProjectStacked</b>' +
+              '<span class="pay-qr-cta">Open Venmo \u2192</span>' +
+            '</a>' +
+            '<a class="pay-qr pay-qr--cash" href="https://cash.app/$ProjectStacked" target="_blank" rel="noopener">' +
+              '<span class="pay-qr-head"><img src="cashapp.svg" alt="" width="18" height="18">Cash App</span>' +
+              '<span class="pay-qr-tile"><img src="cashapp-qr.svg" alt="Cash App QR code for $ProjectStacked"></span>' +
+              '<b class="pay-qr-handle">$ProjectStacked</b>' +
+              '<span class="pay-qr-cta">Open Cash App \u2192</span>' +
+            '</a>' +
+          '</div>' +
+          '<p class="pay-qr-note">Either app works \u2014 scan its code or tap the card.</p>' +
+          '</div>' +
           '<p class="pay-privacy">\uD83D\uDD12 Your details are used only to fulfil and ship this order \u2014 never sold or shared.</p>';
         msg.insertAdjacentElement('afterend', pay);
+        paintReceipt();   // the pay screen exists now — apply whatever the receipt call returned
         var copyBtn = pay.querySelector('.pay-copy-btn');
         if (copyBtn) copyBtn.addEventListener('click', function () {
           var txt = copyBtn.getAttribute('data-copy');
@@ -683,23 +877,44 @@
         });
       } else {
         var subj = encodeURIComponent(subject), bd = encodeURIComponent(body);
-        msg.textContent = 'We couldn\u2019t reach the order service \u2014 your email app should open with the full order instead; just hit send.' + (copied ? ' (It\u2019s also copied to your clipboard.)' : '');
-        window.location.href = 'mailto:info@stackedbiologics.com?subject=' + subj + '&body=' + bd;
+        msg.innerHTML = 'We couldn\u2019t reach the order service, so <b>nothing has been submitted yet</b> \u2014 your cart and details are still saved.' + (copied ? ' The full order is also on your clipboard.' : '');
+        var old = drawer.querySelector('.send-retry'); if (old) old.remove();
+        var box = document.createElement('div');
+        box.className = 'send-retry';
+        box.innerHTML =
+          '<button type="button" class="btn btn-primary send-retry-btn">Try again</button>' +
+          '<a class="btn btn-ghost" href="mailto:orders@stackedbiologics.com?subject=' + subj + '&body=' + bd + '">Email the order instead</a>' +
+          '<button type="button" class="btn btn-ghost send-back-btn">Back to my cart</button>';
+        msg.insertAdjacentElement('afterend', box);
+        box.querySelector('.send-retry-btn').addEventListener('click', function () {
+          box.remove();
+          if (h) h.textContent = 'Submitting your order\u2026';
+          msg.textContent = 'Sending your order\u2026';
+          reallySend(name, email, addr, refcode, orderNo);
+        });
+        box.querySelector('.send-back-btn').addEventListener('click', function () { box.remove(); showCartView(); });
       }
     }
 
-    track('submit_order', { value: orderTotal() });
-    cart = []; save();
+    /* The payment step keeps the full-page frame. Dropping straight back to the
+       narrow 560px drawer forced ~1000px of scrolling on desktop while 600px of
+       screen width sat unused. */
+    drawer.classList.remove('co-mode');
+    drawer.classList.add('pay-mode');
+    var rc = drawer.querySelector('.co-recap'); if (rc) rc.hidden = true;
     cartView.hidden = true; coView.hidden = true; sent.hidden = false;
-    var msg = drawer.querySelector('.cart-sent p');
-    if (msg) msg.textContent = 'Sending your order\u2026';
-    drawer.querySelector('.cart-title').textContent = 'Thank you';
+    var msg0 = drawer.querySelector('.cart-sent p');
+    if (msg0) msg0.textContent = 'Sending your order\u2026';
+    var h0 = drawer.querySelector('.cart-sent h3');
+    if (h0) h0.textContent = 'Submitting your order\u2026';
+    drawer.querySelector('.cart-title').textContent = 'Submitting\u2026';
     drawer.querySelector('.cart-subtotal').hidden = true;
     drawer.querySelector('.cart-checkout').hidden = true;
     drawer.querySelector('.cart-back').hidden = true;
     drawer.querySelector('.cart-send').hidden = true;
     drawer.querySelector('.cart-foot-note').hidden = true;
     render();
+    scrollTop();
   }
 
   function openDrawer() {
@@ -875,7 +1090,7 @@
       }
     }
     function fallback() {
-      window.location.href = 'mailto:info@stackedbiologics.com?subject=Subscribe%20me&body=' + encodeURIComponent(email);
+      window.location.href = 'mailto:orders@stackedbiologics.com?subject=Subscribe%20me&body=' + encodeURIComponent(email);
     }
     if (window.Tawk_API && typeof window.Tawk_API.setAttributes === 'function') {
       try {
@@ -936,7 +1151,7 @@
       fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ access_key: 'faaef774-7050-4340-a58c-805562ce6867', subject: 'Discount signup \u2014 ' + email, from_name: 'Stacked Biologics Site', signup_email: email, message: 'Discount signup: ' + email + ' (page: ' + location.pathname + ')' })
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: 'Discount signup \u2014 ' + email, from_name: 'Stacked Biologics Site', signup_email: email, message: 'Discount signup: ' + email + ' (page: ' + location.pathname + ')' })
       });
     } catch (ex) {}
     try { localStorage.setItem(KEY, email); } catch (e) {}
@@ -970,12 +1185,13 @@
       if (document.body.classList.contains('discounts-locked') && e.target.closest('.price-tiers .tier')) { open(); }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    try {
-      if (!sessionStorage.getItem('sb-gate-seen')) {
-        sessionStorage.setItem('sb-gate-seen', '1');
-        setTimeout(open, 60000);
-      }
-    } catch (e) { setTimeout(open, 60000); }
+    /* Auto-open DISABLED. This modal used to fire 60s into a session, landing on
+       top of the age gate, intro video, cookie bar and welcome offer — five
+       interruptions before a visitor reached a product page. The unlock is now
+       user-initiated only: the "Unlock up to 20% off" button and a click on the
+       price-tier strip both still open it, so multi-buy pricing is unchanged.
+       To restore the popup, re-add: setTimeout(open, 60000) behind the
+       'sb-gate-seen' sessionStorage check. */
   }
   init();
 })();

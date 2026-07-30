@@ -2268,3 +2268,297 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
   .wo-card { transform: translate(-50%, -50%); }
   .wo-open .wo-card { transform: translate(-50%, -50%); }
 }
+
+
+/* Checkout submit failed — recovery actions */
+.send-retry { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 4px; }
+.send-retry .btn { width: 100%; justify-content: center; min-height: 46px; }
+
+
+/* ============ Checkout: full-page on desktop, full-screen sheet on mobile ============ */
+.cart-drawer.co-mode { padding: 22px; }
+.cart-drawer.co-mode .cart-panel {
+  width: min(1180px, 100%);
+  height: min(94vh, 1040px);
+  max-height: min(94vh, 1040px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.cart-drawer.co-mode .cart-head { grid-column: 1 / -1; padding: 20px 30px; }
+.cart-drawer.co-mode .cart-title { font-size: 1.3rem; }
+.cart-drawer.co-mode .cart-scroll { grid-column: 1; grid-row: 2; padding: 28px 34px 44px; }
+.cart-drawer.co-mode .cart-foot {
+  grid-column: 2; grid-row: 2;
+  border-top: 0; border-left: 1px solid var(--ink-line);
+  overflow-y: auto;
+  padding: 26px 26px calc(26px + env(safe-area-inset-bottom));
+  gap: 12px;
+}
+/* the form owns the wide column — no inner card */
+.cart-drawer.co-mode .checkout-view {
+  border: 0; background: none; padding: 0;
+  max-width: 640px; gap: 18px;
+}
+.cart-drawer.co-mode .co-steps { max-width: 340px; }
+.cart-drawer.co-mode .co-eyebrow { font-size: 0.78rem; }
+.cart-drawer.co-mode .co-lede { max-width: 52ch; }
+.co-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* Order summary rail */
+.co-recap-h { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); font-weight: 700; margin: 0 0 10px; }
+.co-recap-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--ink-line); font-size: 0.87rem; color: var(--on-dark); }
+.co-recap-line .crl-q { font-style: normal; color: var(--subtle); margin-left: 6px; font-size: 0.82rem; }
+.co-recap-line b { color: var(--brand-200); font-variant-numeric: tabular-nums; font-weight: 640; }
+.co-recap-edit { background: none; border: 0; padding: 8px 0 0; color: var(--muted); font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
+.co-recap-edit:hover { color: var(--brand-200); }
+
+/* Discount code behind a toggle so the footer stays short */
+.promo-toggle { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--brand-200); font: inherit; font-size: 0.8rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.promo-toggle:hover { color: var(--brand); }
+.cart-promo.is-collapsed { display: none; }
+
+/* Comfortable inputs (16px stops iOS from zooming on focus) */
+.co-field input, .co-field textarea { font-size: 1rem; min-height: 48px; }
+.co-field textarea { min-height: 84px; }
+.cart-foot .btn { min-height: 50px; }
+
+/* Back-to-cart affordance in the checkout header */
+.cart-head-back { display: none; background: none; border: 0; padding: 6px 10px 6px 0; margin: 0; color: var(--muted); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.cart-drawer.co-mode .cart-head-back { display: inline-flex; align-items: center; min-height: 44px; }
+.cart-head-back:hover { color: var(--brand-200); }
+.cart-drawer.co-mode .cart-head { gap: 12px; }
+.cart-drawer.co-mode .cart-title { flex: 1 1 auto; }
+
+/* ---- Mobile: both cart and checkout become a true full-screen sheet ---- */
+@media (max-width: 900px) {
+  .cart-drawer, .cart-drawer.co-mode { padding: 0; align-items: stretch; }
+  .cart-drawer .cart-panel, .cart-drawer.co-mode .cart-panel {
+    width: 100%; height: 100dvh; max-height: 100dvh;
+    border: 0; border-radius: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    transform: translateY(14px);
+  }
+  .cart-drawer.open .cart-panel { transform: none; }
+  .cart-drawer .cart-head, .cart-drawer.co-mode .cart-head {
+    grid-column: 1; grid-row: 1;
+    padding: max(14px, env(safe-area-inset-top)) 18px 14px;
+    position: sticky; top: 0; z-index: 2; background: var(--ink-900);
+  }
+  .cart-drawer .cart-scroll, .cart-drawer.co-mode .cart-scroll {
+    grid-column: 1; grid-row: 2; padding: 16px 18px 24px; -webkit-overflow-scrolling: touch;
+  }
+  .cart-drawer.co-mode .cart-foot {
+    grid-column: 1; grid-row: 3;
+    border-left: 0; border-top: 1px solid var(--ink-line);
+    overflow: visible; padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .cart-drawer.co-mode .co-recap { display: none; }
+  .cart-drawer.co-mode .cart-foot-note { font-size: 0.7rem; }
+  .cart-drawer.co-mode .checkout-view { max-width: none; gap: 14px; }
+  .cart-drawer.co-mode .cart-scroll { padding-bottom: 28px; }
+  .cart-x { font-size: 2rem; padding: 4px 8px; min-width: 44px; min-height: 44px; }
+  .co-2col { grid-template-columns: 1fr; gap: 14px; }
+  .co-row { grid-template-columns: 1fr 0.7fr 1fr; }
+}
+@media (max-width: 480px) {
+  .co-row { grid-template-columns: 1fr; }
+}
+
+/* ---- Mobile checkout: fields first, one compact action bar ---- */
+@media (max-width: 900px) {
+  /* footer collapses to subtotal + primary action only */
+  .cart-drawer.co-mode .cart-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
+  .cart-drawer.co-mode .cart-foot .ship-progress,
+  .cart-drawer.co-mode .cart-foot .promo-toggle,
+  .cart-drawer.co-mode .cart-foot .cart-promo,
+  .cart-drawer.co-mode .cart-foot .promo-msg,
+  .cart-drawer.co-mode .cart-foot .cart-ship-note,
+  .cart-drawer.co-mode .cart-foot .cart-back,
+  .cart-drawer.co-mode .cart-foot .cart-foot-note { display: none !important; }
+  .cart-drawer.co-mode .cart-subtotal { grid-column: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+  .cart-drawer.co-mode .cart-subtotal span { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
+  .cart-drawer.co-mode .cart-sub-amt { font-size: 1.2rem; line-height: 1.2; }
+  .cart-drawer.co-mode .cart-discount { grid-column: 1 / -1; }
+  .cart-drawer.co-mode .cart-send { grid-column: 2; margin: 0; }
+  /* upsell banners move below the form so the first field is visible on open */
+  .cart-drawer.co-mode .co-recon,
+  .cart-drawer.co-mode .co-addon { order: 3; }
+  .cart-drawer.co-mode .co-note { order: 4; }
+  .cart-drawer.co-mode .co-trust { display: none; }
+  .cart-drawer.co-mode .co-lede { font-size: 0.82rem; }
+  .cart-drawer.co-mode .co-steps { position: sticky; top: 0; z-index: 1; background: var(--ink-900); padding-bottom: 8px; }
+}
+
+/* Checkout step drops cart-step chrome from the footer at every width:
+   free-shipping nudge, discount code and the duplicate Back button (header "← Cart"
+   and the summary's "Edit cart" already cover it) — keeps the action block compact. */
+.cart-drawer.co-mode .cart-foot .ship-progress,
+.cart-drawer.co-mode .cart-foot .promo-toggle,
+.cart-drawer.co-mode .cart-foot .cart-promo,
+.cart-drawer.co-mode .cart-foot .promo-msg,
+.cart-drawer.co-mode .cart-foot .cart-back { display: none !important; }
+
+/* Desktop rail: the item list scrolls, the action block stays pinned */
+@media (min-width: 901px) {
+  .cart-drawer.co-mode .cart-foot { overflow-y: auto; padding-bottom: 0; }
+  /* every rail item keeps its natural height — the RAIL scrolls, nothing collapses */
+  .cart-drawer.co-mode .cart-foot > * { flex: 0 0 auto; }
+  .cart-drawer.co-mode .co-recap { display: block; }
+  .cart-drawer.co-mode .co-recap-list { max-height: 38vh; overflow-y: auto; }
+  .cart-drawer.co-mode .cart-actions {
+    position: sticky; bottom: 0; z-index: 2;
+    margin-top: auto; padding: 12px 0 calc(16px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--ink-line); background: var(--ink-950);
+  }
+}
+
+/* Fields lead in checkout at every width; upsell banners follow the form */
+.cart-drawer.co-mode .checkout-view { gap: 14px; }
+.cart-drawer.co-mode .co-trust { display: none; }
+.cart-drawer.co-mode .co-recon,
+.cart-drawer.co-mode .co-addon { order: 3; margin-top: 6px; }
+.cart-drawer.co-mode .co-note { order: 4; }
+.cart-drawer.co-mode .co-eyebrow { margin: 0; }
+.cart-drawer.co-mode .co-lede { margin: 0; }
+
+/* Action block (subtotal + primary CTA) inside the cart footer / desktop rail */
+.cart-actions { display: flex; flex-direction: column; gap: 10px; }
+.cart-actions .btn { width: 100%; justify-content: center; }
+
+/* Payment step: side-by-side Venmo / Cash App QR cards */
+.venmo-pay .pay-qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.venmo-pay .pay-qr {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  text-decoration: none; padding: 13px 12px 12px; box-sizing: border-box;
+  border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 14px;
+  background: var(--ink-850);
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.venmo-pay .pay-qr--venmo { border-top-color: #3d95ce; }
+.venmo-pay .pay-qr--cash { border-top-color: #00d54b; }
+.venmo-pay .pay-qr:hover { transform: translateY(-2px); }
+.venmo-pay .pay-qr--venmo:hover { border-color: #3d95ce; background: rgba(61,149,206,0.1); }
+.venmo-pay .pay-qr--cash:hover { border-color: #00d54b; background: rgba(0,213,75,0.1); }
+.venmo-pay .pay-qr-head { display: flex; align-items: center; gap: 7px; font-size: 0.9rem; font-weight: 740; color: #fff; }
+.venmo-pay .pay-qr-head img { width: 18px; height: 18px; display: block; }
+.venmo-pay .pay-qr-tile { display: block; width: 100%; box-sizing: border-box; background: #fff; border-radius: 10px; padding: 7px; }
+.venmo-pay .pay-qr-tile img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.venmo-pay .pay-qr-handle { font-size: 0.95rem; font-weight: 700; }
+.venmo-pay .pay-qr--venmo .pay-qr-handle { color: #6cb8e6; }
+.venmo-pay .pay-qr--cash .pay-qr-handle { color: #4fe08a; }
+.venmo-pay .pay-qr-cta { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.venmo-pay .pay-qr-note { width: 100%; margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+@media (max-width: 520px) {
+  .venmo-pay .pay-qrs { grid-template-columns: 1fr; gap: 10px; }
+  .venmo-pay .pay-qr-tile { max-width: 240px; margin: 0 auto; }
+}
+
+/* Payment step: two equal-weight pay buttons, one per method */
+.venmo-pay .pay-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.venmo-pay .pay-cta { width: 100%; box-sizing: border-box; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; text-align: center; font-size: 0.98rem; font-weight: 750; border: 0; }
+.venmo-pay .pay-cta--venmo { background: #3d95ce; color: #fff; }
+.venmo-pay .pay-cta--venmo:hover { background: #2f83ba; color: #fff; }
+.venmo-pay .pay-cta--cash { background: #00d54b; color: #04240f; }
+.venmo-pay .pay-cta--cash:hover { background: #00bf43; color: #04240f; }
+@media (max-width: 520px) { .venmo-pay .pay-ctas { grid-template-columns: 1fr; } }
+
+/* Receipt status + self-copy fallback on the payment step */
+.venmo-pay .pay-receipt {
+  width: 100%; box-sizing: border-box; margin: 0;
+  font-size: 0.85rem; line-height: 1.5; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+  background: var(--ink-850);
+}
+.venmo-pay .pay-receipt.is-ok { color: #7fc98a; border-color: rgba(127,201,138,0.35); }
+.venmo-pay .pay-receipt.is-warn { color: #e0a04f; border-color: rgba(224,160,79,0.4); }
+.venmo-pay .pay-receipt b { color: inherit; }
+.venmo-pay .pay-mail-self { width: 100%; box-sizing: border-box; justify-content: center; min-height: 46px; font-size: 0.9rem; }
+
+/* Payment step: order-record note + promoted self-copy action */
+.venmo-pay .pay-receipt.is-note { color: var(--muted); border-color: var(--line); }
+.venmo-pay .pay-receipt.is-note b { color: #fff; }
+.venmo-pay .pay-mail-self {
+  background: var(--ink-800); color: #fff; border: 1px solid var(--gold-dim, #7a6318);
+  font-weight: 700;
+}
+.venmo-pay .pay-mail-self:hover { background: var(--ink-750, #16233a); border-color: var(--gold, #c9a227); color: #fff; }
+
+/* Footer contact block: labelled order + support addresses */
+.foot-contacts { display: flex; flex-direction: column; gap: 3px; margin: 6px 0 0; }
+.foot-crow { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 0.88rem; }
+.foot-clabel {
+  flex: 0 0 auto; min-width: 52px;
+  font-size: 0.68rem; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--subtle);
+}
+.foot-crow a { color: var(--gold, #c9a227); text-decoration: none; }
+.foot-crow a:hover { text-decoration: underline; }
+.foot-hours b { color: #fff; font-weight: 700; display: block; }
+/* Never let the phone number or the hours range split across lines. */
+.foot-hours a[href^="tel:"], .foot-hours .foot-range { white-space: nowrap; }
+@media (max-width: 480px) {
+  .foot-crow { flex-direction: column; gap: 0; }
+  .foot-clabel { min-width: 0; }
+}
+
+/* Payment prompt: slow attention pulse (stops for reduced-motion) */
+@keyframes sbPayPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+.venmo-pay .pay-banner { animation: sbPayPulse 2.4s ease-in-out infinite; will-change: opacity; }
+@media (prefers-reduced-motion: reduce) {
+  .venmo-pay .pay-banner { animation: none; }
+}
+
+/* ============ Payment step: full-page on desktop, single column on mobile ============
+   The pay screen used to inherit the narrow 560px drawer, which pushed ~1000px of
+   content into a 640px scroller while most of the screen width went unused. On
+   desktop it now uses the same frame as checkout and splits into two columns:
+   left = what you ordered, right = how to pay. No separate mobile build — the
+   same markup collapses back to one column under 900px. */
+.cart-drawer.pay-mode { padding: 22px; }
+.cart-drawer.pay-mode .cart-panel {
+  width: min(1180px, 100%);
+  height: min(94vh, 1040px);
+}
+.cart-drawer.pay-mode .cart-scroll { padding: 26px 34px 34px; }
+
+@media (min-width: 901px) {
+  .cart-drawer.pay-mode .venmo-pay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: 34px;
+    row-gap: 14px;
+    align-items: start;
+    text-align: left;
+    max-width: 1000px;
+    margin: 8px auto 0;
+  }
+  .cart-drawer.pay-mode .venmo-pay .pay-banner,
+  .cart-drawer.pay-mode .venmo-pay .pay-privacy { grid-column: 1 / -1; }
+  .cart-drawer.pay-mode .venmo-pay .pay-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .cart-drawer.pay-mode .venmo-pay .pay-col--order { grid-column: 1; }
+  .cart-drawer.pay-mode .venmo-pay .pay-col--how { grid-column: 2; }
+  .cart-drawer.pay-mode .venmo-pay .venmo-amt { text-align: left; margin: 0; }
+  .cart-drawer.pay-mode .venmo-pay .venmo-order { text-align: left; }
+  .cart-drawer.pay-mode .venmo-pay .pay-qr-tile { max-width: 150px; margin: 0 auto; }
+  .cart-drawer.pay-mode .venmo-pay .pay-privacy { text-align: center; margin-top: 4px; }
+  /* The tick + "order received" line repeat what the banner and the panel title
+     already say; reclaiming that space is what brings the QR codes above the fold. */
+  .cart-drawer.pay-mode .cart-sent-ic { display: none; }
+  .cart-drawer.pay-mode .cart-sent h3 { margin: 0 0 4px; }
+  .cart-drawer.pay-mode .cart-sent > p { margin: 0 0 6px; font-size: 0.9rem; }
+  .cart-drawer.pay-mode .venmo-pay { margin-top: 4px; }
+}
+@media (max-width: 900px) {
+  .cart-drawer.pay-mode { padding: 0; align-items: stretch; }
+  .cart-drawer.pay-mode .cart-panel {
+    width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0;
+  }
+  .cart-drawer.pay-mode .cart-scroll { padding: 16px 18px 28px; -webkit-overflow-scrolling: touch; }
+}
