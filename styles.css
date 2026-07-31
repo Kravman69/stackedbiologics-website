@@ -2562,3 +2562,59 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
   }
   .cart-drawer.pay-mode .cart-scroll { padding: 16px 18px 28px; -webkit-overflow-scrolling: touch; }
 }
+
+/* ============ Checkout: headline pairing offer ============
+   Previously this sat ~530px down the checkout scroll with a 27px button, so it was
+   below the fold and under the 44px touch minimum. It now leads the checkout with a
+   product shot and a full-width action. */
+.co-addon-hero {
+  border: 1px solid rgba(201,162,39,0.45);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(201,162,39,0.10), rgba(201,162,39,0.03));
+  padding: 0 0 14px;
+  overflow: hidden;
+}
+.co-addon-hero .cah-flag {
+  display: block;
+  background: rgba(201,162,39,0.16);
+  border-bottom: 1px solid rgba(201,162,39,0.28);
+  color: var(--gold, #c9a227);
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase;
+  padding: 6px 14px;
+}
+.co-addon-hero .cah-body { display: flex; gap: 13px; align-items: center; padding: 11px 14px 10px; }
+.co-addon-hero .cah-img {
+  flex: 0 0 auto; width: 96px; height: 72px; object-fit: cover; object-position: center;
+  border-radius: 10px; border: 1px solid var(--line);
+}
+.co-addon-hero .cah-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.co-addon-hero .cah-name { font-size: 1.02rem; font-weight: 750; color: #fff; }
+.co-addon-hero .cah-blurb { font-size: 0.85rem; color: var(--muted); line-height: 1.45; text-wrap: pretty; }
+.co-addon-hero .cah-price { font-size: 0.9rem; margin-top: 2px; }
+.co-addon-hero .cah-price b { color: var(--gold, #c9a227); font-size: 1.05rem; }
+.co-addon-hero .cah-price s { color: var(--subtle); margin-left: 4px; }
+.co-addon-hero .cah-price i {
+  font-style: normal; color: #5fbe8b; font-weight: 700; font-size: 0.82rem; margin-left: 6px;
+}
+.co-addon-hero .cah-add {
+  display: block; width: calc(100% - 28px); margin: 0 14px;
+  min-height: 46px; padding: 11px 16px;
+  background: var(--gold, #c9a227); color: #0a1421;
+  border: 0; border-radius: 10px;
+  font: 750 0.95rem/1.2 inherit; letter-spacing: 0.01em; cursor: pointer;
+  transition: filter 0.16s var(--ease), transform 0.16s var(--ease);
+}
+.co-addon-hero .cah-add:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.co-addon-hero .cah-add:active { transform: none; }
+.co-addon .co-addon-row { margin-top: 10px; }
+@media (max-width: 520px) {
+  .co-addon-hero .cah-body { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .co-addon-hero .cah-img { width: 100%; height: 110px; }
+}
+
+/* Pairing offers in the cart view (same card as checkout) */
+.cart-addon { margin: 14px 0 4px; }
+.cart-addon .co-addon-hero .cah-img { width: 84px; height: 64px; }
+.cart-addon .co-addon-hero .cah-name { font-size: 0.98rem; }
+.cart-addon .co-addon-hero .cah-blurb { font-size: 0.82rem; }
+.cart-addon[hidden] { display: none; }

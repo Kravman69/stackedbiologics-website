@@ -340,14 +340,25 @@
   }
   function renderSuggest() {
     if (!cartView) return;
-    var box = cartView.querySelector('.cart-suggest');
+    /* Two different jobs, so two boxes: the BAC reminder is functional (loose vials
+       need solution and it is not free on those), the pairing card is the up-sell. */
     var need = reconNeed();
+    var rec = cartView.querySelector('.cart-suggest');
     if (need > 0) {
-      if (!box) { box = document.createElement('div'); box.className = 'cart-suggest'; listEl.insertAdjacentElement('afterend', box); }
-      box.innerHTML = suggestHTML('Lyophilized (freeze-dried) compounds must be reconstituted \u2014 you have ' + need + ' vial' + (need > 1 ? 's' : '') + ' with no solution.');
-      wireSuggest(box);
-    } else if (box) { box.remove(); }
+      if (!rec) { rec = document.createElement('div'); rec.className = 'cart-suggest'; listEl.insertAdjacentElement('afterend', rec); }
+      rec.innerHTML = suggestHTML('Lyophilized (freeze-dried) compounds must be reconstituted \u2014 you have ' + need + ' vial' + (need > 1 ? 's' : '') + ' with no solution.');
+      wireSuggest(rec);
+    } else if (rec) { rec.remove(); }
+
+    var box = cartView.querySelector('.cart-addon');
+    if (!cart.length) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.className = 'cart-addon'; listEl.insertAdjacentElement('beforeend', box); }
+    mountAddons(box);
+    if (box.hidden) box.remove();
   }
+  /* Only fires for loose vials. Stack items carry lyo:0 because every stack already
+     ships with its own BAC, so this never nags a stack buyer \u2014 it reminds the
+     single-vial buyer, who does have to add solution. */
   function fillReconBanner() {
     var el = drawer && drawer.querySelector('.co-recon');
     if (!el) return;
@@ -360,7 +371,7 @@
   }
 
   var ENCL_ADDON = { id: 'encl-addon', name: 'Enclomiphene \u2014 stack add-on (15% off)', price: 76, unit: 'stack add-on', full: 89,
-    blurb: 'Suggested pairing \u2014 most protocols running a recomp stack add it to cover the endogenous-testosterone arm. Oral solution, no reconstitution needed.', owns: 'enclomiphene' };
+    blurb: 'Covers the endogenous-testosterone arm. Oral solution \u2014 no reconstitution.', owns: 'enclomiphene' };
   var MT1_ADDON = { id: 'mt1-addon', name: 'Melanotan 1 \u2014 stack add-on (10% off)', price: 44, unit: 'stack add-on', full: 49,
     blurb: 'For advanced skin-pigmentation research.', owns: 'mt1-10' };
   var MT1_STACKS = ['bundle-deluxe', 'bundle-basic'];
@@ -391,19 +402,47 @@
     if (find(a.id) || find(a.owns)) return null;
     return a;
   }
-  function fillAddonBanner() {
-    var el = drawer && drawer.querySelector('.co-addon');
-    if (!el) return;
+  function addonOffers() {
     var offers = [];
     var e = offerFor(ENCL_ADDON, ENCL_STACKS); if (e) offers.push(e);
     var m = offerFor(MT1_ADDON, MT1_STACKS); if (m) offers.push(m);
     var g = offerFor(GHKCU_ADDON, GHKCU_STACKS); if (g) offers.push(g);
     var w = offerFor(WOLV_ADDON, WOLV_STACKS); if (w) offers.push(w);
+    return offers;
+  }
+  /* Mounts the pairing offers into any container (the cart view and the checkout
+     both use it). Replaces the old "don't forget reconstitution solution" nag,
+     which is obsolete now that BAC ships free with every order. */
+  function mountAddons(el) {
+    if (!el) return;
+    var offers = addonOffers();
     if (!offers.length) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
+    /* The first offer is the headline pairing for whatever is in the cart. It gets a
+       full card with the product shot and a 46px action; any further offers stay
+       compact so they don't dilute it. */
+    var ADDON_IMG = {"encl-addon":"encl-rsc-bottle.webp","mt1-addon":"mt1-10-vial.webp","ghkcu-addon":"ghkcu-spray-bottle.webp","wolv-addon":"wolverine-blend-vial.webp"};
     el.innerHTML = offers.map(function (a, i) {
-      return '<div class="co-addon-row"' + (i ? ' style="margin-top:10px"' : '') + '>' +
-        '<div class="cs-txt"><b>Add ' + a.name.split(' \u2014')[0] + ' to this stack \u2014 ' + Math.round((1 - a.price / a.full) * 100) + '% off</b>' +        '<span>' + a.blurb + ' $' + a.full + ' on its own, $' + a.price + ' with a stack.</span></div>' +
+      var pct = Math.round((1 - a.price / a.full) * 100);
+      var short = a.name.split(' \u2014')[0];
+      var img = ADDON_IMG[a.id] || '';
+      if (i === 0) {
+        return '<div class="co-addon-hero">' +
+          '<span class="cah-flag">Suggested pairing \u00b7 ' + pct + '% off</span>' +
+          '<div class="cah-body">' +
+            (img ? '<img class="cah-img" src="' + img + '" width="1536" height="1024" alt="" loading="lazy">' : '') +
+            '<div class="cah-txt">' +
+              '<b class="cah-name">' + short + '</b>' +
+              '<span class="cah-blurb">' + a.blurb.replace(/^Suggested pairing \u2014 /, '') + '</span>' +
+              '<span class="cah-price"><b>$' + a.price + '</b> <s>$' + a.full + '</s> <i>save $' + (a.full - a.price) + '</i></span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="cah-add" data-addon="' + a.id + '">+ Add ' + short + ' for $' + a.price + '</button>' +
+        '</div>';
+      }
+      return '<div class="co-addon-row">' +
+        '<div class="cs-txt"><b>Add ' + short + ' \u2014 ' + pct + '% off</b>' +
+        '<span>$' + a.price + ' instead of $' + a.full + '</span></div>' +
         '<button type="button" class="cs-add" data-addon="' + a.id + '">+ Add for $' + a.price + '</button></div>';
     }).join('');
     Array.prototype.forEach.call(el.querySelectorAll('[data-addon]'), function (btn) {
