@@ -670,18 +670,19 @@ body.nav-open .mobile-nav { display: flex; }
   object-fit: cover; object-position: center; transform: none;
   -webkit-mask-image: none; mask-image: none;
 }
-a.product-card { transition: box-shadow 0.45s ease, border-color 0.45s ease; }
+.product-card, a.product-card { transition: box-shadow 0.45s ease, border-color 0.45s ease; }
 /* stacking is set at rest so hovering only changes z-index (changing position on
    hover creates a new stacking context mid-interaction and repaints as a flash) */
-a.product-card, .bundle-card[data-stack], .related-card, .addon-row, .card.hover {
+.product-card, a.product-card, .bundle-card[data-stack], .related-card, .addon-row, .card.hover {
   position: relative; z-index: 1;
 }
-a.product-card:hover, .bundle-card[data-stack]:hover, .related-card:hover,
+.product-card:hover, a.product-card:hover, .bundle-card[data-stack]:hover, .related-card:hover,
 .addon-row:hover, .card.hover:hover { z-index: 3; }
-a.product-card:hover {
+.product-card:hover, a.product-card:hover {
   box-shadow: 0 0 0 1px rgba(201,162,39,0.45), 0 0 26px rgba(201,162,39,0.30), 0 0 62px rgba(201,162,39,0.16);
   border-color: rgba(201,162,39,0.7);
 }
+.product-card .pc-link { color: inherit; text-decoration: none; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .product-card .pc-top {
   display: flex;
   justify-content: space-between;
@@ -694,7 +695,16 @@ a.product-card:hover {
   margin-bottom: 8px;
   transition: color 0.15s;
 }
-a.product-card:hover h3 { color: var(--brand); }
+.product-card:hover h3, a.product-card:hover h3 { color: var(--brand); }
+.product-card .pc-size {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--brand-200);
+  margin-left: 4px;
+  white-space: nowrap;
+}
 .product-card .tag {
   display: inline-block;
   font-size: 0.72rem;
@@ -722,8 +732,11 @@ a.product-card:hover h3 { color: var(--brand); }
   color: var(--brand);
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
 }
+.product-card .pc-foot .pc-price { font-size: 1.15rem; font-weight: 720; color: var(--on-dark); }
+.product-card .pc-foot .order-btn { flex: 0 0 auto; }
 .product-card.is-soon {
   opacity: 0.88;
   pointer-events: none;

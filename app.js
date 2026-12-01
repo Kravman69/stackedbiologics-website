@@ -65,28 +65,9 @@
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
 
-  /* ---- discount codes ---- */
-  var PKEY = 'sb-promo';
-  var PROMOS = {};
-  var promo = null;
-  try { var pc0 = (localStorage.getItem(PKEY) || '').toUpperCase(); if (PROMOS[pc0]) promo = pc0; } catch (e) {}
-  try {
-    var qs0 = new URLSearchParams(location.search);
-    var qc = (qs0.get('code') || qs0.get('promo') || '').toUpperCase();
-    if (PROMOS[qc]) { promo = qc; try { localStorage.setItem(PKEY, promo); } catch (e2) {} }
-  } catch (e) {}
-  function promoRule() { return promo && PROMOS[promo] ? PROMOS[promo] : null; }
-  window.sbSetPromo = function (c) { var r = setPromo(c); try { render(); } catch (e) {} return r; };
-  window.sbActivePromo = function () { return promo || ''; };
-  function promoApplies() { var r = promoRule(); return !!(r && find(r.id)); }
-  function setPromo(code) {
-    code = String(code || '').trim().toUpperCase();
-    if (!code) { promo = null; try { localStorage.removeItem(PKEY); } catch (e) {} return { ok: true, cleared: true }; }
-    if (!PROMOS[code]) return { ok: false, msg: 'That code isn\u2019t valid.' };
-    promo = code;
-    try { localStorage.setItem(PKEY, promo); } catch (e) {}
-    return { ok: true, rule: PROMOS[code], applies: promoApplies() };
-  }
+  /* One price only — no codes, tiers, member unlocks, or sales. */
+  try { localStorage.removeItem('sb-promo'); localStorage.removeItem('sb-unlocked'); } catch (e) {}
+
   /* A cart persisted before a price change would otherwise keep charging the
      old price — refresh stored lines from whatever product data is on the page. */
   function refreshPrices() {
@@ -97,54 +78,14 @@
       var p = parseFloat(String(b.getAttribute('data-price') || '').replace(/[^0-9.]/g, ''));
       if (!p || p === it.price) continue;
       it.price = p;
-      var t = b.getAttribute('data-tiers');
-      if (t) {
-        var out = [], parts = t.split(',');
-        for (var j = 0; j < parts.length; j++) {
-          var kv = parts[j].split(':');
-          if (kv.length === 2) out.push({ q: parseInt(kv[0], 10), t: parseFloat(kv[1]) });
-        }
-        it.tiers = out.length ? out : null;
-      }
-      var ov = parseFloat(String(b.getAttribute('data-over') || '').replace(/[^0-9.]/g, ''));
-      if (ov) it.over = ov;
       touched = true;
     }
     return touched;
   }
 
-  function isUnlocked() { try { return !!localStorage.getItem('sb-unlocked'); } catch (e) { return false; } }
   function count() { return cart.reduce(function (n, i) { return n + i.qty; }, 0); }
-  function tierTotal(it) {
-    if (it.tiers && it.tiers.length && isUnlocked()) {
-      var best = null;
-      for (var i = 0; i < it.tiers.length; i++) if (it.qty >= it.tiers[i].q) best = it.tiers[i];
-      if (best) return best.t + (it.qty - best.q) * (it.over || it.price);
-    }
-    return it.price * it.qty;
-  }
-  function lineTotal(it) {
-    var base = tierTotal(it);
-    var r = promoRule();
-    if (r && r.id === it.id) {
-      if (r.max) {
-        var n = Math.min(r.max, it.qty), rest = it.qty - n, restCost = 0;
-        if (rest) restCost = tierTotal({ id: it.id, qty: rest, tiers: it.tiers, over: it.over, price: it.price });
-        return Math.min(base, r.unit * n + restCost);
-      }
-      return Math.min(base, r.unit * it.qty);
-    }
-    return base;
-  }
+  function lineTotal(it) { return it.price * it.qty; }
   function subtotal() { return cart.reduce(function (s, i) { return s + lineTotal(i); }, 0); }
-  function fullSubtotal() { return cart.reduce(function (s, i) { return s + tierTotal(i); }, 0); }
-  function discount() { return Math.max(0, Math.round((fullSubtotal() - subtotal()) * 100) / 100); }
-  function parseTiers(str) {
-    if (!str) return null;
-    var out = str.split(',').map(function (p) { var a = p.split(':'); return { q: parseInt(a[0], 10), t: parseFloat(a[1]) }; })
-      .filter(function (x) { return x.q && !isNaN(x.t); }).sort(function (a, b) { return a.q - b.q; });
-    return out.length ? out : null;
-  }
   function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); }
   function find(id) { for (var i = 0; i < cart.length; i++) if (cart[i].id === id) return cart[i]; return null; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -152,14 +93,13 @@
   function track(name, params) {
     if (typeof window.gtag === 'function') { try { window.gtag('event', name, params || {}); } catch (e) {} }
   }
-  function add(id, name, price, unit, tiers, over, qty, lyo) {
+  function add(id, name, price, unit, qty, lyo) {
     var it = find(id);
     if (it) {
       it.qty += (qty || 1);
-      it.name = name; it.price = price; it.unit = unit || '';
-      it.tiers = tiers || null; it.over = over || 0; it.lyo = lyo || 0;
+      it.name = name; it.price = price; it.unit = unit || ''; it.lyo = lyo || 0;
     }
-    else cart.push({ id: id, name: name, price: price, unit: unit || '', qty: qty || 1, tiers: tiers || null, over: over || 0, lyo: lyo || 0 });
+    else cart.push({ id: id, name: name, price: price, unit: unit || '', qty: qty || 1, lyo: lyo || 0 });
     track('add_to_cart', { item_id: id, item_name: name });
     save(); showCartView(); render(); openDrawer();
   }
@@ -208,12 +148,12 @@
           '</div>' +
           '<form class="checkout-view" hidden novalidate>' +
             '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-            '<div class="co-steps"><span class="co-step on">1 &middot; Shipping</span><span class="co-step">2 &middot; Pay</span></div>' +
-            '<ul class="co-trust"><li>US-based</li><li>Third-party tested</li><li>Ships in 2 days</li><li>Secure manual payment</li></ul>' +
+            '<div class="co-steps"><span class="co-step on">1 &middot; Details</span><span class="co-step">2 &middot; Pay</span></div>' +
+            '<ul class="co-trust"><li>Utah local delivery</li><li>2-day US shipping</li><li>Venmo or Cash App</li><li>Ships after payment</li></ul>' +
             '<div class="co-recon" hidden></div>' +
             '<div class="co-addon" hidden></div>' +
-            '<p class="co-eyebrow">Where should we ship it?</p>' +
-            '<p class="co-lede">No payment is taken on this screen. Next you\u2019ll pay by Venmo \u2014 we only ship after your payment clears.</p>' +
+            '<p class="co-eyebrow">Where should we send it?</p>' +
+            '<p class="co-lede">No payment on this screen. Next you\u2019ll pay with <b>Venmo</b> or <b>Cash App</b> \u2014 we only ship after payment clears.</p>' +
             '<div class="co-2col">' +
               '<label class="co-field"><span>Full name *</span><input name="name" autocomplete="name" required></label>' +
               '<label class="co-field"><span>Email *</span><input name="email" type="email" autocomplete="email" required></label>' +
@@ -221,11 +161,13 @@
             '<label class="co-field"><span>Street address *</span><input name="street" autocomplete="address-line1" placeholder="123 Main St, Apt 4" required></label>' +
             '<div class="co-row">' +
               '<label class="co-field"><span>City *</span><input name="city" autocomplete="address-level2" required></label>' +
-              '<label class="co-field co-state"><span>State *</span><input name="state" autocomplete="address-level1" maxlength="2" placeholder="TX" required></label>' +
+              '<label class="co-field co-state"><span>State *</span><input name="state" autocomplete="address-level1" maxlength="2" placeholder="UT" required></label>' +
               '<label class="co-field co-zip"><span>ZIP *</span><input name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></label>' +
             '</div>' +
-            '<label class="co-field"><span>Referral code <i style="font-style:normal;opacity:.6;font-weight:400">(optional)</i></span>' +
-              '<input name="refcode" autocomplete="off" spellcheck="false" placeholder="e.g. JD01" maxlength="32" style="text-transform:uppercase"></label>' +
+            '<details class="co-ref-details"><summary>Have a referral code?</summary>' +
+              '<label class="co-field"><span>Referral code</span>' +
+                '<input name="refcode" autocomplete="off" spellcheck="false" placeholder="e.g. JD01" maxlength="32" style="text-transform:uppercase"></label>' +
+            '</details>' +
             '<p class="co-note">Research use only. By placing this order you confirm you are 21+ and a qualified researcher.</p>' +
           '</form>' +
           '<div class="cart-sent" hidden>' +
@@ -238,19 +180,12 @@
         '<footer class="cart-foot">' +
           '<div class="ship-progress" hidden><p class="sp-label"></p><div class="sp-track"><div class="sp-fill"></div></div></div>' +
           '<div class="co-recap" hidden><p class="co-recap-h">Order summary</p><div class="co-recap-list"></div><button type="button" class="co-recap-edit" data-cart-back>Edit cart</button></div>' +
-          '<button type="button" class="promo-toggle">Have a discount code?</button>' +
-          '<div class="cart-promo is-collapsed">' +
-            '<input class="promo-input" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Discount code" aria-label="Discount code">' +
-            '<button class="promo-apply" type="button">Apply</button>' +
-          '</div>' +
-          '<p class="promo-msg" hidden></p>' +
           '<div class="cart-actions">' +
-            '<div class="cart-discount" hidden><span class="cart-disc-label">Discount</span><b class="cart-disc-amt">\u2212$0</b></div>' +
-          '<div class="cart-subtotal"><span>Subtotal</span><b class="cart-sub-amt">$0</b></div>' +
-          '<button class="btn btn-primary cart-checkout" type="button">Continue to shipping \u2192</button>' +
+          '<div class="cart-subtotal"><span>Total</span><b class="cart-sub-amt">$0</b></div>' +
+          '<button class="btn btn-primary cart-checkout" type="button">Checkout \u2192</button>' +
           '<button class="btn btn-ghost cart-back" type="button" hidden>Back to cart</button>' +
-          '<button class="btn btn-primary cart-send" type="button" hidden>Place my order \u2192</button>' +
-          '<p class="cart-foot-note">Secure checkout \u00b7 no payment is taken until the next screen.</p>' +
+          '<button class="btn btn-primary cart-send" type="button" hidden>Place order \u2192</button>' +
+          '<p class="cart-foot-note">Next: pay with Venmo or Cash App. No card needed.</p>' +
           '</div>' +
         '</footer>' +
       '</aside>';
@@ -273,27 +208,17 @@
         if (e.target.closest('[data-dec]')) { setQty(id, (it ? it.qty : 0) - 1); return; }
         if (e.target.closest('[data-remove]')) { setQty(id, 0); return; }
       }
-      if (e.target.closest('.promo-toggle')) {
-        var pw = drawer.querySelector('.cart-promo');
-        pw.classList.toggle('is-collapsed');
-        if (!pw.classList.contains('is-collapsed')) { var pi = pw.querySelector('.promo-input'); if (pi) pi.focus(); }
-        return;
-      }
       if (e.target.closest('[data-cart-back]')) { showCartView(); return; }
-      if (e.target.closest('.promo-apply')) { applyPromoFromInput(); return; }
       if (e.target.closest('.cart-checkout')) { goCheckout(); return; }
       if (e.target.closest('.cart-back')) { showCartView(); return; }
       if (e.target.closest('.cart-send')) { sendOrder(); return; }
     });
     drawer.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && e.target.closest('.promo-input')) { e.preventDefault(); applyPromoFromInput(); }
     });
   }
 
   function lineHTML(it) {
-    var bundle = it.tiers && it.tiers.length && isUnlocked()
-      ? '<span class="cl-bundle">Bundle: ' + it.tiers.map(function (t) { return t.q + ' = ' + money(t.t); }).join(' \u00b7 ') + '</span>'
-      : '';
+    var bundle = '';
     return '<div class="cart-line" data-id="' + esc(it.id) + '">' +
       '<div class="cl-info"><span class="cl-name">' + esc(it.name) + '</span>' +
       '<span class="cl-unit">' + money(it.price) + (it.unit ? ' \u00b7 ' + esc(it.unit) : '') + '</span>' + bundle + '</div>' +
@@ -368,7 +293,7 @@
   function addFromCheckout(a) {
     var it = find(a.id);
     if (it) it.qty += 1;
-    else cart.push({ id: a.id, name: a.name, price: a.price, unit: a.unit, qty: 1, tiers: null, over: 0, lyo: 0 });
+    else cart.push({ id: a.id, name: a.name, price: a.price, unit: a.unit, qty: 1, lyo: 0 });
     track('add_to_cart', { item_id: a.id, item_name: a.name });
     save(); render(); fillAddonBanner(); fillReconBanner();
   }
@@ -400,29 +325,26 @@
        compact so they don't dilute it. */
     var ADDON_IMG = {"encl-addon":"encl-rsc-bottle.webp","mt1-addon":"mt1-10-vial.webp"};
     el.innerHTML = offers.map(function (a, i) {
-      var pct = a.full > a.price ? Math.round((1 - a.price / a.full) * 100) : 0;
       var short = a.name.split(' \u2014')[0];
       var img = ADDON_IMG[a.id] || '';
-      var priceHtml = pct
-        ? '<span class="cah-price"><b>$' + a.price + '</b> <s>$' + a.full + '</s> <i>save $' + (a.full - a.price) + '</i></span>'
-        : '<span class="cah-price"><b>$' + a.price + '</b></span>';
+      var priceHtml = '<span class="cah-price"><b>$' + a.price + '</b></span>';
       if (i === 0) {
         return '<div class="co-addon-hero">' +
-          '<span class="cah-flag">' + (pct ? ('Suggested pairing \u00b7 ' + pct + '% off') : 'Suggested pairing') + '</span>' +
+          '<span class="cah-flag">Suggested pairing</span>' +
           '<div class="cah-body">' +
             (img ? '<img class="cah-img" src="' + img + '" width="1536" height="1024" alt="" loading="lazy">' : '') +
             '<div class="cah-txt">' +
               '<b class="cah-name">' + short + '</b>' +
               '<span class="cah-blurb">' + a.blurb.replace(/^Suggested pairing \u2014 /, '') + '</span>' +
-              ' + priceHtml + '
+              priceHtml +
             '</div>' +
           '</div>' +
           '<button type="button" class="cah-add" data-addon="' + a.id + '">+ Add ' + short + ' for $' + a.price + '</button>' +
         '</div>';
       }
       return '<div class="co-addon-row">' +
-        '<div class="cs-txt"><b>Add ' + short + ' \u2014 ' + pct + '% off</b>' +
-        '<span>$' + a.price + ' instead of $' + a.full + '</span></div>' +
+        '<div class="cs-txt"><b>Add ' + short + '</b>' +
+        '<span>$' + a.price + '</span></div>' +
         '<button type="button" class="cs-add" data-addon="' + a.id + '">+ Add for $' + a.price + '</button></div>';
     }).join('');
     Array.prototype.forEach.call(el.querySelectorAll('[data-addon]'), function (btn) {
@@ -433,18 +355,6 @@
     });
   }
 
-  function applyPromoFromInput() {
-    var input = drawer.querySelector('.promo-input');
-    var msg = drawer.querySelector('.promo-msg');
-    if (!input || !msg) return;
-    var res = setPromo(input.value);
-    msg.hidden = false;
-    if (res.cleared) { msg.textContent = 'Code removed.'; msg.className = 'promo-msg'; }
-    else if (!res.ok) { msg.textContent = res.msg; msg.className = 'promo-msg is-bad'; }
-    else if (!res.applies) { msg.innerHTML = '<b>' + esc(promo) + '</b> saved \u2014 add GLP3-RT to your cart to use it.'; msg.className = 'promo-msg'; }
-    else { msg.innerHTML = '<b>' + esc(promo) + '</b> applied \u2014 ' + esc(res.rule.label) + '.'; msg.className = 'promo-msg is-good'; track('promo_applied', { code: promo }); }
-    render();
-  }
 
   var SHIP_FLAT = 13.99, SHIP_FREE_AT = 150;
   function shipping() { return cart.length === 0 || subtotal() >= SHIP_FREE_AT ? 0 : SHIP_FLAT; }
@@ -458,23 +368,6 @@
     emptyEl.hidden = cart.length > 0;
     renderSuggest();
     subEl.textContent = money(orderTotal());
-    (function () {
-      var row = drawer.querySelector('.cart-discount');
-      if (!row) return;
-      var d = discount();
-      row.hidden = !(d > 0);
-      if (d > 0) {
-        row.querySelector('.cart-disc-label').textContent = 'Discount' + (promo ? ' (' + promo + ')' : '');
-        row.querySelector('.cart-disc-amt').textContent = '\u2212' + money(d);
-      }
-      var input = drawer.querySelector('.promo-input');
-      if (input && !input.value && promo) input.value = promo;
-      var pm = drawer.querySelector('.promo-msg');
-      if (pm && promo && d > 0 && pm.hidden) {
-        pm.hidden = false; pm.className = 'promo-msg is-good';
-        pm.innerHTML = '<b>' + esc(promo) + '</b> applied \u2014 ' + esc(PROMOS[promo].label) + '.';
-      }
-    })();
     (function () {
       var row = drawer.querySelector('.cart-subtotal');
       if (!row) return;
@@ -491,7 +384,7 @@
         ? 'Includes <b style="color:#5fbe8b">free US shipping</b>'
         : 'Includes ' + money(SHIP_FLAT) + ' US shipping \u2014 free over ' + money(SHIP_FREE_AT);
     })();
-    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 You\u2019ve unlocked <b>free US shipping</b>'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away from free US shipping'; } })();
+    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 <b>Free US shipping</b> on this order'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away from free US shipping'; } })();
     var checkoutBtn = drawer.querySelector('.cart-checkout');
     if (checkoutBtn && !coViewOpen() && !sentOpen()) checkoutBtn.disabled = cart.length === 0;
     if (coViewOpen()) fillRecap();
@@ -664,13 +557,11 @@
     }).join('\n');
     var recapHtml = '<div class="pay-recap"><div class="pay-recap-title">Your order</div>' +
       cart.map(function (i) { return '<div class="pay-recap-row"><span>' + esc(i.name) + ' \u00d7 ' + i.qty + '</span><span>' + money(lineTotal(i)) + '</span></div>'; }).join('') +
-      (discount() > 0 ? '<div class="pay-recap-row"><span>Discount (' + esc(promo) + ')</span><span>\u2212' + money(discount()) + '</span></div>' : '') +
       '<div class="pay-recap-row"><span>US shipping</span><span>' + (shipCost ? money(shipCost) : 'FREE') + '</span></div>' +
       '<div class="pay-recap-row pay-recap-total"><span>Total due</span><span>' + total + '</span></div></div>';
     var rule = '----------------------------------------';
     var body =
       'NEW ORDER ' + orderNo + ' \u2014 Stacked Biologics\n' + rule + '\n' + lines + '\n' + rule +
-      (discount() > 0 ? '\nDiscount code ' + promo + ': \u2212' + money(discount()) : '') +
       '\nSubtotal: ' + money(subtotal()) +
       '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE (order over ' + money(SHIP_FREE_AT) + ')') +
       '\nTOTAL DUE: ' + total + '\n\n' +
@@ -733,7 +624,6 @@
       email: email,
       order_number: orderNo,
       shipping_address: addr,
-      discount_code: (discount() > 0 && promo) ? promo : '',
       irrp_referral: refcode || '',
       irrp_link_code: (window.sbReferral && window.sbReferral()) || '',
       message: body
@@ -950,22 +840,6 @@
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('.price-tiers .tier');
-    if (t) {
-      var src = document.querySelector('.order-btn');
-      if (src) {
-        e.preventDefault();
-        var tname = src.getAttribute('data-product') || 'Research compound';
-        var tid = src.getAttribute('data-id') || tname;
-        var tm = (src.getAttribute('data-price') || '').match(/[\d.]+/);
-        var siblings = Array.prototype.slice.call(t.parentNode.querySelectorAll('.tier'));
-        var qty = siblings.indexOf(t) + 1;
-        var cur = find(tid);
-        var target = qty;
-        add(tid, tname, tm ? parseFloat(tm[0]) : 0, src.getAttribute('data-unit') || '', parseTiers(src.getAttribute('data-tiers')), parseFloat(src.getAttribute('data-over')) || 0, cur ? Math.max(1, target - cur.qty) : target);
-        return;
-      }
-    }
     var b = e.target.closest && e.target.closest('.order-btn');
     if (!b) return;
     e.preventDefault();
@@ -974,7 +848,7 @@
     var priceStr = b.getAttribute('data-price') || '';
     var m = priceStr.match(/[\d.]+/);
     var price = m ? parseFloat(m[0]) : 0;
-    add(id, name, price, b.getAttribute('data-unit') || '', parseTiers(b.getAttribute('data-tiers')), parseFloat(b.getAttribute('data-over')) || 0, 1, parseInt(b.getAttribute('data-lyo'), 10) || 0);
+    add(id, name, price, b.getAttribute('data-unit') || '', 1, parseInt(b.getAttribute('data-lyo'), 10) || 0);
   });
   document.addEventListener('click', function (e) {
     var card = e.target.closest && e.target.closest('.bundle-card[data-stack]');
@@ -1037,7 +911,6 @@
   buildBtn();
   if (refreshPrices()) save();
   render();
-  window.addEventListener('sb-unlocked', render);
 })();
 
 // Live stock from Google Sheet (read-only; fails silent -> site shows baked-in state)
@@ -1074,12 +947,16 @@
       }
     });
 
-    document.querySelectorAll('a.product-card[href]').forEach(function (card) {
-      var s = lookup((card.getAttribute('href') || '').replace('.html', ''));
+    document.querySelectorAll('.product-card').forEach(function (card) {
+      var hrefEl = card.matches('a[href]') ? card : card.querySelector('a.pc-link[href], a[href]');
+      var id = card.getAttribute('data-product-id') || ((hrefEl && hrefEl.getAttribute('href')) || '').replace('.html', '');
+      var s = lookup(id);
       if (!s) return;
       if (!s.ok || s.qty === 0) {
         card.classList.add('is-soon');
         var more = card.querySelector('.pc-more'); if (more) { more.classList.add('muted'); more.textContent = 'Out of stock'; }
+        var btn = card.querySelector('.order-btn');
+        if (btn) { btn.disabled = true; btn.classList.add('oos-btn'); btn.textContent = 'Out of stock'; }
         var top = card.querySelector('.pc-top > div');
         if (top && !top.querySelector('.tag.soon')) {
           var t = document.createElement('span'); t.className = 'tag soon'; t.textContent = 'Out of stock';
@@ -1123,98 +1000,6 @@
   });
 })();
 
-// Email discount gate — unlock multi-buy tiers by submitting an email (stored in tawk.to)
-(function () {
-  var KEY = 'sb-unlocked';
-  function unlocked() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
-  var modal, input, errEl;
-
-  function build() {
-    modal = document.createElement('div');
-    modal.className = 'gate-modal';
-    modal.hidden = true;
-    modal.innerHTML =
-      '<div class="gate-backdrop" data-gate-close></div>' +
-      '<div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title">' +
-        '<button class="gate-x" type="button" data-gate-close aria-label="Close">&times;</button>' +
-        '<p class="gate-eyebrow">Member pricing</p>' +
-        '<h2 id="gate-title">Enter your email to receive the per-vial price your order</h2>' +
-        '<p class="gate-sub">Prices on this site are per vial.</p>' +
-        '<form class="gate-form" novalidate>' +
-          '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-          '<input name="email" type="email" placeholder="you@lab.com" autocomplete="email" aria-label="Email address" required>' +
-          '<button class="btn btn-primary" type="submit">Unlock my discount</button>' +
-        '</form>' +
-        '<button class="gate-skip" type="button" data-gate-close>No thanks, show full price</button>' +
-        '<p class="gate-note">Research use only. We\u2019ll only email catalog &amp; testing updates \u2014 unsubscribe anytime.</p>' +
-      '</div>';
-    document.body.appendChild(modal);
-    input = modal.querySelector('input[name=email]');
-    modal.querySelector('.gate-form').addEventListener('submit', function (e) { e.preventDefault(); var _hp = modal.querySelector('[name=website]'); if (_hp && _hp.value) { close(); return; } submit(); });
-    modal.addEventListener('click', function (e) { if (e.target.closest('[data-gate-close]')) close(); });
-  }
-  function open() { if (!modal) build(); modal.hidden = false; setTimeout(function () { try { input.focus(); } catch (e) {} }, 60); }
-  function close() { if (modal) modal.hidden = true; }
-
-  function submit() {
-    var email = (input.value || '').trim();
-    if (!/.+@.+\..+/.test(email)) { input.classList.add('co-invalid'); return; }
-    if (window.Tawk_API) {
-      try {
-        if (typeof window.Tawk_API.setAttributes === 'function') window.Tawk_API.setAttributes({ email: email }, function () {});
-        if (typeof window.Tawk_API.addTags === 'function') window.Tawk_API.addTags(['discount-unlock'], function () {});
-        if (typeof window.Tawk_API.addEvent === 'function') window.Tawk_API.addEvent('discount-unlock', { email: email }, function () {});
-      } catch (ex) {}
-    }
-    try {
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: 'Discount signup \u2014 ' + email, from_name: 'Stacked Biologics Site', signup_email: email, message: 'Discount signup: ' + email + ' (page: ' + location.pathname + ')' })
-      });
-    } catch (ex) {}
-    try { localStorage.setItem(KEY, email); } catch (e) {}
-    document.body.classList.remove('discounts-locked');
-    document.querySelectorAll('.unlock-btn').forEach(function (b) {
-      var d = document.createElement('p');
-      d.className = 'unlock-done';
-      d.textContent = '\u2713 Per-vial price shown.';
-      b.replaceWith(d);
-    });
-    window.dispatchEvent(new Event('sb-unlocked'));
-    close();
-  }
-
-  function init() {
-    return;
-    var strip = document.querySelector('.price-tiers');
-    if (unlocked()) return;
-    document.body.classList.add('discounts-locked');
-    if (strip) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'unlock-btn';
-      btn.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
-        'Per-vial price';
-      btn.addEventListener('click', open);
-      strip.insertAdjacentElement('afterend', btn);
-    }
-    document.addEventListener('click', function (e) {
-      if (document.body.classList.contains('discounts-locked') && e.target.closest('.price-tiers .tier')) { open(); }
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    /* Auto-open DISABLED. This modal used to fire 60s into a session, landing on
-       top of the age gate, intro video, cookie bar and welcome offer — five
-       interruptions before a visitor reached a product page. The unlock is now
-       user-initiated only: the "Per-vial price" button and a click on the
-       price-tier strip both still open it, so multi-buy pricing is unchanged.
-       To restore the popup, re-add: setTimeout(open, 60000) behind the
-       'sb-gate-seen' sessionStorage check. */
-  }
-  init();
-})();
 
 
 /* Catalog carousel + category filter (index) */
@@ -1327,110 +1112,3 @@ window.SB_REVIEWS = window.SB_REVIEWS || {};
 })();
 
 
-/* ── Welcome offer ────────────────────────────────────────────────────────────
-   One-time modal, shown after 30s of ACTIVE time on the site (accumulated
-   across pages, paused while the tab is hidden or the age gate is up). Never
-   interrupts the gate, the intro video, or an open cart. */
-(function () {
-  'use strict';
-  return;
-  var SEEN = 'sb-welcome-v1', SPENT = 'sb-welcome-ms', NEED = 30000, TICK = 1000;
-  var CODE = '', HREF = 'glp3-rt30.html';
-
-  function ss() { try { return window.sessionStorage; } catch (e) { return null; } }
-  function seen() { try { return localStorage.getItem(SEEN) === '1'; } catch (e) { return true; } }
-  function markSeen() { try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
-  function ev(n, p) { if (typeof window.gtag === 'function') { try { window.gtag('event', n, p || {}); } catch (e) {} } }
-  function gateUp() { return document.documentElement.classList.contains('sb-gate-lock'); }
-  function cartOpen() { var d = document.querySelector('.cart-drawer.open'); return !!d; }
-  function already() { try { return (localStorage.getItem('sb-promo') || '') === CODE; } catch (e) { return false; } }
-
-  if (seen() || already()) { if (already()) markSeen(); return; }
-
-  var wrap = null, lastFocus = null;
-
-  function close(reason) {
-    if (!wrap) return;
-    markSeen();
-    document.documentElement.classList.remove('wo-open');
-    document.removeEventListener('keydown', onKey, true);
-    var w = wrap; wrap = null;
-    setTimeout(function () { if (w.parentNode) w.remove(); }, 320);
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
-    if (reason) ev('welcome_offer_' + reason, { code: CODE });
-  }
-
-  function onKey(e) {
-    if (!wrap) return;
-    if (e.key === 'Escape') { e.preventDefault(); close('dismissed'); return; }
-    if (e.key === 'Tab') {
-      var f = wrap.querySelectorAll('a[href],button');
-      if (!f.length) return;
-      var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  }
-
-  function show() {
-    if (wrap || seen()) return;
-    lastFocus = document.activeElement;
-    wrap = document.createElement('div');
-    wrap.className = 'wo-root';
-    wrap.innerHTML =
-      '<div class="wo-backdrop" data-wo-close></div>' +
-      '<div class="wo-card" role="dialog" aria-modal="true" aria-labelledby="wo-title">' +
-        '<button class="wo-x" type="button" data-wo-close aria-label="Close offer">&times;</button>' +
-        '<figure class="wo-media"><img src="glp3-rt40-vial.webp" width="1280" height="720" alt="GLP3-RT 30mg research vial" loading="lazy" decoding="async"></figure>' +
-        '<div class="wo-body">' +
-          '<p class="wo-eyebrow">Welcome &middot; first order</p>' +
-          '<h2 id="wo-title">GLP3-RT 30mg</h2>' +
-          '<p class="wo-copy"><b>GLP3-RT 30mg</b> &mdash; third-party tested at <b>&gt;99.9% purity</b>, certificate published in full.</p>' +
-          '<p class="wo-pricing"><b class="wo-now">$125</b></p>' +
-          '<button class="wo-code" type="button" data-wo-copy="' + CODE + '"><span class="wo-code-k">Code</span><b>' + CODE + '</b><span class="wo-code-hint">copy</span></button>' +
-          '<a class="btn btn-primary wo-cta" href="' + HREF + '">Apply code &amp; view GLP3-RT</a>' +
-          '<button class="wo-skip" type="button" data-wo-close>Not right now</button>' +
-          '<p class="wo-fine">One vial per customer, first order, while batch dx7nhvr is in stock. Research use only &mdash; not for human consumption.</p>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(wrap);
-
-    wrap.addEventListener('click', function (e) {
-      if (e.target.closest('[data-wo-close]')) { e.preventDefault(); close('dismissed'); return; }
-      var c = e.target.closest('[data-wo-copy]');
-      if (c) {
-        var t = c.getAttribute('data-wo-copy');
-        function flash() { c.classList.add('is-copied'); var h = c.querySelector('.wo-code-hint'); if (h) h.textContent = 'copied'; }
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(flash, flash);
-        else flash();
-        return;
-      }
-      if (e.target.closest('.wo-cta')) {
-        markSeen();
-        if (window.sbSetPromo) { try { window.sbSetPromo(CODE); } catch (err) {} }
-        ev('welcome_offer_claimed', { code: CODE });
-      }
-    });
-    document.addEventListener('keydown', onKey, true);
-    requestAnimationFrame(function () {
-      document.documentElement.classList.add('wo-open');
-      var cta = wrap.querySelector('.wo-cta'); if (cta) cta.focus({ preventScroll: true });
-    });
-    ev('welcome_offer_shown', { code: CODE });
-  }
-
-  function maybeShow() {
-    if (seen()) return;
-    if (gateUp() || cartOpen()) { setTimeout(maybeShow, 5000); return; }
-    show();
-  }
-
-  var spent = 0;
-  try { var s = ss(); spent = s ? (parseInt(s.getItem(SPENT) || '0', 10) || 0) : 0; } catch (e) {}
-  var timer = setInterval(function () {
-    if (document.hidden || gateUp()) return;
-    spent += TICK;
-    try { var st = ss(); if (st) st.setItem(SPENT, String(spent)); } catch (e) {}
-    if (spent >= NEED) { clearInterval(timer); maybeShow(); }
-  }, TICK);
-})();

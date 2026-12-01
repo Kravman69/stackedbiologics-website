@@ -203,7 +203,7 @@
     if (page === "" || page === "index.html") return;
 
     /* cards on catalog and other listing pages */
-    Array.prototype.forEach.call(document.querySelectorAll("a.product-card"), function (card) {
+    Array.prototype.forEach.call(document.querySelectorAll(".product-card"), function (card) {
       if (card.querySelector(".sb-stock")) return;
       var photo = card.querySelector(".pc-photo");
       if (!photo) return;
@@ -215,7 +215,8 @@
       if (BUNDLES[key]) {
         state = bundleState(BUNDLES[key], map);
       } else {
-        var code = codeFromHref(card.getAttribute("href"));
+        var hrefEl = card.matches("a[href]") ? card : card.querySelector("a.pc-link[href], a[href]");
+        var code = card.getAttribute("data-product-id") || codeFromHref(hrefEl ? hrefEl.getAttribute("href") : "");
         if (code && map[code]) { state = map[code].state; qty = map[code].qty; }
       }
       if (!state) return;
@@ -240,10 +241,11 @@
       var key = card.getAttribute("data-bundle") ||
         (img ? (img.getAttribute("src") || "").split("/").pop().replace(/\.(webp|png|jpe?g)$/i, "") : "");
       if (BUNDLES[key]) return bundleState(BUNDLES[key], map);
-      var code = codeFromHref(card.getAttribute("href"));
+      var hrefEl = card.matches("a[href]") ? card : card.querySelector("a.pc-link[href], a[href]");
+      var code = card.getAttribute("data-product-id") || codeFromHref(hrefEl ? hrefEl.getAttribute("href") : "");
       return code && map[code] ? map[code].state : "in";
     }
-    var cards = Array.prototype.slice.call(grid.querySelectorAll("a.product-card"));
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(".product-card"));
     cards.forEach(function (c, i) { if (!c.hasAttribute("data-order")) c.setAttribute("data-order", i); });
     var sorted = cards.slice().sort(function (a, b) {
       var d = rank[stateOf(a)] - rank[stateOf(b)];
