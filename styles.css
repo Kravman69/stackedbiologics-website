@@ -1700,46 +1700,6 @@ body.nav-open .mobile-nav { display: flex; }
 .cart-drawer [hidden],
 .cart-btn [hidden] { display: none !important; }
 
-/* Email discount gate */
-.gate-modal { position: fixed; inset: 0; z-index: 2200; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.gate-modal[hidden] { display: none; }
-.gate-backdrop { position: absolute; inset: 0; background: rgba(4,9,17,0.82); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-.gate-card {
-  position: relative; z-index: 1; width: 100%; max-width: 440px;
-  background: var(--ink-900); border: 1px solid rgba(201,162,39,0.4);
-  border-radius: var(--r-lg); padding: 34px 30px 26px; text-align: center;
-  box-shadow: var(--shadow-lg), 0 0 60px -12px var(--brand-glow);
-  animation: gate-pop 0.4s var(--ease);
-}
-@keyframes gate-pop { 0% { transform: scale(0.9) translateY(12px); opacity: 0; } 100% { transform: none; opacity: 1; } }
-.gate-x { position: absolute; top: 10px; right: 14px; background: none; border: 0; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
-.gate-x:hover { color: var(--on-dark); }
-.gate-eyebrow { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); font-weight: 700; margin: 0 0 10px; }
-.gate-card h2 { font-size: 1.32rem; color: var(--on-dark); margin: 0 0 8px; line-height: 1.28; text-wrap: balance; }
-.gate-sub { font-size: 0.92rem; color: var(--muted); margin: 0 0 20px; line-height: 1.55; }
-.gate-form { display: flex; flex-direction: column; gap: 10px; }
-.gate-form input {
-  width: 100%; box-sizing: border-box; background: var(--ink-850); color: var(--on-dark);
-  border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; font: inherit; text-align: center;
-}
-.gate-form input:focus { outline: none; border-color: var(--brand); }
-.gate-form input.co-invalid { border-color: #e0645a; }
-.gate-form .btn { width: 100%; justify-content: center; }
-.gate-skip { display: inline-block; margin-top: 12px; background: none; border: 0; color: var(--subtle); font-size: 0.82rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.gate-skip:hover { color: var(--muted); }
-.gate-note { font-size: 0.75rem; color: var(--subtle); margin: 14px 0 0; line-height: 1.5; }
-
-/* Locked discount tiers */
-body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px); user-select: none; }
-.unlock-btn {
-  display: flex; align-items: center; gap: 8px; width: fit-content; margin: 16px auto 0;
-  cursor: pointer; padding: 11px 20px; border-radius: var(--r-pill);
-  border: 1px solid rgba(201,162,39,0.5); background: var(--brand-soft); color: var(--brand-200);
-  font: inherit; font-weight: 600; font-size: 0.9rem; transition: background 0.15s, transform 0.15s;
-}
-.unlock-btn:hover { background: rgba(201,162,39,0.18); transform: translateY(-1px); }
-.unlock-btn svg { width: 16px; height: 16px; }
-.unlock-done { margin: 16px 0 0; color: var(--brand-300); font-size: 0.9rem; font-weight: 560; }
 
 .cart-btn {
   position: relative;
@@ -2079,9 +2039,7 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
 .bundle-list li::before { content: '\2713'; position: absolute; left: 0; color: var(--brand); font-weight: 800; }
 .bundle-buy { padding: 22px 26px 26px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; background: var(--brand-soft); border-top: 1px solid rgba(201,162,39,0.25); }
 .bundle-price { display: flex; align-items: baseline; gap: 10px; }
-.bundle-price .was { color: var(--subtle); text-decoration: line-through; font-size: 1.1rem; }
 .bundle-price .now { color: #fff; font-size: 2.4rem; font-weight: 800; }
-.bundle-save { color: var(--brand-200); font-weight: 700; font-size: 0.9rem; margin-bottom: 10px; }
 .bundle-buy .btn { width: 100%; justify-content: center; }
 .bundle-note { font-size: 0.76rem; color: var(--subtle); line-height: 1.4; margin: 8px 0 0; }
 
@@ -2213,33 +2171,6 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
 }
 
 
-/* Discount code field in the cart footer */
-.cart-promo { display: flex; gap: 8px; margin: 0 0 8px; }
-.cart-promo .promo-input {
-  flex: 1 1 auto; min-width: 0;
-  background: var(--ink-900); color: var(--on-dark);
-  border: 1px solid var(--line); border-radius: 10px;
-  padding: 0 12px; height: 42px; font: inherit; font-size: 0.92rem;
-  text-transform: uppercase; letter-spacing: 0.04em;
-}
-.cart-promo .promo-input::placeholder { color: var(--muted); opacity: 0.7; text-transform: none; letter-spacing: 0; }
-.cart-promo .promo-input:focus-visible { outline: none; border-color: rgba(201, 162, 39, 0.55); }
-.cart-promo .promo-apply {
-  flex: 0 0 auto; height: 42px; padding: 0 16px;
-  background: transparent; color: var(--gold, #c9a227);
-  border: 1px solid rgba(201, 162, 39, 0.45); border-radius: 10px;
-  font: inherit; font-size: 0.9rem; font-weight: 640; cursor: pointer;
-  transition: background 0.25s ease, border-color 0.25s ease;
-}
-.cart-promo .promo-apply:hover { background: rgba(201, 162, 39, 0.1); border-color: rgba(201, 162, 39, 0.7); }
-.promo-msg { margin: 0 0 8px; font-size: 0.8rem; color: var(--muted); }
-.promo-msg.is-good { color: #5fbe8b; }
-.promo-msg.is-bad { color: #e08585; }
-.cart-discount {
-  display: flex; justify-content: space-between; align-items: baseline;
-  margin: 0 0 4px; font-size: 0.92rem; color: #5fbe8b;
-}
-.cart-discount b { font-weight: 700; }
 
 
 /* ── Welcome offer modal ───────────────────────────────────────────────────── */
@@ -2267,7 +2198,6 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
 .wo-pricing { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0 0 16px; }
 .wo-pricing s { color: #8b97a8; font-size: 1.05rem; }
 .wo-now { font-size: 2rem; letter-spacing: -0.02em; color: var(--brand-200); }
-.wo-save { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0a1421; background: var(--brand); padding: 4px 9px; border-radius: 999px; }
 .wo-code { display: inline-flex; align-items: center; gap: 9px; margin: 0 auto 14px; padding: 10px 16px; min-height: 44px; background: rgba(201, 162, 39, 0.08); border: 1px dashed rgba(201, 162, 39, 0.6); border-radius: 10px; color: #e8edf5; cursor: pointer; transition: background 0.2s var(--ease), border-color 0.2s var(--ease); }
 .wo-code:hover { background: rgba(201, 162, 39, 0.14); border-color: var(--brand); }
 .wo-code b { font-size: 1.06rem; letter-spacing: 0.1em; color: var(--brand-200); }
@@ -2333,9 +2263,6 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
 .co-recap-edit:hover { color: var(--brand-200); }
 
 /* Discount code behind a toggle so the footer stays short */
-.promo-toggle { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--brand-200); font: inherit; font-size: 0.8rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
-.promo-toggle:hover { color: var(--brand); }
-.cart-promo.is-collapsed { display: none; }
 
 /* Comfortable inputs (16px stops iOS from zooming on focus) */
 .co-field input, .co-field textarea { font-size: 1rem; min-height: 48px; }
@@ -2392,16 +2319,12 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
   /* footer collapses to subtotal + primary action only */
   .cart-drawer.co-mode .cart-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
   .cart-drawer.co-mode .cart-foot .ship-progress,
-  .cart-drawer.co-mode .cart-foot .promo-toggle,
-  .cart-drawer.co-mode .cart-foot .cart-promo,
-  .cart-drawer.co-mode .cart-foot .promo-msg,
   .cart-drawer.co-mode .cart-foot .cart-ship-note,
   .cart-drawer.co-mode .cart-foot .cart-back,
   .cart-drawer.co-mode .cart-foot .cart-foot-note { display: none !important; }
   .cart-drawer.co-mode .cart-subtotal { grid-column: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
   .cart-drawer.co-mode .cart-subtotal span { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
   .cart-drawer.co-mode .cart-sub-amt { font-size: 1.2rem; line-height: 1.2; }
-  .cart-drawer.co-mode .cart-discount { grid-column: 1 / -1; }
   .cart-drawer.co-mode .cart-send { grid-column: 2; margin: 0; }
   /* upsell banners move below the form so the first field is visible on open */
   .cart-drawer.co-mode .co-recon,
@@ -2416,9 +2339,6 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
    free-shipping nudge, discount code and the duplicate Back button (header "← Cart"
    and the summary's "Edit cart" already cover it) — keeps the action block compact. */
 .cart-drawer.co-mode .cart-foot .ship-progress,
-.cart-drawer.co-mode .cart-foot .promo-toggle,
-.cart-drawer.co-mode .cart-foot .cart-promo,
-.cart-drawer.co-mode .cart-foot .promo-msg,
 .cart-drawer.co-mode .cart-foot .cart-back { display: none !important; }
 
 /* Desktop rail: the item list scrolls, the action block stays pinned */
