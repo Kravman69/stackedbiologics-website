@@ -164,10 +164,8 @@
               '<label class="co-field co-state"><span>State *</span><input name="state" autocomplete="address-level1" maxlength="2" placeholder="UT" required></label>' +
               '<label class="co-field co-zip"><span>ZIP *</span><input name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></label>' +
             '</div>' +
-            '<details class="co-ref-details"><summary>Have a referral code?</summary>' +
-              '<label class="co-field"><span>Referral code</span>' +
-                '<input name="refcode" autocomplete="off" spellcheck="false" placeholder="e.g. JD01" maxlength="32" style="text-transform:uppercase"></label>' +
-            '</details>' +
+            '<label class="co-field"><span>Partner referral code <i style="font-style:normal;opacity:.6;font-weight:400">(optional)</i></span>' +
+              '<input name="refcode" autocomplete="off" spellcheck="false" placeholder="e.g. JD01" maxlength="32" style="text-transform:uppercase"></label>' +
             '<p class="co-note">Research use only. By placing this order you confirm you are 21+ and a qualified researcher.</p>' +
           '</form>' +
           '<div class="cart-sent" hidden>' +
