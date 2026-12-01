@@ -22,13 +22,12 @@
   var LOW_DEFAULT = 3;
 
   var BUNDLES = {
-    "ultimate":   ["glp3-rt40", "cjc-1295-ipamorelin", "wolverine-blend", "ghk-cu-powder", "mt1-10", "bac-water-10ml"],
-    "glow":       ["wolverine-blend", "ghk-cu-powder", "bac-water-10ml"],
-    "deluxe":     ["glp3-rt40", "cjc-1295-ipamorelin", "wolverine-blend", "bac-water-10ml"],
-    "basic":      ["glp3-rt40", "cjc-1295-ipamorelin", "bac-water"],
-    "sunset":     ["mt1-10", "ghk-cu-powder", "bac-water-10ml"],
-    "nootropic":  ["semax-10", "selank-10", "bac-water-10ml"],
-    "mito":       ["ss31-10", "motsc-10", "bac-water"]
+    "ultimate":   ["glp3-rt30", "cjc-1295-ipamorelin", "ghk-cu-powder", "mt1-10"],
+    "deluxe":     ["glp3-rt30", "cjc-1295-ipamorelin"],
+    "basic":      ["glp3-rt30", "cjc-1295-ipamorelin"],
+    "sunset":     ["mt1-10", "ghk-cu-powder"],
+    "nootropic":  ["semax-10", "selank-10"],
+    "mito":       ["ss31-10", "motsc-10"]
   };
 
   var ADDONS = { "encl-addon": "enclomiphene", "mt1-addon": "mt1-10" };

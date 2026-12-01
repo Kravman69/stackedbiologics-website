@@ -2618,3 +2618,55 @@ body.discounts-locked .price-tiers .tier:not(:first-child) b { filter: blur(7px)
 .cart-addon .co-addon-hero .cah-name { font-size: 0.98rem; }
 .cart-addon .co-addon-hero .cah-blurb { font-size: 0.82rem; }
 .cart-addon[hidden] { display: none; }
+
+/* Text-peptide callout: navy field, gold rule, bold uppercase kicker.
+   Matches the price-menu header box. The whole box is an sms: link. */
+.text-peptide {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 22px auto 0;
+  padding: 14px 26px 16px;
+  min-width: min(100%, 300px);
+  max-width: 100%;
+  box-sizing: border-box;
+  text-decoration: none;
+  text-align: center;
+  color: var(--brand-200);
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 0%, rgba(201, 162, 39, 0.18), transparent 62%),
+    var(--ink-900);
+  border: 2px solid var(--brand);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.28), 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+.text-peptide:hover {
+  color: var(--brand-200);
+  border-color: var(--brand-200);
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 0%, rgba(201, 162, 39, 0.28), transparent 62%),
+    var(--ink-850);
+}
+.text-peptide-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brand);
+  line-height: 1.2;
+}
+.text-peptide-num {
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  color: var(--brand-200);
+}
+.site-footer .text-peptide { margin: 14px 0 12px; align-items: flex-start; text-align: left; }
+.compound-hero .text-peptide { margin-top: 20px; }
+@media (max-width: 640px) {
+  .text-peptide { width: 100%; }
+  .site-footer .text-peptide { align-items: center; text-align: center; }
+}

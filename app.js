@@ -67,10 +67,7 @@
 
   /* ---- discount codes ---- */
   var PKEY = 'sb-promo';
-  var PROMOS = {
-    RT150: { id: 'glp3-rt40', unit: 150, label: 'GLP3-RT at $150' },
-    SAVE50: { id: 'glp3-rt40', unit: 149, max: 1, label: 'GLP3-RT at $149 (first vial)' }
-  };
+  var PROMOS = {};
   var promo = null;
   try { var pc0 = (localStorage.getItem(PKEY) || '').toUpperCase(); if (PROMOS[pc0]) promo = pc0; } catch (e) {}
   try {
@@ -307,27 +304,17 @@
       '</div>';
   }
 
-  var LYO_IDS = ['glp3-rt40','motsc-10','selank-10','semax-10','ss31-10','mt1-10','ghk-cu-powder','cjc-1295-ipamorelin'];
+  var LYO_IDS = ['glp3-rt30','glp3-rt10','klow','motsc-10','motsc-40','selank-10','semax-10','ss31-10','ss31-40','mt1-10','ghk-cu-powder','cjc-1295-ipamorelin'];
   var BAC10_COVERS = 3;   // 3 mL reconstitutes one vial, so 10 mL covers three
-  function reconNeed() {
-    var lyo = cart.reduce(function (s, i) { return s + (LYO_IDS.indexOf(i.id) >= 0 ? i.qty : 0) + ((i.lyo || 0) * i.qty); }, 0);
-    var b3 = find('bac-water'), b10 = find('bac-water-10ml');
-    return lyo - (b3 ? b3.qty : 0) - (b10 ? b10.qty * BAC10_COVERS : 0);
+  function lyoCount() {
+    return cart.reduce(function (s, i) { return s + (LYO_IDS.indexOf(i.id) >= 0 ? i.qty : 0); }, 0);
   }
-  function addBac(n) { add('bac-water', 'Bacteriostatic Water \u2014 3 mL', 9, '3 mL vial', null, 0, n); }
-  function addBac10(n) { add('bac-water-10ml', 'BAC Solution \u2014 10 mL', 19, '10 mL vial \u00b7 up to 3 vials', null, 0, n); }
+  function reconNeed() { return 0; }
+  function addBac() {}
+  function addBac10() {}
   var ALT_BTN = 'background:none;border:1px solid rgba(201,162,39,.4);color:#c9a227;border-radius:9px;padding:8px 12px;font:600 12px/1.2 inherit;letter-spacing:.02em;cursor:pointer';
-  function suggestHTML(lead) {
-    var need = reconNeed(), tens = Math.ceil(need / BAC10_COVERS), big = need > 1;
-    return '<div class="cs-txt"><b>Don\u2019t forget reconstitution solution</b><span>' + lead +
-        ' One 10 mL vial reconstitutes up to ' + BAC10_COVERS + ' vials.</span></div>' +
-      '<div class="cs-btns" style="display:flex;flex-direction:column;gap:6px">' +
-        (big
-          ? '<button type="button" class="cs-add" data-bac="10">+ Add ' + tens + ' \u00d7 10 mL BAC</button>' +
-            '<button type="button" data-bac="3" style="' + ALT_BTN + '">or ' + need + ' \u00d7 3 mL instead</button>'
-          : '<button type="button" class="cs-add" data-bac="10">+ Add 10 mL BAC</button>' +
-            '<button type="button" data-bac="3" style="' + ALT_BTN + '">or a single 3 mL vial</button>') +
-      '</div>';
+  function suggestHTML() {
+    return '<div class="cs-txt"><b>BAC water is included.</b></div>';
   }
   function wireSuggest(box, after) {
     var need = reconNeed(), tens = Math.ceil(need / BAC10_COVERS);
@@ -342,12 +329,11 @@
     if (!cartView) return;
     /* Two different jobs, so two boxes: the BAC reminder is functional (loose vials
        need solution and it is not free on those), the pairing card is the up-sell. */
-    var need = reconNeed();
+    var need = lyoCount();
     var rec = cartView.querySelector('.cart-suggest');
     if (need > 0) {
       if (!rec) { rec = document.createElement('div'); rec.className = 'cart-suggest'; listEl.insertAdjacentElement('afterend', rec); }
-      rec.innerHTML = suggestHTML('Lyophilized (freeze-dried) compounds must be reconstituted \u2014 you have ' + need + ' vial' + (need > 1 ? 's' : '') + ' with no solution.');
-      wireSuggest(rec);
+      rec.innerHTML = suggestHTML();
     } else if (rec) { rec.remove(); }
 
     var box = cartView.querySelector('.cart-addon');
@@ -362,25 +348,18 @@
   function fillReconBanner() {
     var el = drawer && drawer.querySelector('.co-recon');
     if (!el) return;
-    var need = reconNeed();
+    var need = lyoCount();
     if (need > 0) {
       el.hidden = false;
-      el.innerHTML = suggestHTML('Your order has ' + need + ' lyophilized vial' + (need > 1 ? 's' : '') + ' with no bacteriostatic water.');
-      wireSuggest(el, fillReconBanner);
+      el.innerHTML = suggestHTML();
     } else { el.hidden = true; el.innerHTML = ''; }
   }
 
-  var ENCL_ADDON = { id: 'encl-addon', name: 'Enclomiphene \u2014 stack add-on (15% off)', price: 76, unit: 'stack add-on', full: 89,
-    blurb: 'Covers the endogenous-testosterone arm. Oral solution \u2014 no reconstitution.', owns: 'enclomiphene' };
-  var MT1_ADDON = { id: 'mt1-addon', name: 'Melanotan 1 \u2014 stack add-on (10% off)', price: 44, unit: 'stack add-on', full: 49,
-    blurb: 'For advanced skin-pigmentation research.', owns: 'mt1-10' };
+  var ENCL_ADDON = { id: 'encl-addon', name: 'Enclomiphene', price: 79, unit: 'per bottle', full: 79,
+    blurb: 'Oral solution. Research use only.', owns: 'enclomiphene' };
+  var MT1_ADDON = { id: 'mt1-addon', name: 'Melanotan 1', price: 35, unit: '10 mg vial', full: 35,
+    blurb: 'Lyophilized research vial. BAC water is included.', owns: 'mt1-10' };
   var MT1_STACKS = ['bundle-deluxe', 'bundle-basic'];
-  var GHKCU_ADDON = { id: 'ghkcu-addon', name: 'GHK-Cu aqueous \u2014 stack add-on (10% off)', price: 41, unit: 'stack add-on', full: 45,
-    blurb: 'Copper peptide in solution, for skin, collagen, and tissue-repair research.', owns: 'ghk-cu' };
-  var GHKCU_STACKS = ['bundle-nootropic'];
-  var WOLV_ADDON = { id: 'wolv-addon', name: 'Wolverine Blend \u2014 stack add-on (10% off)', price: 71, unit: 'stack add-on', full: 79,
-    blurb: 'BPC-157 + TB-500 for tissue-repair research \u2014 with the GHK-Cu in this stack it makes the GLOW pairing.', owns: 'wolverine-blend' };
-  var WOLV_STACKS = ['bundle-sunset'];
   var ENCL_STACKS = ['bundle-ultimate', 'bundle-deluxe', 'bundle-basic', 'bundle-mito'];
   function hasStack() {
     for (var i = 0; i < cart.length; i++) if (ENCL_STACKS.indexOf(cart[i].id) > -1) return true;
@@ -406,8 +385,6 @@
     var offers = [];
     var e = offerFor(ENCL_ADDON, ENCL_STACKS); if (e) offers.push(e);
     var m = offerFor(MT1_ADDON, MT1_STACKS); if (m) offers.push(m);
-    var g = offerFor(GHKCU_ADDON, GHKCU_STACKS); if (g) offers.push(g);
-    var w = offerFor(WOLV_ADDON, WOLV_STACKS); if (w) offers.push(w);
     return offers;
   }
   /* Mounts the pairing offers into any container (the cart view and the checkout
@@ -421,20 +398,23 @@
     /* The first offer is the headline pairing for whatever is in the cart. It gets a
        full card with the product shot and a 46px action; any further offers stay
        compact so they don't dilute it. */
-    var ADDON_IMG = {"encl-addon":"encl-rsc-bottle.webp","mt1-addon":"mt1-10-vial.webp","ghkcu-addon":"ghkcu-spray-bottle.webp","wolv-addon":"wolverine-blend-vial.webp"};
+    var ADDON_IMG = {"encl-addon":"encl-rsc-bottle.webp","mt1-addon":"mt1-10-vial.webp"};
     el.innerHTML = offers.map(function (a, i) {
-      var pct = Math.round((1 - a.price / a.full) * 100);
+      var pct = a.full > a.price ? Math.round((1 - a.price / a.full) * 100) : 0;
       var short = a.name.split(' \u2014')[0];
       var img = ADDON_IMG[a.id] || '';
+      var priceHtml = pct
+        ? '<span class="cah-price"><b>$' + a.price + '</b> <s>$' + a.full + '</s> <i>save $' + (a.full - a.price) + '</i></span>'
+        : '<span class="cah-price"><b>$' + a.price + '</b></span>';
       if (i === 0) {
         return '<div class="co-addon-hero">' +
-          '<span class="cah-flag">Suggested pairing \u00b7 ' + pct + '% off</span>' +
+          '<span class="cah-flag">' + (pct ? ('Suggested pairing \u00b7 ' + pct + '% off') : 'Suggested pairing') + '</span>' +
           '<div class="cah-body">' +
             (img ? '<img class="cah-img" src="' + img + '" width="1536" height="1024" alt="" loading="lazy">' : '') +
             '<div class="cah-txt">' +
               '<b class="cah-name">' + short + '</b>' +
               '<span class="cah-blurb">' + a.blurb.replace(/^Suggested pairing \u2014 /, '') + '</span>' +
-              '<span class="cah-price"><b>$' + a.price + '</b> <s>$' + a.full + '</s> <i>save $' + (a.full - a.price) + '</i></span>' +
+              ' + priceHtml + '
             '</div>' +
           '</div>' +
           '<button type="button" class="cah-add" data-addon="' + a.id + '">+ Add ' + short + ' for $' + a.price + '</button>' +
@@ -448,7 +428,7 @@
     Array.prototype.forEach.call(el.querySelectorAll('[data-addon]'), function (btn) {
       btn.onclick = function () {
         var id = btn.getAttribute('data-addon');
-        addFromCheckout(id === MT1_ADDON.id ? MT1_ADDON : id === GHKCU_ADDON.id ? GHKCU_ADDON : id === WOLV_ADDON.id ? WOLV_ADDON : ENCL_ADDON);
+        addFromCheckout(id === MT1_ADDON.id ? MT1_ADDON : ENCL_ADDON);
       };
     });
   }
@@ -1158,8 +1138,8 @@
       '<div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title">' +
         '<button class="gate-x" type="button" data-gate-close aria-label="Close">&times;</button>' +
         '<p class="gate-eyebrow">Member pricing</p>' +
-        '<h2 id="gate-title">Enter your email to receive up to 20% off your order</h2>' +
-        '<p class="gate-sub">Unlock multi-buy discounts on every research compound \u2014 up to 20% off when you order more.</p>' +
+        '<h2 id="gate-title">Enter your email to receive the per-vial price your order</h2>' +
+        '<p class="gate-sub">Prices on this site are per vial.</p>' +
         '<form class="gate-form" novalidate>' +
           '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
           '<input name="email" type="email" placeholder="you@lab.com" autocomplete="email" aria-label="Email address" required>' +
@@ -1198,7 +1178,7 @@
     document.querySelectorAll('.unlock-btn').forEach(function (b) {
       var d = document.createElement('p');
       d.className = 'unlock-done';
-      d.textContent = '\u2713 Up to 20% off unlocked \u2014 applied in your cart.';
+      d.textContent = '\u2713 Per-vial price shown.';
       b.replaceWith(d);
     });
     window.dispatchEvent(new Event('sb-unlocked'));
@@ -1206,6 +1186,7 @@
   }
 
   function init() {
+    return;
     var strip = document.querySelector('.price-tiers');
     if (unlocked()) return;
     document.body.classList.add('discounts-locked');
@@ -1216,7 +1197,7 @@
       btn.innerHTML =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
-        'Unlock up to 20% off';
+        'Per-vial price';
       btn.addEventListener('click', open);
       strip.insertAdjacentElement('afterend', btn);
     }
@@ -1227,7 +1208,7 @@
     /* Auto-open DISABLED. This modal used to fire 60s into a session, landing on
        top of the age gate, intro video, cookie bar and welcome offer — five
        interruptions before a visitor reached a product page. The unlock is now
-       user-initiated only: the "Unlock up to 20% off" button and a click on the
+       user-initiated only: the "Per-vial price" button and a click on the
        price-tier strip both still open it, so multi-buy pricing is unchanged.
        To restore the popup, re-add: setTimeout(open, 60000) behind the
        'sb-gate-seen' sessionStorage check. */
@@ -1352,8 +1333,9 @@ window.SB_REVIEWS = window.SB_REVIEWS || {};
    interrupts the gate, the intro video, or an open cart. */
 (function () {
   'use strict';
+  return;
   var SEEN = 'sb-welcome-v1', SPENT = 'sb-welcome-ms', NEED = 30000, TICK = 1000;
-  var CODE = 'SAVE50', HREF = 'glp3-rt40.html?code=' + CODE;
+  var CODE = '', HREF = 'glp3-rt30.html';
 
   function ss() { try { return window.sessionStorage; } catch (e) { return null; } }
   function seen() { try { return localStorage.getItem(SEEN) === '1'; } catch (e) { return true; } }
@@ -1399,12 +1381,12 @@ window.SB_REVIEWS = window.SB_REVIEWS || {};
       '<div class="wo-backdrop" data-wo-close></div>' +
       '<div class="wo-card" role="dialog" aria-modal="true" aria-labelledby="wo-title">' +
         '<button class="wo-x" type="button" data-wo-close aria-label="Close offer">&times;</button>' +
-        '<figure class="wo-media"><img src="glp3-rt40-vial.webp" width="1280" height="720" alt="GLP3-RT 40 mg research vial" loading="lazy" decoding="async"></figure>' +
+        '<figure class="wo-media"><img src="glp3-rt40-vial.webp" width="1280" height="720" alt="GLP3-RT 30mg research vial" loading="lazy" decoding="async"></figure>' +
         '<div class="wo-body">' +
           '<p class="wo-eyebrow">Welcome &middot; first order</p>' +
-          '<h2 id="wo-title">Take $50 off our most-requested compound</h2>' +
-          '<p class="wo-copy"><b>GLP3-RT 40 mg</b> &mdash; third-party tested at <b>&gt;99.9% purity</b>, certificate published in full.</p>' +
-          '<p class="wo-pricing"><s>$199</s><b class="wo-now">$149</b><span class="wo-save">save $50</span></p>' +
+          '<h2 id="wo-title">GLP3-RT 30mg</h2>' +
+          '<p class="wo-copy"><b>GLP3-RT 30mg</b> &mdash; third-party tested at <b>&gt;99.9% purity</b>, certificate published in full.</p>' +
+          '<p class="wo-pricing"><b class="wo-now">$125</b></p>' +
           '<button class="wo-code" type="button" data-wo-copy="' + CODE + '"><span class="wo-code-k">Code</span><b>' + CODE + '</b><span class="wo-code-hint">copy</span></button>' +
           '<a class="btn btn-primary wo-cta" href="' + HREF + '">Apply code &amp; view GLP3-RT</a>' +
           '<button class="wo-skip" type="button" data-wo-close>Not right now</button>' +
