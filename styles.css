@@ -1025,10 +1025,16 @@ a.product-card:hover h3 { color: var(--brand); }
   .footer-grid .brand-col { grid-column: 1 / -1; }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .nav-links { display: none; }
   .nav-actions .btn { display: none; }
   .nav-toggle { display: flex; }
+}
+.info-split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.info-split .card h2 { margin-top: 0; }
+.pay-handle { font-size: 1.35rem; font-weight: 750; color: var(--brand-200); margin: 8px 0 0; }
+@media (max-width: 768px) {
+  .info-split { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 768px) {

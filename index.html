@@ -41,7 +41,6 @@
 <script src="analytics.js" defer></script>
 <script src="stock.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Stacked Biologics","url":"https://www.stackedbiologics.com/","logo":"https://www.stackedbiologics.com/sb-mark.webp","email":"info@stackedbiologics.com","address":{"@type":"PostalAddress","addressRegion":"UT","addressCountry":"US"},"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"info@stackedbiologics.com","telephone":"+18019998192","areaServed":"US","hoursAvailable":"Mo-Sa 09:00-20:00"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I place an order?","acceptedAnswer":{"@type":"Answer","text":"Add compounds to your cart and check out with your name and shipping address. You’ll get an order number right away, then pay by Venmo or Cash App. Full steps are on the how to order page."}},{"@type":"Question","name":"How do I pay?","acceptedAnswer":{"@type":"Answer","text":"Payment is by Venmo to @ProjectStacked. At checkout you get a QR code and an order number — add your name and order number in the Venmo notes so we can match your payment. We ship once payment clears."}},{"@type":"Question","name":"How much do compounds cost, and are there discounts?","acceptedAnswer":{"@type":"Answer","text":"Prices are listed per vial on each product page."}},{"@type":"Question","name":"How fast do you ship, and from where?","acceptedAnswer":{"@type":"Answer","text":"Orders are processed within 2 business days and ship directly from our warehouse in Utah Valley with full tracking and a batch ID on every shipment. Standard delivery is 2-day. We currently ship within the United States only."}},{"@type":"Question","name":"What if my order arrives damaged, wrong, or is lost?","acceptedAnswer":{"@type":"Answer","text":"Contact info@stackedbiologics.com with your order number and batch ID within 7 days and we’ll replace or refund it. Full terms are on our shipping & returns page."}},{"@type":"Question","name":"Are the compounds third-party tested?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every lot is third-party tested by HPLC. Batch testing documentation is published on our lab results page."}},{"@type":"Question","name":"How should materials be stored?","acceptedAnswer":{"@type":"Answer","text":"Each compound page includes storage notes appropriate to its form (lyophilized solid, solution, or aqueous vehicle). Follow your institution’s chemical hygiene and storage procedures."}},{"@type":"Question","name":"Are these products for human use?","acceptedAnswer":{"@type":"Answer","text":"No. All Stacked Biologics products are sold strictly for research and laboratory use only. They are not for human consumption and are not a drug, cosmetic, or dietary supplement. See the full disclaimer."}},{"@type":"Question","name":"Who can purchase from Stacked Biologics?","acceptedAnswer":{"@type":"Answer","text":"Qualified researchers and institutions. By purchasing, the buyer represents that materials will be handled under appropriate laboratory controls and will not be redistributed for personal, cosmetic, dietary, or clinical use."}}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -54,15 +53,12 @@
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="index.html" aria-current="page">Home</a>
-      <a href="catalog.html">Catalog</a>
-      <a href="lab-results.html">COAs</a>
-      <a href="research.html">Library</a>
-      <a href="about.html">About</a>
-      <a href="how-to-order.html">How to Order</a>
-      <a href="research-referral-partners.html" class="nav-irrp">Refer &amp; Earn</a>
+      <a href="catalog.html">Products</a>
+      <a href="stacks.html">Stacks</a>
+      <a href="delivery.html">Delivery &amp; Payment</a>
+      <a href="contact.html">Contact</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-primary btn-sm" href="catalog.html">Browse compounds</a>
       <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false"><span></span></button>
     </div>
   </div>
@@ -70,473 +66,38 @@
 
 <nav class="mobile-nav" aria-label="Mobile">
   <a href="index.html">Home</a>
-  <a href="catalog.html">Catalog</a>
-  <a href="lab-results.html">COAs</a>
-  <a href="research.html">Library</a>
-  <a href="about.html">About</a>
-  <a href="how-to-order.html">How to order</a>
-  <a href="research-referral-partners.html">Refer &amp; Earn</a>
+  <a href="catalog.html">Products</a>
+  <a href="stacks.html">Stacks</a>
+  <a href="delivery.html">Delivery &amp; Payment</a>
+  <a href="contact.html">Contact</a>
   <a href="disclaimer.html">Disclaimer</a>
 </nav>
 
 <main id="main">
-<!-- Hero -->
 <section class="hero">
   <div class="container hero-layout hero-centered">
     <div class="hero-copy">
       <h1>Premium <span class="grad">Research-Grade</span> Peptides</h1>
-      <p class="sub">Synthesized in cGMP-compliant facilities &bull; Packaged in the USA &bull; Independently third-party tested</p>
+      <p class="sub">Research use only. Not for human consumption.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="catalog.html">View the catalog
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <a class="btn btn-ghost btn-lg" href="lab-results.html">COAs</a>
-        <a class="btn btn-ghost btn-lg" href="research.html">Library</a>
+        <a class="btn btn-primary btn-lg" href="catalog.html">Products</a>
+        <a class="btn btn-ghost btn-lg" href="stacks.html">Stacks</a>
       </div>
       <a class="text-peptide" href="sms:+18019998192?&body=PEPTIDE"><span class="text-peptide-kicker">Text peptide to</span><span class="text-peptide-num">801-999-8192</span></a>
     </div>
     <div class="hero-shot">
-      <img src="full-line-v3.webp" width="1672" height="941" alt="The full Stacked Biologics research lineup — peptide vials, solutions, and blends" fetchpriority="high" decoding="async">
+      <img src="full-line-v3.webp" width="1672" height="941" alt="Stacked Biologics research vials" fetchpriority="high" decoding="async">
     </div>
   </div>
 </section>
-
-<!-- Trust strip -->
-<div class="trust-strip">
+<section class="section">
   <div class="container">
-    <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>HPLC &amp; third-party tested</span>
-    <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>&ge;99% purity guaranteed</span>
-    <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Verified COA on every batch</span>
-    <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/></svg>US shipping in 2 days</span>
-  </div>
-</div>
-
-<!-- Catalog -->
-<section class="section" id="catalog">
-  <div class="container">
-    <div class="section-head center">
-      <h2>Featured compounds</h2>
-      <p>A look at what we carry &mdash; browse the full catalog to search, filter, and sort every compound and blend.</p>
-    </div>
-    <div class="cat-carousel" aria-label="Featured products">
-      <div class="cc-viewport">
-        <div class="cc-track">
-          
-          
-          <a class="cc-slide" href="glp3-rt30.html">
-            <div class="cc-img"><img width="1536" height="1024" src="glp3-rt40-vial.webp" alt="GLP3-RT 30 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Metabolic Research</span><h3>GLP3-RT &middot; 30 MG</h3><p>A triple-receptor peptide (GLP-1 / GIP / glucagon) studied in metabolic and weight-regulation research.</p><span class="cc-cta">$125 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="glp3-rt10.html">
-            <div class="cc-img"><img width="1536" height="1024" src="glp3-rt40-vial.webp" alt="GLP3-RT 10 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Metabolic Research</span><h3>GLP3-RT &middot; 10 MG</h3><p>A triple-receptor peptide (GLP-1 / GIP / glucagon) studied in metabolic and weight-regulation research.</p><span class="cc-cta">$50 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="klow.html">
-            <div class="cc-img"><img width="1536" height="1024" src="klow-vial.webp" alt="KLOW 80 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Tissue &amp; Recovery</span><h3>KLOW &middot; 80 MG</h3><p>Four peptides co-lyophilized in a single vial for laboratory research.</p><span class="cc-cta">$100 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="cjc-1295-ipamorelin.html">
-            <div class="cc-img"><img width="1536" height="1024" src="cjc-1295-ipamorelin-vial.webp" alt="CJC-1295 (-DAC) + Ipamorelin 10mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Growth Hormone Research</span><h3>CJC-1295 (-DAC) + Ipamorelin 10mg</h3><p>A growth-hormone-axis peptide blend (GHRH analog + GH secretagogue) studied in recovery and body-composition research.</p><span class="cc-cta">$50 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="enclomiphene.html">
-            <div class="cc-img"><img width="1536" height="1024" src="encl-rsc-bottle.webp" alt="Enclomiphene research solution" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Hormone Research</span><h3>Enclomiphene</h3><p>A selective estrogen receptor modulator (SERM) studied in testosterone and endocrine research. No reconstitution needed.</p><span class="cc-cta">$79 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="ghk-cu-powder.html">
-            <div class="cc-img"><img width="1536" height="1024" src="ghk-cu-powder-vial.webp" alt="GHK-Cu 50 mg powder research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Skin &amp; Tissue Research</span><h3>GHK-Cu &middot; 50 MG</h3><p>The lyophilized powder form of the copper tripeptide, for reconstitution &mdash; studied in skin and tissue-repair research.</p><span class="cc-cta">$30 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="mt1-10.html">
-            <div class="cc-img"><img width="1536" height="1024" src="mt1-10-vial.webp" alt="Melanotan 1 10 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Pigmentation Research</span><h3>Melanotan 1 &middot; 10 MG</h3><p>A synthetic &alpha;-MSH analog studied in melanocortin-receptor signaling and pigmentation research.</p><span class="cc-cta">$35 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="semax-10.html">
-            <div class="cc-img"><img width="1536" height="1024" src="semax-10-vial.webp" alt="Semax 10 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Nootropic Research</span><h3>Semax &middot; 10 MG</h3><p>A synthetic ACTH(4&ndash;10)-analog heptapeptide studied in cognition and neuroprotection research.</p><span class="cc-cta">$45 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="selank-10.html">
-            <div class="cc-img"><img width="1536" height="1024" src="selank-10-vial.webp" alt="Selank 10 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Nootropic Research</span><h3>Selank &middot; 10 MG</h3><p>A synthetic tuftsin-analog heptapeptide studied in anxiety, cognition, and neuropeptide research.</p><span class="cc-cta">$45 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="motsc-40.html">
-            <div class="cc-img"><img width="1536" height="1024" src="motsc-10-vial.webp" alt="MOTS-c 40 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Mitochondrial Research</span><h3>MOTS-c &middot; 40 MG</h3><p>A mitochondrial-derived peptide studied in metabolic regulation and mitochondrial-signaling research.</p><span class="cc-cta">$119 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="motsc-10.html">
-            <div class="cc-img"><img width="1536" height="1024" src="motsc-10-vial.webp" alt="MOTS-c 10 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Mitochondrial Research</span><h3>MOTS-c &middot; 10 MG</h3><p>A mitochondrial-derived peptide studied in metabolic regulation and mitochondrial-signaling research.</p><span class="cc-cta">$55 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="ss31-40.html">
-            <div class="cc-img"><img width="1536" height="1024" src="ss31-10-vial.webp" alt="SS-31 40 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Mitochondrial Research</span><h3>SS-31 &middot; 40 MG</h3><p>A mitochondria-targeting tetrapeptide (elamipretide) studied in bioenergetics and oxidative-stress research.</p><span class="cc-cta">$129 &middot; View details &rarr;</span></div>
-          </a>
-          <a class="cc-slide" href="ss31-10.html">
-            <div class="cc-img"><img width="1536" height="1024" src="ss31-10-vial.webp" alt="SS-31 10 mg research vial" loading="lazy"></div>
-            <div class="cc-cap"><span class="cc-cat">Mitochondrial Research</span><h3>SS-31 &middot; 10 MG</h3><p>A mitochondria-targeting tetrapeptide (elamipretide) studied in bioenergetics and oxidative-stress research.</p><span class="cc-cta">$55 &middot; View details &rarr;</span></div>
-          </a>
-        </div>
-      </div>
-      <button class="cc-arrow cc-prev" type="button" aria-label="Previous">&#8249;</button>
-      <button class="cc-arrow cc-next" type="button" aria-label="Next">&#8250;</button>
-      <div class="cc-dots" role="tablist" aria-label="Featured product"></div>
-    </div>
-
-    <div style="text-align:center">
-      <a class="btn btn-primary btn-lg" href="catalog.html">Browse the full catalog
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- Bundles -->
-<section class="section tight" id="values">
-  <div class="container narrow">
-    <div class="section-head center">
-      <span class="eyebrow">What we're built on</span>
-      <h2>A short list, on purpose</h2>
-      <p>We carry fewer compounds than most suppliers, and group them deliberately. Three principles decide what makes the list.</p>
-    </div>
     <div class="grid cols-3">
-      <article class="card">
-        <h3>Curated, not comprehensive</h3>
-        <p>A deliberately small Core Compound List. Each compound is selected for its documented research history and a defined role within a broader research model &mdash; not to pad a catalog.</p>
-        <p><a class="link-arrow" href="about.html#focused">Why we keep it focused</a></p>
-      </article>
-      <article class="card">
-        <h3>Studied as frameworks</h3>
-        <p>Complex biological systems rarely operate through a single pathway. Our stacks group compounds so related mechanisms can be evaluated together rather than in isolation.</p>
-        <p><a class="link-arrow" href="about.html#stacked-approach">Our research philosophy</a></p>
-      </article>
-      <article class="card">
-        <h3>Knowns and unknowns, stated</h3>
-        <p>Listings lead with public identity data and published research context. Where the literature is thin, we say so &mdash; we don't invent conclusions or exaggerate findings.</p>
-        <p><a class="link-arrow" href="research.html">Read the literature context</a></p>
-      </article>
+      <article class="card"><h2>Products</h2><p>Single prices. No bulk tiers.</p><p><a class="link-arrow" href="catalog.html">See products</a></p></article>
+      <article class="card"><h2>Stacks</h2><p>Sunset, Mito Max, Limitless, and the Recomp stacks.</p><p><a class="link-arrow" href="stacks.html">See stacks</a></p></article>
+      <article class="card"><h2>Delivery &amp; payment</h2><p>Utah County and Salt Lake Valley. Cash App and Venmo.</p><p><a class="link-arrow" href="delivery.html">How to order</a></p></article>
     </div>
-  </div>
-</section>
-
-<section class="section section--alt" id="bundles">
-  <div class="container">
-    <div class="section-head center">
-      <span class="eyebrow">Save more</span>
-      <h2>Research stacks</h2>
-      <p>Compounds grouped so related mechanisms can be studied together. Three tiers of the Recomp stack plus focused pairings &mdash; every stack ships with the BAC solution to reconstitute it, free.</p>
-    </div>
-    <div class="bundle-grid">
-      <div class="bundle-card" data-stack="stack-ultimate.html" style="border:3px solid #c9a227;box-sizing:border-box;cursor:pointer">
-        <div class="bundle-info">
-          <div class="bundle-photo" aria-hidden="true"><img width="1536" height="1024" src="ultimate-stack.webp" loading="lazy" alt="Ultimate Recomp Stack"></div>
-          <span class="bundle-badge">Save $31</span>
-          <h3><span style="color:#c9a227">&#9733;</span> Ultimate Recomp Stack</h3>
-          <p class="bundle-desc">The full recomp protocol &mdash; the GLP3-RT and GH-axis base, GHK-Cu 50mg and Melanotan 1. BAC water is included.</p>
-          <ul class="bundle-list">
-            <li><span class="bl-name">GLP3-RT &middot; 30 MG</span><span class="bl-price">$125</span></li>
-            <li><span class="bl-name">CJC-1295 (-DAC) + Ipamorelin 10mg &times;2</span><span class="bl-price">$100</span></li>
-            <li><span class="bl-name">GHK-Cu 50mg</span><span class="bl-price">$30</span></li>
-            <li><span class="bl-name">Melanotan 1</span><span class="bl-price">$35</span></li>
-            <li><span class="bl-name">BAC Solution &middot; 10 mL &times;2</span><span class="bl-price" style="color:#5fbe8b;font-weight:600">Included free</span></li>
-          </ul>
-        </div>
-        <div class="bundle-buy">
-          <div class="bundle-price"><span class="was">$290</span><span class="now">$259</span></div>
-          <span class="bundle-save">You save $31 vs buying singles</span>
-          
-          <button class="btn btn-primary order-btn" type="button" data-id="bundle-ultimate" data-product="Ultimate Recomp Stack (GLP3-RT 30mg + CJC-1295 (-DAC) + Ipamorelin 10mg + GHK-Cu 50mg + Melanotan 1 + BAC water included)" data-price="$259" data-unit="4-item stack — save $31" data-lyo="0">Add stack to cart</button>
-          <a class="link-arrow" href="stack-ultimate.html" style="margin-top:10px">What&rsquo;s in this stack
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <p class="bundle-note">BAC solution included free &mdash; 2 &times; 10 mL &mdash; 3 vials each, covering all five.</p>
-        </div>
-      </div>
-
-      <div class="bundle-card" data-stack="stack-deluxe.html" style="cursor:pointer">
-        <div class="bundle-info">
-          <div class="bundle-photo" aria-hidden="true"><img width="1536" height="1024" src="deluxe-stack.webp" loading="lazy" alt="Deluxe Recomp Stack"></div>
-          <span class="bundle-badge">Save $20</span>
-          <h3>Deluxe Recomp Stack</h3>
-          <p class="bundle-desc">The recomp base &mdash; GLP3-RT 30mg with CJC-1295 (-DAC) + Ipamorelin 10mg.</p>
-          <ul class="bundle-list">
-            <li><span class="bl-name">GLP3-RT &middot; 30 MG</span><span class="bl-price">$125</span></li>
-            <li><span class="bl-name">CJC-1295 (-DAC) + Ipamorelin 10mg &times;2</span><span class="bl-price">$100</span></li>
-            <li><span class="bl-name">BAC Solution &middot; 10 mL + 3 mL</span><span class="bl-price" style="color:#5fbe8b;font-weight:600">Included free</span></li>
-          </ul>
-        </div>
-        <div class="bundle-buy">
-          <div class="bundle-price"><span class="was">$225</span><span class="now">$205</span></div>
-          <span class="bundle-save">You save $20 vs buying singles</span>
-          
-          <button class="btn btn-primary order-btn" type="button" data-id="bundle-deluxe" data-product="Deluxe Recomp Stack (GLP3-RT 30mg + CJC-1295 (-DAC) + Ipamorelin 10mg + BAC water included)" data-price="$205" data-unit="2-item stack — save $20" data-lyo="0">Add stack to cart</button>
-          <a class="link-arrow" href="stack-deluxe.html" style="margin-top:10px">What&rsquo;s in this stack
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <p class="bundle-note">BAC solution included free &mdash; one 10 mL plus one 3 mL, enough for all three vials.</p>
-        </div>
-      </div>
-
-      <div class="bundle-card" data-stack="stack-basic.html" style="cursor:pointer">
-        <div class="bundle-info">
-          <div class="bundle-photo" aria-hidden="true"><img width="1536" height="1024" src="basic-stack.webp" loading="lazy" alt="Basic Recomp Stack"></div>
-          <span class="bundle-badge">Save $20</span>
-          <h3>Basic Recomp Stack</h3>
-          <p class="bundle-desc">The starting point &mdash; GLP3-RT with the CJC-1295 (-DAC) + Ipamorelin 10mg pairing.</p>
-          <ul class="bundle-list">
-            <li><span class="bl-name">GLP3-RT &middot; 30 MG</span><span class="bl-price">$125</span></li>
-            <li><span class="bl-name">CJC-1295 (-DAC) + Ipamorelin 10mg &times;2</span><span class="bl-price">$100</span></li>
-            <li><span class="bl-name">BAC Solution &middot; 3 mL &times;3</span><span class="bl-price" style="color:#5fbe8b;font-weight:600">Included free</span></li>
-          </ul>
-        </div>
-        <div class="bundle-buy">
-          <div class="bundle-price"><span class="was">$225</span><span class="now">$205</span></div>
-          <span class="bundle-save">You save $20 vs buying singles</span>
-          
-          <button class="btn btn-primary order-btn" type="button" data-id="bundle-basic" data-product="Basic Recomp Stack (GLP3-RT + CJC-1295 (-DAC) + Ipamorelin 10mg + 3 mL x3 BAC Solution included)" data-price="$205" data-unit="2-item stack — save $20" data-lyo="0">Add stack to cart</button>
-          <a class="link-arrow" href="stack-basic.html" style="margin-top:10px">What&rsquo;s in this stack
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <p class="bundle-note">BAC solution included free &mdash; three 3 mL vials, one for each.</p>
-        </div>
-      </div>
-
-      <div class="bundle-card" data-stack="stack-mito.html" style="cursor:pointer">
-        <div class="bundle-info">
-          <div class="bundle-photo" aria-hidden="true"><img width="1536" height="1024" src="mito-bundle.webp" loading="lazy" alt="Mito Max Stack"></div>
-          <span class="bundle-badge">Save $11</span>
-          <h3>Mito Max Stack</h3>
-          <p class="bundle-desc">A mitochondrial-pathway research pairing &mdash; SS-31 with MOTS-c.</p>
-          <ul class="bundle-list">
-            <li><span class="bl-name">SS-31 10mg</span><span class="bl-price">$55</span></li>
-            <li><span class="bl-name">MOTS-c 10mg</span><span class="bl-price">$55</span></li>
-            <li><span class="bl-name">BAC Solution &middot; 3 mL &times;2</span><span class="bl-price" style="color:#5fbe8b;font-weight:600">Included free</span></li>
-          </ul>
-        </div>
-        <div class="bundle-buy">
-          <div class="bundle-price"><span class="was">$110</span><span class="now">$99</span></div>
-          <span class="bundle-save">You save $11 vs buying singles</span>
-          
-          <button class="btn btn-primary order-btn" type="button" data-id="bundle-mito" data-product="Mito Max Stack (SS-31 10mg + MOTS-c 10mg + BAC water included)" data-price="$99" data-unit="2-item stack — save $11" data-lyo="0">Add stack to cart</button>
-          <a class="link-arrow" href="stack-mito.html" style="margin-top:10px">What&rsquo;s in this stack
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <p class="bundle-note">BAC solution included free &mdash; two 3 mL vials, one for each.</p>
-        </div>
-      </div>
-
-      <div class="bundle-card" data-stack="stack-nootropic.html" style="cursor:pointer">
-        <div class="bundle-info">
-          <div class="bundle-photo" aria-hidden="true"><img width="1536" height="1024" src="limitless-stack.webp" loading="lazy" alt="Limitless Stack"></div>
-          <span class="bundle-badge">Save $10</span>
-          <h3>Limitless Stack</h3>
-          <p class="bundle-desc">A cognitive and focus research pairing &mdash; Semax with Selank.</p>
-          <ul class="bundle-list">
-            <li><span class="bl-name">Semax</span><span class="bl-price">$45</span></li>
-            <li><span class="bl-name">Selank</span><span class="bl-price">$45</span></li>
-            <li><span class="bl-name">BAC Solution &middot; 3 mL &times;2</span><span class="bl-price" style="color:#5fbe8b;font-weight:600">Included free</span></li>
-          </ul>
-        </div>
-        <div class="bundle-buy">
-          <div class="bundle-price"><span class="was">$90</span><span class="now">$80</span></div>
-          <span class="bundle-save">You save $10 vs buying singles</span>
-          <button class="btn btn-primary order-btn" type="button" data-id="bundle-nootropic" data-product="Limitless Stack (Semax + Selank + 3 mL x2 BAC Solution included)" data-price="$80" data-unit="2-item stack — save $10" data-lyo="0">Add stack to cart</button>
-          <a class="link-arrow" href="stack-nootropic.html" style="margin-top:10px">What&rsquo;s in this stack
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <p class="bundle-note">BAC solution included free &mdash; two 3 mL vials, one for each.</p>
-        </div>
-      </div>
-
-      <div class="bundle-card" data-stack="stack-sunset.html" style="cursor:pointer">
-        <div class="bundle-info">
-          <div class="bundle-photo" aria-hidden="true"><img width="1536" height="1024" src="sunset-stack.webp" loading="lazy" alt="Sunset Stack"></div>
-          <span class="bundle-badge">Save $6</span>
-          <h3>Sunset Stack</h3>
-          <p class="bundle-desc">A pigmentation-and-skin research pairing &mdash; Melanotan 1 with the GHK-Cu copper peptide.</p>
-          <ul class="bundle-list">
-            <li><span class="bl-name">Melanotan 1</span><span class="bl-price">$35</span></li>
-            <li><span class="bl-name">GHK-Cu 50mg</span><span class="bl-price">$30</span></li>
-            <li><span class="bl-name">BAC Solution &middot; 3 mL &times;2</span><span class="bl-price" style="color:#5fbe8b;font-weight:600">Included free</span></li>
-          </ul>
-        </div>
-        <div class="bundle-buy">
-          <div class="bundle-price"><span class="was">$65</span><span class="now">$59</span></div>
-          <span class="bundle-save">You save $6 vs buying singles</span>
-          
-          <button class="btn btn-primary order-btn" type="button" data-id="bundle-sunset" data-product="Sunset Stack (Melanotan 1 + GHK-Cu + 3 mL x2 BAC Solution included)" data-price="$59" data-unit="2-item stack — save $6" data-lyo="0">Add stack to cart</button>
-          <a class="link-arrow" href="stack-sunset.html" style="margin-top:10px">What&rsquo;s in this stack
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <p class="bundle-note">BAC solution included free &mdash; two 3 mL vials, one for each.</p>
-        </div>
-      </div>
-
-      
-
-    </div>
-  </div>
-</section>
-
-<!-- How it works -->
-<section class="section" id="how">
-  <div class="container">
-    <div class="section-head center">
-      <span class="eyebrow">Simple &amp; fast</span>
-      <h2>How ordering works</h2>
-      <p>Add to cart, check out, and pay by Venmo or Cash App. Three steps, fully tracked.</p>
-    </div>
-    <div class="grid cols-3">
-      <div class="card step-card">
-        <span class="step-num">1</span>
-        <h3>Add to cart &amp; check out</h3>
-        <p>Pick your compounds, add them to the cart, and check out with your name and shipping address. You&rsquo;ll get an order number instantly.</p>
-      </div>
-      <div class="card step-card">
-        <span class="step-num">2</span>
-        <h3>Pay by Venmo or Cash App</h3>
-        <p>Send payment to <b>@ProjectStacked</b> on Venmo or <b>$ProjectStacked</b> on Cash App &mdash; add your name and order number in the payment note so we can match it.</p>
-      </div>
-      <div class="card step-card">
-        <span class="step-num">3</span>
-        <h3>Tracked 2-day delivery</h3>
-        <p>Packed and shipped directly from our warehouse in Utah Valley with full tracking and a batch ID. Standard 2-day delivery, processed within two business days.</p>
-      </div>
-    </div>
-    <div class="pay-accept" style="margin-top:26px">
-      <p class="pay-accept-line">We accept <b>Venmo</b> and <b>Cash App</b>.</p>
-      <div class="pay-badges">
-        <span class="pay-badge"><img src="venmo.svg" alt="Venmo" width="20" height="20">Venmo</span>
-        <span class="pay-badge"><img src="cashapp.svg" alt="Cash App" width="20" height="20">Cash App</span>
-      </div>
-    </div>
-    <div style="margin-top:24px;text-align:center">
-      <a class="btn btn-primary btn-lg" href="how-to-order.html">See how to order
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- Scientific research publications -->
-<section class="section section--alt" id="literature">
-  <div class="container">
-    <div class="section-head center">
-      <span class="eyebrow">Published literature</span>
-      <h2>Scientific research publications</h2>
-      <p>Excerpts from the literature context on our compound pages. Summaries describe published research only — not claims about our products.</p>
-    </div>
-    <div class="grid cols-3">
-      <article class="card lit-card">
-        <span class="lit-compound">GLP3-RT</span>
-        <p>Investigational multi-receptor peptide agonist discussed in metabolic-pathway studies and multi-agonist peptide design, targeting GLP-1, GIP, and glucagon receptors.</p>
-        <a class="lit-link" href="research.html#glp3-rt40">View published literature
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-      <article class="card lit-card">
-        <span class="lit-compound">BPC-157</span>
-        <p>Synthetic pentadecapeptide studied in preclinical models of tissue response and recovery, with a substantial body of published studies.</p>
-        <a class="lit-link" href="research.html#bpc-157">View published literature
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-      <article class="card lit-card">
-        <span class="lit-compound">GHK-Cu</span>
-        <p>Copper-complexed tripeptide examined in extracellular-matrix and copper-biology studies across decades of publication.</p>
-        <a class="lit-link" href="research.html#ghk-cu">View published literature
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-    </div>
-    <div style="margin-top:28px;text-align:center">
-      <a class="btn btn-ghost btn-lg" href="research.html">Browse the full research library
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="section section--alt" id="faq">
-  <div class="container">
-    <div class="section-head center">
-      <span class="eyebrow">Questions</span>
-      <h2>Frequently asked questions</h2>
-    </div>
-    <div class="faq-list">
-      <details class="faq-item">
-        <summary>How do I place an order?</summary>
-        <div class="faq-body">Add compounds to your cart and check out with your name and shipping address. You&rsquo;ll get an order number right away, then pay by Venmo or Cash App. Full steps are on the <a href="how-to-order.html">how to order</a> page.</div>
-      </details>
-      <details class="faq-item">
-        <summary>How do I pay?</summary>
-        <div class="faq-body">Payment is by Venmo (<b>@ProjectStacked</b>) or Cash App (<b>$ProjectStacked</b>). At checkout you get an order number and a payment link for either &mdash; add your name and order number in the payment note so we can match your payment. We ship once payment clears.</div>
-      </details>
-      <details class="faq-item">
-        <summary>How much do compounds cost, and are there discounts?</summary>
-        <div class="faq-body">Prices are listed per vial on each product page.</div>
-      </details>
-      <details class="faq-item">
-        <summary>How fast do you ship, and from where?</summary>
-        <div class="faq-body">Orders are processed within 2 business days and ship directly from our warehouse in Utah Valley with full tracking and a batch ID on every shipment. Standard delivery is 2-day. We currently ship within the United States only.</div>
-      </details>
-      <details class="faq-item">
-        <summary>What if my order arrives damaged, wrong, or is lost?</summary>
-        <div class="faq-body">Contact <a href="mailto:orders@stackedbiologics.com">orders@stackedbiologics.com</a> with your order number and batch ID within 7 days and we&rsquo;ll replace or refund it. Full terms are on our <a href="shipping-returns.html">shipping &amp; returns</a> page.</div>
-      </details>
-      <details class="faq-item">
-        <summary>Are the compounds third-party tested?</summary>
-        <div class="faq-body">Yes. Every lot is third-party tested by HPLC. Batch testing documentation is published on our <a href="lab-results.html">lab results page</a>.</div>
-      </details>
-      <details class="faq-item">
-        <summary>How should materials be stored?</summary>
-        <div class="faq-body">Each compound page includes storage notes appropriate to its form (lyophilized solid, solution, or aqueous vehicle). Follow your institution&rsquo;s chemical hygiene and storage procedures.</div>
-      </details>
-      <details class="faq-item">
-        <summary>Are these products for human use?</summary>
-        <div class="faq-body">No. All Stacked Biologics products are sold strictly for research and laboratory use only. They are not for human consumption and are not a drug, cosmetic, or dietary supplement. See the <a href="disclaimer.html">full disclaimer</a>.</div>
-      </details>
-      <details class="faq-item">
-        <summary>Who can purchase from Stacked Biologics?</summary>
-        <div class="faq-body">Qualified researchers and institutions. By purchasing, the buyer represents that materials will be handled under appropriate laboratory controls and will not be redistributed for personal, cosmetic, dietary, or clinical use.</div>
-      </details>
-    </div>
-  </div>
-</section>
-
-
-<!-- RPP band -->
-<section class="section tight" id="irrp">
-  <div class="container">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;align-items:center;background:rgba(12,22,37,.55);border:1px solid rgba(201,162,39,.25);border-radius:16px;padding:30px 32px">
-      <div>
-        <span class="eyebrow">Referral program</span>
-        <h2 style="margin:6px 0 10px;font-size:1.5rem">Know researchers who should know us? Get paid for the introduction.</h2>
-        <p style="margin:0;color:var(--muted)">The Referral Partner Program is a limited initiative for approved individuals who introduce new customers to Stacked Biologics. During our soft launch, approved partners earn <b style="color:var(--brand-200)">20% on the first qualifying order</b> and <b style="color:var(--brand-200)">10% on qualifying repeat orders for 90 days</b> &mdash; so one introduction can pay more than once.</p>
-        <a class="btn btn-ghost" style="margin-top:20px" href="research-referral-partners.html">See what you could earn &rarr;</a>
-      </div>
-      <div>
-        <img width="1000" height="1130" src="irrp-hero.webp" alt="Two researchers shaking hands beside a Stacked Biologics vial case" style="width:100%;height:auto;max-height:230px;object-fit:cover;object-position:center top;border-radius:12px;border:1px solid rgba(201,162,39,.22);display:block" loading="lazy" decoding="async">
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Signup band -->
-<section class="signup-band" id="signup">
-  <div class="container">
-    <div>
-      <h2>Stay current on catalog &amp; testing updates</h2>
-      <p class="sub">New compound listings, batch documentation releases, and literature updates. No noise.</p>
-    </div>
-    <div>
-      <form class="signup-form" id="signup-form">
-        <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <input type="email" name="email" placeholder="you@institution.edu" aria-label="Email address" required>
-        <button class="btn btn-primary btn-lg" type="submit">Subscribe</button>
-      </form>
-      <p class="signup-note" id="signup-note">Occasional updates only. Unsubscribe anytime.</p>
-    </div>
+    <p style="margin-top:28px;text-align:center"><strong>Research Use Only.</strong> Not for human consumption. <a href="disclaimer.html">Full disclaimer</a>.</p>
   </div>
 </section>
 </main>
@@ -569,14 +130,13 @@
         </div>
       </div>
       <div>
-        <h4>Company</h4>
+        <h4>Visit</h4>
         <div class="foot-links">
-          <a href="about.html">About</a>
-              <a href="how-to-order.html">How to order</a>
-          <a href="lab-results.html">Lab results</a>
-          <a href="coa-library.html">COA library</a>
-          <a href="research.html">Library</a>
-          <a href="research-referral-partners.html">Referral Partner Program</a>
+          <a href="catalog.html">Products</a>
+          <a href="stacks.html">Stacks</a>
+          <a href="delivery.html">Delivery &amp; Payment</a>
+          <a href="contact.html">Contact</a>
+          <a href="disclaimer.html">Disclaimer</a>
         </div>
       </div>
       <div>

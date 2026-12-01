@@ -23,8 +23,7 @@
 
   var BUNDLES = {
     "ultimate":   ["glp3-rt30", "cjc-1295-ipamorelin", "ghk-cu-powder", "mt1-10"],
-    "deluxe":     ["glp3-rt30", "cjc-1295-ipamorelin"],
-    "basic":      ["glp3-rt30", "cjc-1295-ipamorelin"],
+    "recomp":     ["glp3-rt30", "cjc-1295-ipamorelin"],
     "sunset":     ["mt1-10", "ghk-cu-powder"],
     "nootropic":  ["semax-10", "selank-10"],
     "mito":       ["ss31-10", "motsc-10"]
