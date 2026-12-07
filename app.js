@@ -227,7 +227,7 @@
       '</div>';
   }
 
-  var LYO_IDS = ['glp3-rt30','glp3-rt10','klow','cartalax-20','motsc-10','motsc-40','selank-10','semax-10','ss31-10','ss31-40','mt1-10','ghk-cu-powder','cjc-1295-ipamorelin','tesamorelin','tesamorelin-20'];
+  var LYO_IDS = ['glp3-rt30','glp3-rt10','klow','cartalax-20','motsc-40','selank-10','semax-10','ss31-10','ss31-40','mt1-10','ghk-cu-powder','cjc-1295-ipamorelin','tesamorelin-20'];
   var BAC10_COVERS = 3;   // 3 mL reconstitutes one vial, so 10 mL covers three
   function lyoCount() {
     return cart.reduce(function (s, i) { return s + (LYO_IDS.indexOf(i.id) >= 0 ? i.qty : 0); }, 0);
