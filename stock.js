@@ -27,6 +27,7 @@
     "sunset":     ["mt1-10", "ghk-cu-powder"],
     "nootropic":  ["semax-10", "selank-10"],
     "mito":       ["ss31-10", "motsc-10"]
+    "deadpool":   ["klow", "cartalax-20"]
   };
 
   var ADDONS = { "encl-addon": "enclomiphene", "mt1-addon": "mt1-10" };
