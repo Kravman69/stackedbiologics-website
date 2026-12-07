@@ -26,7 +26,7 @@
     "recomp":     ["glp3-rt30", "cjc-1295-ipamorelin"],
     "sunset":     ["mt1-10", "ghk-cu-powder"],
     "nootropic":  ["semax-10", "selank-10"],
-    "mito":       ["ss31-10", "motsc-40"]
+    "mito":       ["ss31-40", "motsc-40"]
     "deadpool":   ["klow", "cartalax-20"]
   };
 
