@@ -26,8 +26,9 @@
     "recomp":     ["glp3-rt30", "cjc-1295-ipamorelin"],
     "sunset":     ["mt1-10", "ghk-cu-powder"],
     "nootropic":  ["semax-10", "selank-10"],
-    "mito":       ["ss31-40", "motsc-40"]
-    "deadpool":   ["klow", "cartalax-20"]
+    "mito":       ["ss31-40", "motsc-40"],
+    "deadpool":   ["klow", "cartalax-20"],
+    "sunrise":    ["mt1-10", "klow"]
   };
 
   var ADDONS = { "encl-addon": "enclomiphene", "mt1-addon": "mt1-10" };
