@@ -1551,7 +1551,6 @@ body.nav-open .mobile-nav { display: flex; }
 .product-card .pc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pc-price { font-weight: 700; font-size: 1.15rem; color: var(--brand-200); letter-spacing: -0.01em; }
 .pc-price .from { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 2px; }
-.intro-price { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(201,162,39,.5); color: var(--brand-200); background: rgba(201,162,39,.12); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: middle; }
 .pc-price.tba { color: var(--muted); font-size: 0.95rem; font-weight: 600; }
 .pc-more { display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600; color: var(--brand); }
 .pc-more.muted { color: var(--subtle); }
