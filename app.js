@@ -321,7 +321,7 @@
     /* The first offer is the headline pairing for whatever is in the cart. It gets a
        full card with the product shot and a 46px action; any further offers stay
        compact so they don't dilute it. */
-    var ADDON_IMG = {"encl-addon":"encl-rsc-bottle.webp","mt1-addon":"mt1-10-vial.webp"};
+    var ADDON_IMG = {"encl-addon":"encl-rsc-bottle.webp","mt1-addon":"mt1-10-vial.webp?v=20261207"};
     el.innerHTML = offers.map(function (a, i) {
       var short = a.name.split(' \u2014')[0];
       var img = ADDON_IMG[a.id] || '';
