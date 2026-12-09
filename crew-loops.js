@@ -11,7 +11,9 @@
     "reta-shredda": "reta",
     "the-deadpool-blend": "dead",
     "wolverine": "wolv",
-    "tessa-pressa": "tessa"
+    "tessa-pressa": "tessa",
+    "klowie": "klow",
+    "selank": "selank"
   };
 
   var reduce = false;

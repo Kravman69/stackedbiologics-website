@@ -2663,7 +2663,9 @@ body.nav-open .mobile-nav { display: flex; }
 .fighter-board[data-selected="reta-shredda"] .fighter-detail[data-fighter="reta-shredda"],
 .fighter-board[data-selected="the-deadpool-blend"] .fighter-detail[data-fighter="the-deadpool-blend"],
 .fighter-board[data-selected="wolverine"] .fighter-detail[data-fighter="wolverine"],
-.fighter-board[data-selected="tessa-pressa"] .fighter-detail[data-fighter="tessa-pressa"] {
+.fighter-board[data-selected="tessa-pressa"] .fighter-detail[data-fighter="tessa-pressa"],
+.fighter-board[data-selected="klowie"] .fighter-detail[data-fighter="klowie"],
+.fighter-board[data-selected="selank"] .fighter-detail[data-fighter="selank"] {
   display: grid;
 }
 .fighter-portrait {
@@ -2738,7 +2740,7 @@ body.nav-open .mobile-nav { display: flex; }
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
 }
 .fighter-tile { min-width: 0; }
@@ -2750,6 +2752,7 @@ body.nav-open .mobile-nav { display: flex; }
   background: #0a1018;
   border: 4px solid #1c4d5c;
   box-shadow: inset 0 0 0 2px #070b12;
+  overflow: hidden;
 }
 .fighter-thumb {
   width: 100%;
@@ -2777,6 +2780,12 @@ body.nav-open .mobile-nav { display: flex; }
 .fighter-tile-hit:focus-visible {
   outline: 3px solid #f6ff4a;
   outline-offset: 3px;
+}
+.fighter-tile-hit--open {
+  min-height: 154px;
+  border-style: dashed;
+  background:
+    repeating-linear-gradient(135deg, rgba(57, 243, 255, 0.07) 0 8px, transparent 8px 16px);
 }
 .crew-more { text-align: center; margin: 26px 0 0; }
 .crew-ruo { text-align: center; margin: 22px 0 0; }
