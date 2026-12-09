@@ -2686,7 +2686,8 @@ body.nav-open .mobile-nav { display: flex; }
 .fighter-board[data-selected="wolverine"] .fighter-detail[data-fighter="wolverine"],
 .fighter-board[data-selected="tessa-pressa"] .fighter-detail[data-fighter="tessa-pressa"],
 .fighter-board[data-selected="klowie"] .fighter-detail[data-fighter="klowie"],
-.fighter-board[data-selected="selank"] .fighter-detail[data-fighter="selank"] {
+.fighter-board[data-selected="selank"] .fighter-detail[data-fighter="selank"],
+.fighter-board[data-selected="semax"] .fighter-detail[data-fighter="semax"] {
   display: grid;
 }
 .fighter-portrait {
@@ -2699,6 +2700,16 @@ body.nav-open .mobile-nav { display: flex; }
   border: 4px solid #39f3ff;
   box-shadow: inset 0 0 0 3px #070b12, 6px 6px 0 #ff2bd6;
   overflow: hidden;
+}
+/* Growth Duo's stance clip is 960x720, with both brothers in frame. */
+.fighter-portrait--wide {
+  aspect-ratio: 4 / 3;
+  width: min(100%, 520px);
+}
+@media (min-width: 981px) {
+  .fighter-detail[data-fighter="growth-duo"] {
+    grid-template-columns: minmax(260px, 520px) minmax(0, 1fr);
+  }
 }
 .crew-art { position: relative; }
 .fighter-portrait .fighter-poster,
@@ -2835,6 +2846,10 @@ body.nav-open .mobile-nav { display: flex; }
   object-fit: cover;
   object-position: center 8%;
   background: #2a0844;
+}
+.fighter-thumb--fit {
+  object-fit: contain;
+  object-position: center center;
 }
 .fighter-tile-name {
   display: block;
@@ -2974,19 +2989,11 @@ body.nav-open .mobile-nav { display: flex; }
   .fighter-detail.is-flash {
     animation: tape-flash 240ms steps(3, end);
   }
-  .fighter-detail .fighter-poster,
-  .fighter-detail .fighter-idle:not([hidden]) {
-    animation: fighter-bob 1s ease-in-out infinite;
-  }
 }
 @keyframes tape-flash {
   0% { transform: translateX(18px); filter: brightness(2.1); }
   55% { transform: translateX(0); filter: brightness(1.45); }
   100% { transform: none; filter: none; }
-}
-@keyframes fighter-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fighter-idle,
@@ -2995,8 +3002,6 @@ body.nav-open .mobile-nav { display: flex; }
   .crew-scene--not-found .continue-still,
   .cart-empty img { display: block !important; }
   .crew-art--playing .fighter-poster { visibility: visible; }
-  .fighter-detail .fighter-poster,
-  .fighter-detail .fighter-idle { animation: none; }
 }
 @media (max-width: 980px) {
   .fighter-grid { grid-template-columns: repeat(4, 1fr); }

@@ -1,58 +1,71 @@
 /* Fight card clips.
    One entry per fighter. The card reads webm, mp4, and poster from that entry.
-   To swap in a fighting-stance loop, change the three paths to:
-     assets/crew/clips/<slug>-stance.webm
-     assets/crew/clips/<slug>-stance.mp4
-     assets/crew/clips/<slug>-stance-poster.webp
-   Slugs already in use: tan, tessa, nad, gd, selank, klow, wolv, dead, reta. */
+   still is the tile and the reduced-motion frame.
+   The bounce is in the clip, so the page does not add a CSS bob.
+   Slugs: tan, tessa, nad, gd, selank, klow, wolv, dead, reta, semax. */
 (function () {
   "use strict";
 
   var CLIPS = {
     "the-tan-man": {
-      webm: "assets/crew/clips/tan-idle.webm",
-      mp4: "assets/crew/clips/tan-idle.mp4",
-      poster: "assets/crew/clips/tan-poster.webp"
+      webm: "assets/crew/clips/tan-stance.webm",
+      mp4: "assets/crew/clips/tan-stance.mp4",
+      poster: "assets/crew/clips/tan-stance-poster.webp",
+      still: "assets/crew/stills/tan-stance.webp"
     },
     "tessa-pressa": {
-      webm: "assets/crew/clips/tessa-idle.webm",
-      mp4: "assets/crew/clips/tessa-idle.mp4",
-      poster: "assets/crew/clips/tessa-poster.webp"
+      webm: "assets/crew/clips/tessa-stance.webm",
+      mp4: "assets/crew/clips/tessa-stance.mp4",
+      poster: "assets/crew/clips/tessa-stance-poster.webp",
+      still: "assets/crew/stills/tessa-stance.webp"
     },
     "nad-max": {
-      webm: "assets/crew/clips/nad-idle.webm",
-      mp4: "assets/crew/clips/nad-idle.mp4",
-      poster: "assets/crew/clips/nad-poster.webp"
+      webm: "assets/crew/clips/nad-stance.webm",
+      mp4: "assets/crew/clips/nad-stance.mp4",
+      poster: "assets/crew/clips/nad-stance-poster.webp",
+      still: "assets/crew/stills/nad-stance.webp"
     },
     "growth-duo": {
-      webm: "assets/crew/clips/gd-idle.webm",
-      mp4: "assets/crew/clips/gd-idle.mp4",
-      poster: "assets/crew/clips/gd-poster.webp"
+      webm: "assets/crew/clips/gd-stance.webm",
+      mp4: "assets/crew/clips/gd-stance.mp4",
+      poster: "assets/crew/clips/gd-stance-poster.webp",
+      still: "assets/crew/stills/gd-stance.webp"
     },
     "selank": {
-      webm: "assets/crew/clips/selank-idle.webm",
-      mp4: "assets/crew/clips/selank-idle.mp4",
-      poster: "assets/crew/clips/selank-poster.webp"
+      webm: "assets/crew/clips/selank-stance.webm",
+      mp4: "assets/crew/clips/selank-stance.mp4",
+      poster: "assets/crew/clips/selank-stance-poster.webp",
+      still: "assets/crew/stills/selank-stance.webp"
     },
     "klowie": {
-      webm: "assets/crew/clips/klow-idle.webm",
-      mp4: "assets/crew/clips/klow-idle.mp4",
-      poster: "assets/crew/clips/klow-poster.webp"
+      webm: "assets/crew/clips/klow-stance.webm",
+      mp4: "assets/crew/clips/klow-stance.mp4",
+      poster: "assets/crew/clips/klow-stance-poster.webp",
+      still: "assets/crew/stills/klow-stance.webp"
     },
     "wolverine": {
-      webm: "assets/crew/clips/wolv-idle.webm",
-      mp4: "assets/crew/clips/wolv-idle.mp4",
-      poster: "assets/crew/clips/wolv-poster.webp"
+      webm: "assets/crew/clips/wolv-stance.webm",
+      mp4: "assets/crew/clips/wolv-stance.mp4",
+      poster: "assets/crew/clips/wolv-stance-poster.webp",
+      still: "assets/crew/stills/wolv-stance.webp"
     },
     "the-deadpool-blend": {
-      webm: "assets/crew/clips/dead-idle.webm",
-      mp4: "assets/crew/clips/dead-idle.mp4",
-      poster: "assets/crew/clips/dead-poster.webp"
+      webm: "assets/crew/clips/dead-stance.webm",
+      mp4: "assets/crew/clips/dead-stance.mp4",
+      poster: "assets/crew/clips/dead-stance-poster.webp",
+      still: "assets/crew/stills/dead-stance.webp"
     },
     "reta-shredda": {
-      webm: "assets/crew/clips/reta-idle.webm",
-      mp4: "assets/crew/clips/reta-idle.mp4",
-      poster: "assets/crew/clips/reta-poster.webp"
+      webm: "assets/crew/clips/reta-stance.webm",
+      mp4: "assets/crew/clips/reta-stance.mp4",
+      poster: "assets/crew/clips/reta-stance-poster.webp",
+      still: "assets/crew/stills/reta-stance.webp"
+    },
+    "semax": {
+      webm: "assets/crew/clips/semax-stance.webm",
+      mp4: "assets/crew/clips/semax-stance.mp4",
+      poster: "assets/crew/clips/semax-stance-poster.webp",
+      still: "assets/crew/stills/semax-stance.webp"
     }
   };
 
@@ -76,7 +89,7 @@
       if (!clip) return;
       var img = detail.querySelector(".fighter-poster");
       var video = detail.querySelector(".fighter-idle");
-      if (img) img.src = clip.poster;
+      if (img && clip.still) img.src = clip.still;
       if (video) video.poster = clip.poster;
     });
   }
