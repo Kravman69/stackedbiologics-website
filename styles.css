@@ -2891,6 +2891,26 @@ body.nav-open .mobile-nav { display: flex; }
   outline: 3px solid #f6ff4a;
   outline-offset: 3px;
 }
+.fighter-board[data-keep-cycling] .tape-shell > .tape-next { display: none; }
+.fighter-detail.is-benched,
+.fighter-tile.is-benched { display: none !important; }
+.name-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0 12px;
+  min-height: 40px;
+  padding: 8px 14px;
+  color: #070b12;
+  background: #f6ff4a;
+  border: 3px solid #39f3ff;
+  box-shadow: 3px 3px 0 #ff2bd6;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.name-next:hover { background: #fff6a0; }
 .fighter-tile-hit--open {
   min-height: 154px;
   border-style: dashed;
