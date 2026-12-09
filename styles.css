@@ -3045,15 +3045,20 @@ body.nav-open .mobile-nav { display: flex; }
 }
 .crew-scene--not-found .continue-still { display: none; }
 .crew-scene--not-found .continue-loop { display: block; }
+#crew,
+.fighter-board,
+.fighter-stage,
+.fighter-tile-hit {
+  scroll-margin-top: calc(var(--nav-h) + 20px);
+}
 @media (prefers-reduced-motion: no-preference) {
   .fighter-detail.is-flash {
-    animation: tape-flash 240ms steps(3, end);
+    animation: tape-slide 400ms ease;
   }
 }
-@keyframes tape-flash {
-  0% { transform: translateX(18px); filter: brightness(2.1); }
-  55% { transform: translateX(0); filter: brightness(1.45); }
-  100% { transform: none; filter: none; }
+@keyframes tape-slide {
+  from { opacity: 0; transform: translateX(36px); }
+  to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fighter-idle,

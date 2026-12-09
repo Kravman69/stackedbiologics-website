@@ -69,7 +69,7 @@
     }
   };
 
-  var CYCLE_MS = 6000;
+  var CYCLE_MS = 12000;
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
@@ -209,8 +209,14 @@
     board._step = step;
     board._arm = arm;
 
+    function headerClearance() {
+      var header = document.querySelector(".site-header");
+      var height = header ? Math.ceil(header.getBoundingClientRect().height) : 72;
+      return height + 20;
+    }
+
     function pinCard() {
-      var y = stage.getBoundingClientRect().top + window.pageYOffset - 16;
+      var y = stage.getBoundingClientRect().top + window.pageYOffset - headerClearance();
       window.scrollTo(0, Math.max(0, y));
     }
 
