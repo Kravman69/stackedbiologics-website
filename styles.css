@@ -2611,98 +2611,102 @@ body.nav-open .mobile-nav { display: flex; }
 }
 
 /* --------------------------------------------------------------------------
-   Meet the Crew
-   Soft rounded sticker cards. Loop slots (.crew-loop) stay hidden until a
-   muted looping file is dropped at assets/crew/loops/<slug>.webm.
+   Choose Your Fighter
+   Original arcade select screen. Press Start 2P is for headings only.
    -------------------------------------------------------------------------- */
 .crew-hero-wrap { margin-top: 6px; }
 .crew-hero {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 28px;
+  border-radius: 8px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
 }
-.crew-section .section-head { margin-bottom: 28px; }
-.crew-grid {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.fighter-title,
+.crew-section .fighter-title {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-weight: 400;
+  font-size: clamp(0.78rem, 2.2vw, 1.25rem);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: #f6ff4a;
+  text-shadow: 3px 3px 0 #ff2bd6, 0 0 14px rgba(57, 243, 255, 0.45);
+}
+.crew-section .section-head { margin-bottom: 22px; }
+.fighter-board {
+  background:
+    linear-gradient(rgba(57, 243, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 243, 255, 0.06) 1px, transparent 1px),
+    #070b12;
+  background-size: 22px 22px, 22px 22px, auto;
+  border: 4px solid #39f3ff;
+  box-shadow: 0 0 0 4px #070b12, 0 0 0 8px #ff2bd6;
+  padding: 16px;
+}
+.fighter-stage {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  min-height: 280px;
+  margin-bottom: 16px;
+  padding: 14px;
+  background: rgba(4, 8, 16, 0.72);
+  border: 4px solid #16384a;
+}
+.fighter-detail {
+  display: none;
+  grid-template-columns: minmax(180px, 340px) 1fr;
   gap: 22px;
-  align-items: stretch;
+  align-items: center;
 }
-.crew-grid > li { display: flex; min-width: 0; }
-.crew-card {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  background: linear-gradient(180deg, #fffaf3 0%, #f6e7d0 100%);
-  color: #1c2430;
-  border-radius: 28px;
-  padding: 14px 14px 18px;
-  border: 2px solid rgba(201, 162, 39, 0.5);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+.fighter-board[data-selected="the-tan-man"] .fighter-detail[data-fighter="the-tan-man"],
+.fighter-board[data-selected="growth-duo"] .fighter-detail[data-fighter="growth-duo"],
+.fighter-board[data-selected="nad-max"] .fighter-detail[data-fighter="nad-max"],
+.fighter-board[data-selected="reta-shredda"] .fighter-detail[data-fighter="reta-shredda"],
+.fighter-board[data-selected="the-deadpool-blend"] .fighter-detail[data-fighter="the-deadpool-blend"],
+.fighter-board[data-selected="wolverine"] .fighter-detail[data-fighter="wolverine"],
+.fighter-board[data-selected="tessa-pressa"] .fighter-detail[data-fighter="tessa-pressa"] {
+  display: grid;
 }
-.crew-card-link {
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border-radius: 20px;
-}
-.crew-card-link:focus-visible {
-  outline: 3px solid #9a7d1f;
-  outline-offset: 4px;
-}
-.crew-art {
+.fighter-portrait {
   position: relative;
   display: grid;
   place-items: center;
   min-height: 220px;
+  background: radial-gradient(circle at 50% 42%, #143044 0%, #070b12 68%);
+  border: 4px solid #39f3ff;
+  box-shadow: inset 0 0 0 3px #070b12;
 }
-.crew-art img {
+.crew-art { position: relative; }
+.fighter-portrait img,
+.fighter-portrait video {
   width: 100%;
-  height: 240px;
+  height: 280px;
   object-fit: contain;
 }
-.crew-art--placeholder {
-  min-height: 240px;
-  border-radius: 22px;
-  border: 2px dashed rgba(122, 94, 22, 0.75);
-  background: repeating-linear-gradient(135deg, rgba(201, 162, 39, 0.16) 0 10px, rgba(255, 250, 243, 0.55) 10px 20px);
-  color: #6b4e0e;
-  font-weight: 750;
-  text-align: center;
-  padding: 16px;
-  line-height: 1.35;
-}
-.crew-card h3 {
-  color: #142033;
-  font-size: 1.28rem;
-  margin: 12px 0 0;
-  text-align: center;
+.fighter-bio h3 {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-weight: 400;
+  font-size: clamp(0.68rem, 1.5vw, 0.92rem);
+  line-height: 1.7;
+  color: #39f3ff;
+  margin: 0;
 }
 .crew-blurb {
-  color: #3a4656;
-  text-align: center;
-  margin: 8px 0 0;
-  font-size: 0.96rem;
-  line-height: 1.45;
+  color: #d5deea;
+  text-align: left;
+  margin: 14px 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 .crew-fact {
-  margin: 12px 0 0;
-  padding: 8px 12px;
-  border-radius: 16px;
-  background: rgba(201, 162, 39, 0.2);
-  color: #5c4314;
-  text-align: center;
-  font-size: 0.9rem;
-  line-height: 1.4;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 2px;
+  background: rgba(57, 243, 255, 0.08);
+  border: 2px solid rgba(57, 243, 255, 0.4);
+  color: #f6ff4a;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.45;
 }
 .crew-fact-kicker {
   display: block;
@@ -2710,16 +2714,61 @@ body.nav-open .mobile-nav { display: flex; }
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6b4e0e;
-  margin-bottom: 2px;
+  color: #ff7ae6;
+  margin-bottom: 4px;
 }
 .crew-product {
-  margin: 12px 0 0;
-  text-align: center;
+  margin: 14px 0 0;
+  text-align: left;
   font-size: 0.82rem;
   font-weight: 750;
-  letter-spacing: 0.02em;
-  color: #6b4e0e;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #39f3ff;
+}
+.fighter-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+}
+.fighter-tile { min-width: 0; }
+.fighter-tile-hit {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: #e8f7ff;
+  background: #0a1018;
+  border: 4px solid #1c4d5c;
+  box-shadow: inset 0 0 0 2px #070b12;
+}
+.fighter-thumb {
+  width: 100%;
+  height: 84px;
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 40%, #143044, #070b12 72%);
+}
+.fighter-tile-name {
+  display: block;
+  padding: 7px 4px 8px;
+  font-size: 0.68rem;
+  font-weight: 750;
+  line-height: 1.25;
+  text-align: center;
+  color: #e8f7ff;
+}
+.fighter-tile.is-selected .fighter-tile-hit {
+  border-color: #39f3ff;
+  box-shadow:
+    0 0 0 3px #ff2bd6,
+    0 0 16px rgba(57, 243, 255, 0.7),
+    inset 0 0 0 2px #070b12;
+}
+.fighter-tile-hit:focus-visible {
+  outline: 3px solid #f6ff4a;
+  outline-offset: 3px;
 }
 .crew-more { text-align: center; margin: 26px 0 0; }
 .crew-ruo { text-align: center; margin: 22px 0 0; }
@@ -2739,7 +2788,7 @@ body.nav-open .mobile-nav { display: flex; }
 .crew-loop video,
 .crew-loop img {
   width: 100%;
-  height: 240px;
+  height: 280px;
   object-fit: contain;
   background: transparent;
 }
@@ -2759,7 +2808,7 @@ body.nav-open .mobile-nav { display: flex; }
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 28px;
+  border-radius: 8px;
 }
 
 /* Transparent strip. Tessa sits right of center in the art; on narrow
@@ -2771,7 +2820,9 @@ body.nav-open .mobile-nav { display: flex; }
   height: clamp(124px, 15vw, 200px);
   overflow: hidden;
   margin-bottom: -1px;
+  background: #050d16;
 }
+.site-footer { background: #050d16; }
 .crew-footer-peek img {
   position: absolute;
   bottom: 0;
@@ -2785,12 +2836,13 @@ body.nav-open .mobile-nav { display: flex; }
   align-items: center;
   gap: 12px;
   margin: 16px 0 4px;
-  padding: 6px 16px 6px 6px;
+  padding: 6px 14px 6px 6px;
   max-width: min(100%, 480px);
-  border-radius: 999px;
-  background: #fff6ea;
-  color: #1c2430;
-  border: 2px solid rgba(201, 162, 39, 0.55);
+  border-radius: 2px;
+  background: #070b12;
+  color: #e8f7ff;
+  border: 3px solid #39f3ff;
+  box-shadow: 3px 3px 0 #ff2bd6;
   text-align: left;
   vertical-align: middle;
 }
@@ -2799,10 +2851,11 @@ body.nav-open .mobile-nav { display: flex; }
   height: 72px;
   object-fit: contain;
   flex: 0 0 auto;
+  background: radial-gradient(circle at 50% 40%, #143044, #070b12 72%);
 }
 .crew-peek-copy { display: flex; flex-direction: column; min-width: 0; }
-.crew-peek-name { font-weight: 750; color: #142033; line-height: 1.2; }
-.crew-peek-line { font-size: 0.88rem; color: #3d4a5c; line-height: 1.35; }
+.crew-peek-name { font-weight: 750; color: #39f3ff; line-height: 1.2; }
+.crew-peek-line { font-size: 0.88rem; color: #d5deea; line-height: 1.35; }
 .cart-empty .crew-cart-empty {
   display: block;
   width: min(100%, 420px);
@@ -2811,29 +2864,12 @@ body.nav-open .mobile-nav { display: flex; }
   border-radius: 20px;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .crew-card { transition: transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.35s ease; }
-  .crew-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
-  }
-  .crew-card:hover .crew-art:not(:has([data-webm])) img,
-  .crew-peek:hover img { animation: crew-wiggle 0.7s ease; }
-}
-@keyframes crew-wiggle {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  30% { transform: rotate(-3deg) translateY(-6px); }
-  60% { transform: rotate(2.5deg) translateY(-2px); }
-  80% { transform: rotate(-1.5deg) translateY(-4px); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .crew-card:hover { transform: none; }
-  .crew-card:hover .crew-art img,
-  .crew-peek:hover img { animation: none; }
   .crew-loop { display: none !important; }
 }
 @media (max-width: 980px) {
-  .crew-grid { grid-template-columns: repeat(2, 1fr); }
+  .fighter-grid { grid-template-columns: repeat(4, 1fr); }
+  .fighter-detail { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .crew-footer-peek { height: 132px; overflow: hidden; }
@@ -2844,10 +2880,12 @@ body.nav-open .mobile-nav { display: flex; }
   }
 }
 @media (max-width: 640px) {
-  .crew-grid { grid-template-columns: 1fr; }
-  .crew-art img,
-  .crew-art--placeholder,
+  .fighter-grid { grid-template-columns: repeat(3, 1fr); }
+  .fighter-portrait img,
+  .fighter-portrait video,
   .crew-loop video,
-  .crew-loop img { height: 280px; min-height: 280px; }
-  .crew-hero { border-radius: 20px; }
+  .crew-loop img { height: 220px; }
+  .fighter-thumb { height: 72px; }
+  .crew-hero { border-radius: 8px; }
+  .fighter-board { box-shadow: 0 0 0 3px #070b12, 0 0 0 6px #ff2bd6; }
 }

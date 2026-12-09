@@ -5,6 +5,25 @@
 (function () {
   "use strict";
 
+  document.querySelectorAll(".fighter-board").forEach(function (board) {
+    function select(id) {
+      if (!id) return;
+      board.setAttribute("data-selected", id);
+      board.querySelectorAll(".fighter-tile").forEach(function (tile) {
+        tile.classList.toggle("is-selected", tile.getAttribute("data-fighter") === id);
+      });
+    }
+    select(board.getAttribute("data-selected") || "the-tan-man");
+    board.addEventListener("mouseover", function (event) {
+      var tile = event.target.closest(".fighter-tile");
+      if (tile && board.contains(tile)) select(tile.getAttribute("data-fighter"));
+    });
+    board.addEventListener("focusin", function (event) {
+      var tile = event.target.closest(".fighter-tile");
+      if (tile && board.contains(tile)) select(tile.getAttribute("data-fighter"));
+    });
+  });
+
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (reduce) return;
@@ -83,6 +102,9 @@
   function play(slot, mode) {
     if (!slot || slot._mode === "loop" && mode === "once") return;
     if (mode === "once" && slot._didOnce) return;
+    slots.forEach(function (other) {
+      if (other !== slot && other._mode) conceal(other);
+    });
     load(slot);
     var token = (slot._token || 0) + 1;
     slot._token = token;
@@ -134,34 +156,32 @@
   }
 
   function bind(slot) {
-    var card = slot.closest(".crew-card");
-    if (!card) return;
+    var id = slot.getAttribute("data-loop");
+    var tile = document.querySelector('.fighter-tile[data-fighter="' + id + '"]');
+    if (!tile) return;
     if (canHover) {
-      card.addEventListener("mouseenter", function () { play(slot, "loop"); });
-      card.addEventListener("mouseleave", function () { conceal(slot); });
+      tile.addEventListener("mouseenter", function () { play(slot, "loop"); });
+      tile.addEventListener("mouseleave", function () { conceal(slot); });
     }
-    card.addEventListener("focusin", function () { play(slot, "loop"); });
-    card.addEventListener("focusout", function (event) {
-      if (!card.contains(event.relatedTarget)) conceal(slot);
+    tile.addEventListener("focusin", function () { play(slot, "loop"); });
+    tile.addEventListener("focusout", function (event) {
+      if (!tile.contains(event.relatedTarget)) conceal(slot);
     });
-    slot._card = card;
   }
 
   slots.forEach(bind);
 
-  if (!("IntersectionObserver" in window)) return;
+  var stage = document.querySelector(".fighter-stage");
+  if (!stage || !("IntersectionObserver" in window)) return;
+  var opener = stage.querySelector('.crew-loop[data-webm]');
+  if (!opener) return;
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (!entry.isIntersecting) return;
-      var slot = entry.target.querySelector(".crew-loop[data-webm]");
-      if (!slot) return;
-      io.unobserve(entry.target);
-      if (slot._mode === "loop") return;
-      play(slot, "once");
+      io.disconnect();
+      if (opener._mode === "loop") return;
+      play(opener, "once");
     });
-  }, { threshold: 0.4 });
-  slots.forEach(function (slot) {
-    var card = slot._card;
-    if (card) io.observe(card);
-  });
+  }, { threshold: 0.35 });
+  io.observe(stage);
 })();

@@ -26,10 +26,13 @@
 <link rel="dns-prefetch" href="https://embed.tawk.to">
 <link rel="dns-prefetch" href="https://api.web3forms.com">
 <link rel="preload" as="font" type="font/woff2" href="Inter-roman.var.woff2" crossorigin>
-<link rel="preload" as="image" href="assets/crew/scenes/hero-banner.webp" imagesrcset="assets/crew/scenes/hero-banner-1200.webp 1200w, assets/crew/scenes/hero-banner.webp 2400w" imagesizes="(max-width: 1240px) 100vw, 1180px" fetchpriority="high">
+<link rel="preload" as="image" href="assets/crew/scenes/hero-choose-fighter.webp" imagesrcset="assets/crew/scenes/hero-choose-fighter-1200.webp 1200w, assets/crew/scenes/hero-choose-fighter.webp 2400w" imagesizes="(max-width: 1240px) 100vw, 1180px" fetchpriority="high">
 <link rel="preload" as="image" href="sb-mark.webp">
 <link rel="preload" as="image" href="sb-wordmark.webp">
 <link rel="preload" as="image" href="bg-molecular.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="sb-favicon.png">
 <link rel="apple-touch-icon" href="sb-favicon.png">
 <meta property="og:title" content="Stacked Biologics — Research Compounds">
@@ -87,7 +90,7 @@
     </div>
   </div>
   <div class="container crew-hero-wrap">
-    <img class="crew-hero" data-scene="hero-banner" src="assets/crew/scenes/hero-banner.webp" srcset="assets/crew/scenes/hero-banner-1200.webp 1200w, assets/crew/scenes/hero-banner.webp 2400w" sizes="(max-width: 1240px) 100vw, 1180px" width="2400" height="900" alt="The crew lined up on a blue bench: The Tan Man, Tessa Pressa, NAD+ Max, Growth Duo, Wolverine, The Deadpool Blend, and Reta Shredda." fetchpriority="high" decoding="async">
+    <img class="crew-hero" data-scene="hero-banner" src="assets/crew/scenes/hero-choose-fighter.webp" srcset="assets/crew/scenes/hero-choose-fighter-1200.webp 1200w, assets/crew/scenes/hero-choose-fighter.webp 2400w" sizes="(max-width: 1240px) 100vw, 1180px" width="2400" height="900" alt="The crew lined up on a neon city street: The Tan Man, Tessa Pressa, NAD+ Max, Growth Duo, Wolverine, The Deadpool Blend, and Reta Shredda." fetchpriority="high" decoding="async">
   </div>
 </section>
 <section class="section">
@@ -102,129 +105,191 @@
 </section>
 <section class="section crew-section" id="crew" aria-labelledby="crew-heading">
   <div class="container">
-    <!-- CREW-LOOP slots: .crew-loop[data-webm] is filled by crew-loops.js.
-     WebM plays in Chromium and Firefox. data-webp is the animated Safari fallback.
-     Loaded on hover, focus, and once when the card scrolls in. Not preloaded.
-     Wolverine and The Deadpool Blend stay empty until their loops arrive.
-     Reduced motion keeps the static sticker. Tessa Pressa's card stays unlinked. -->
+    <!-- Fighter select. Bounce loops live on the big portrait and play from the matching tile.
+         Wolverine and The Deadpool Blend have no loop yet. Tessa Pressa stays unlinked.
+         Reduced motion keeps the static sticker. -->
     <div class="section-head center">
-      <span class="eyebrow">The squad</span>
-      <h2 id="crew-heading">Meet the Crew</h2>
-      <p>Seven stickers.</p>
+      <h2 id="crew-heading" class="fighter-title">CHOOSE YOUR FIGHTER</h2>
     </div>
-    <ul class="crew-grid">
-<li>
-  <article class="crew-card" id="the-tan-man">
-    <a class="crew-card-link" href="mt1-10.html">
-    <div class="crew-art">
-      <picture>
-        <source srcset="assets/crew/the-tan-man.webp" type="image/webp">
-        <img src="assets/crew/the-tan-man.png" width="506" height="600" alt="The Tan Man sticker: a vial character in sunglasses and flip-flops, saluting with a rescue buoy" loading="lazy" decoding="async">
-      </picture>
-      <div class="crew-loop" data-loop="the-tan-man" data-webm="assets/crew/loops/the-tan-man.webm" data-webp="assets/crew/loops/the-tan-man.webp" hidden></div>
+    <div class="fighter-board">
+      <div class="fighter-stage" aria-hidden="true">
+        <div class="fighter-detail fighter-detail--default" data-fighter="the-tan-man">
+          <div class="crew-art fighter-portrait">
+          <picture>
+            <source srcset="assets/crew/the-tan-man.webp" type="image/webp">
+            <img src="assets/crew/the-tan-man.png" width="506" height="600" alt="The Tan Man sticker: a vial character in sunglasses and flip-flops, saluting with a rescue buoy" loading="lazy" decoding="async">
+          </picture>
+          <div class="crew-loop" data-loop="the-tan-man" data-webm="assets/crew/loops/the-tan-man.webm" data-webp="assets/crew/loops/the-tan-man.webp" hidden></div>
+          </div>
+          <div class="fighter-bio">
+            <h3>The Tan Man</h3>
+            <p class="crew-blurb">Never seen without his shades. Thinks every room is a beach and every chair is a lounger.</p>
+            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> once tried to sunbathe under a desk lamp.</p>
+            <p class="crew-product">Melanotan 1</p>
+          </div>
+        </div>
+        <div class="fighter-detail" data-fighter="growth-duo">
+          <div class="crew-art fighter-portrait">
+          <picture>
+            <source srcset="assets/crew/growth-duo.webp" type="image/webp">
+            <img src="assets/crew/growth-duo.png" width="507" height="600" alt="Growth Duo sticker: two vial characters in blue vests bumping fists" loading="lazy" decoding="async">
+          </picture>
+          <div class="crew-loop" data-loop="growth-duo" data-webm="assets/crew/loops/growth-duo.webm" data-webp="assets/crew/loops/growth-duo.webp" hidden></div>
+          </div>
+          <div class="fighter-bio">
+            <h3>Growth Duo</h3>
+            <p class="crew-blurb">Two best buds who finish each other's sentences... and each other's snacks.</p>
+            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> they've never agreed on who's the "taller" one.</p>
+            <p class="crew-product">CJC-1295 + Ipamorelin</p>
+          </div>
+        </div>
+        <div class="fighter-detail" data-fighter="nad-max">
+          <div class="crew-art fighter-portrait">
+          <picture>
+            <source srcset="assets/crew/nad-max.webp" type="image/webp">
+            <img src="assets/crew/nad-max.png" width="541" height="600" alt="NAD+ Max sticker: a vial character in a denim vest riding a motorcycle" loading="lazy" decoding="async">
+          </picture>
+          <div class="crew-loop" data-loop="nad-max" data-webm="assets/crew/loops/nad-max.webm" data-webp="assets/crew/loops/nad-max.webp" hidden></div>
+          </div>
+          <div class="fighter-bio">
+            <h3>NAD+ Max</h3>
+            <p class="crew-blurb">The squad's hype man. First one in, last one out, loudest one the whole time.</p>
+            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> claps at the end of every elevator ride.</p>
+            <p class="crew-product">NAD+</p>
+          </div>
+        </div>
+        <div class="fighter-detail" data-fighter="reta-shredda">
+          <div class="crew-art fighter-portrait">
+          <picture>
+            <source srcset="assets/crew/reta-shredda.webp" type="image/webp">
+            <img src="assets/crew/reta-shredda.png" width="578" height="600" alt="Reta Shredda sticker: a vial character in blue and gold samurai armor" loading="lazy" decoding="async">
+          </picture>
+          <div class="crew-loop" data-loop="reta-shredda" data-webm="assets/crew/loops/reta-shredda.webm" data-webp="assets/crew/loops/reta-shredda.webp" hidden></div>
+          </div>
+          <div class="fighter-bio">
+            <h3>Reta Shredda</h3>
+            <p class="crew-blurb">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners.</p>
+            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> his favorite word is "next."</p>
+            <p class="crew-product">GLP3-RT</p>
+          </div>
+        </div>
+        <div class="fighter-detail" data-fighter="the-deadpool-blend">
+          <div class="crew-art fighter-portrait">
+          <picture>
+            <source srcset="assets/crew/the-deadpool-blend.webp" type="image/webp">
+            <img src="assets/crew/the-deadpool-blend.png" width="521" height="600" alt="The Deadpool Blend sticker: a red-suited vial character with a sword and a bandana" loading="lazy" decoding="async">
+          </picture>
+          <div class="crew-loop" data-loop="the-deadpool-blend" hidden></div>
+          </div>
+          <div class="fighter-bio">
+            <h3>The Deadpool Blend</h3>
+            <p class="crew-blurb">Chaos in a cap. Talks to the camera, the crew, and sometimes the furniture.</p>
+            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> has been banned from three group photos for photobombing.</p>
+          </div>
+        </div>
+        <div class="fighter-detail" data-fighter="wolverine">
+          <div class="crew-art fighter-portrait">
+          <picture>
+            <source srcset="assets/crew/wolverine.webp" type="image/webp">
+            <img src="assets/crew/wolverine.png" width="523" height="600" alt="Wolverine sticker: a vial character in a yellow and blue suit with metal claws" loading="lazy" decoding="async">
+          </picture>
+          <div class="crew-loop" data-loop="wolverine" hidden></div>
+          </div>
+          <div class="fighter-bio">
+            <h3>Wolverine</h3>
+            <p class="crew-blurb">Lone wolf with a soft side. Grumbles a lot, but always shows up for the squad.</p>
+            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> secretly names every gym plant.</p>
+          </div>
+        </div>
+        <div class="fighter-detail" data-fighter="tessa-pressa">
+          <div class="crew-art fighter-portrait">
+          <picture>
+            <source srcset="assets/crew/tessa-pressa.webp" type="image/webp">
+            <img src="assets/crew/tessa-pressa.png" width="552" height="600" alt="Tessa Pressa sticker: a vial character in a navy singlet and headband, seated on a bench with a barbell" loading="lazy" decoding="async">
+          </picture>
+          <div class="crew-loop" data-loop="tessa-pressa" data-webm="assets/crew/loops/tessa-pressa.webm" data-webp="assets/crew/loops/tessa-pressa.webp" hidden></div>
+          </div>
+          <div class="fighter-bio">
+            <h3>Tessa Pressa</h3>
+            <p class="crew-blurb">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant.</p>
+            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> apologizes to the weights before putting them down.</p>
+          </div>
+        </div>
+      </div>
+      <ul class="fighter-grid">
+      <li class="fighter-tile" data-fighter="the-tan-man">
+          <a class="fighter-tile-hit" id="the-tan-man" href="mt1-10.html">
+            <picture>
+            <source srcset="assets/crew/the-tan-man.webp" type="image/webp">
+            <img class="fighter-thumb" src="assets/crew/the-tan-man.png" width="506" height="600" alt="" loading="lazy" decoding="async">
+          </picture>
+            <span class="fighter-tile-name">The Tan Man</span>
+            <span class="sr-only">Never seen without his shades. Thinks every room is a beach and every chair is a lounger. Fun fact: once tried to sunbathe under a desk lamp. Melanotan 1</span>
+          </a>
+        </li>
+      <li class="fighter-tile" data-fighter="growth-duo">
+          <a class="fighter-tile-hit" id="growth-duo" href="cjc-1295-ipamorelin.html">
+            <picture>
+            <source srcset="assets/crew/growth-duo.webp" type="image/webp">
+            <img class="fighter-thumb" src="assets/crew/growth-duo.png" width="507" height="600" alt="" loading="lazy" decoding="async">
+          </picture>
+            <span class="fighter-tile-name">Growth Duo</span>
+            <span class="sr-only">Two best buds who finish each other's sentences... and each other's snacks. Fun fact: they've never agreed on who's the "taller" one. CJC-1295 + Ipamorelin</span>
+          </a>
+        </li>
+      <li class="fighter-tile" data-fighter="nad-max">
+          <a class="fighter-tile-hit" id="nad-max" href="nad-1000.html">
+            <picture>
+            <source srcset="assets/crew/nad-max.webp" type="image/webp">
+            <img class="fighter-thumb" src="assets/crew/nad-max.png" width="541" height="600" alt="" loading="lazy" decoding="async">
+          </picture>
+            <span class="fighter-tile-name">NAD+ Max</span>
+            <span class="sr-only">The squad's hype man. First one in, last one out, loudest one the whole time. Fun fact: claps at the end of every elevator ride. NAD+</span>
+          </a>
+        </li>
+      <li class="fighter-tile" data-fighter="reta-shredda">
+          <a class="fighter-tile-hit" id="reta-shredda" href="glp3-rt30.html">
+            <picture>
+            <source srcset="assets/crew/reta-shredda.webp" type="image/webp">
+            <img class="fighter-thumb" src="assets/crew/reta-shredda.png" width="578" height="600" alt="" loading="lazy" decoding="async">
+          </picture>
+            <span class="fighter-tile-name">Reta Shredda</span>
+            <span class="sr-only">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners. Fun fact: his favorite word is "next." GLP3-RT</span>
+          </a>
+        </li>
+      <li class="fighter-tile" data-fighter="the-deadpool-blend">
+          <div class="fighter-tile-hit" id="the-deadpool-blend" tabindex="0">
+            <picture>
+            <source srcset="assets/crew/the-deadpool-blend.webp" type="image/webp">
+            <img class="fighter-thumb" src="assets/crew/the-deadpool-blend.png" width="521" height="600" alt="" loading="lazy" decoding="async">
+          </picture>
+            <span class="fighter-tile-name">The Deadpool Blend</span>
+            <span class="sr-only">Chaos in a cap. Talks to the camera, the crew, and sometimes the furniture. Fun fact: has been banned from three group photos for photobombing.</span>
+          </div>
+        </li>
+      <li class="fighter-tile" data-fighter="wolverine">
+          <div class="fighter-tile-hit" id="wolverine" tabindex="0">
+            <picture>
+            <source srcset="assets/crew/wolverine.webp" type="image/webp">
+            <img class="fighter-thumb" src="assets/crew/wolverine.png" width="523" height="600" alt="" loading="lazy" decoding="async">
+          </picture>
+            <span class="fighter-tile-name">Wolverine</span>
+            <span class="sr-only">Lone wolf with a soft side. Grumbles a lot, but always shows up for the squad. Fun fact: secretly names every gym plant.</span>
+          </div>
+        </li>
+      <li class="fighter-tile" data-fighter="tessa-pressa">
+          <div class="fighter-tile-hit" id="tessa-pressa" tabindex="0">
+            <picture>
+            <source srcset="assets/crew/tessa-pressa.webp" type="image/webp">
+            <img class="fighter-thumb" src="assets/crew/tessa-pressa.png" width="552" height="600" alt="" loading="lazy" decoding="async">
+          </picture>
+            <span class="fighter-tile-name">Tessa Pressa</span>
+            <span class="sr-only">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant. Fun fact: apologizes to the weights before putting them down.</span>
+          </div>
+        </li>
+      </ul>
     </div>
-    <h3>The Tan Man</h3>
-    <p class="crew-blurb">Never seen without his shades. Thinks every room is a beach and every chair is a lounger.</p>
-    <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> once tried to sunbathe under a desk lamp.</p>
-    <p class="crew-product">Melanotan 1</p>
-    </a>
-  </article>
-</li>
-<li>
-  <article class="crew-card" id="growth-duo">
-    <a class="crew-card-link" href="cjc-1295-ipamorelin.html">
-    <div class="crew-art">
-      <picture>
-        <source srcset="assets/crew/growth-duo.webp" type="image/webp">
-        <img src="assets/crew/growth-duo.png" width="507" height="600" alt="Growth Duo sticker: two vial characters in blue vests bumping fists" loading="lazy" decoding="async">
-      </picture>
-      <div class="crew-loop" data-loop="growth-duo" data-webm="assets/crew/loops/growth-duo.webm" data-webp="assets/crew/loops/growth-duo.webp" hidden></div>
-    </div>
-    <h3>Growth Duo</h3>
-    <p class="crew-blurb">Two best buds who finish each other's sentences... and each other's snacks.</p>
-    <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> they've never agreed on who's the "taller" one.</p>
-    <p class="crew-product">CJC-1295 + Ipamorelin</p>
-    </a>
-  </article>
-</li>
-<li>
-  <article class="crew-card" id="nad-max">
-    <a class="crew-card-link" href="nad-1000.html">
-    <div class="crew-art">
-      <picture>
-        <source srcset="assets/crew/nad-max.webp" type="image/webp">
-        <img src="assets/crew/nad-max.png" width="541" height="600" alt="NAD+ Max sticker: a vial character in a denim vest riding a motorcycle" loading="lazy" decoding="async">
-      </picture>
-      <div class="crew-loop" data-loop="nad-max" data-webm="assets/crew/loops/nad-max.webm" data-webp="assets/crew/loops/nad-max.webp" hidden></div>
-    </div>
-    <h3>NAD+ Max</h3>
-    <p class="crew-blurb">The squad's hype man. First one in, last one out, loudest one the whole time.</p>
-    <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> claps at the end of every elevator ride.</p>
-    <p class="crew-product">NAD+</p>
-    </a>
-  </article>
-</li>
-<li>
-  <article class="crew-card" id="reta-shredda">
-    <a class="crew-card-link" href="glp3-rt30.html">
-    <div class="crew-art">
-      <picture>
-        <source srcset="assets/crew/reta-shredda.webp" type="image/webp">
-        <img src="assets/crew/reta-shredda.png" width="578" height="600" alt="Reta Shredda sticker: a vial character in blue and gold samurai armor" loading="lazy" decoding="async">
-      </picture>
-      <div class="crew-loop" data-loop="reta-shredda" data-webm="assets/crew/loops/reta-shredda.webm" data-webp="assets/crew/loops/reta-shredda.webp" hidden></div>
-    </div>
-    <h3>Reta Shredda</h3>
-    <p class="crew-blurb">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners.</p>
-    <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> his favorite word is "next."</p>
-    <p class="crew-product">GLP3-RT</p>
-    </a>
-  </article>
-</li>
-<li>
-  <article class="crew-card" id="the-deadpool-blend">
-    <div class="crew-art">
-      <picture>
-        <source srcset="assets/crew/the-deadpool-blend.webp" type="image/webp">
-        <img src="assets/crew/the-deadpool-blend.png" width="521" height="600" alt="The Deadpool Blend sticker: a red-suited vial character with a sword and a bandana" loading="lazy" decoding="async">
-      </picture>
-      <div class="crew-loop" data-loop="the-deadpool-blend" hidden></div>
-    </div>
-    <h3>The Deadpool Blend</h3>
-    <p class="crew-blurb">Chaos in a cap. Talks to the camera, the crew, and sometimes the furniture.</p>
-    <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> has been banned from three group photos for photobombing.</p>
-  </article>
-</li>
-<li>
-  <article class="crew-card" id="wolverine">
-    <div class="crew-art">
-      <picture>
-        <source srcset="assets/crew/wolverine.webp" type="image/webp">
-        <img src="assets/crew/wolverine.png" width="523" height="600" alt="Wolverine sticker: a vial character in a yellow and blue suit with metal claws" loading="lazy" decoding="async">
-      </picture>
-      <div class="crew-loop" data-loop="wolverine" hidden></div>
-    </div>
-    <h3>Wolverine</h3>
-    <p class="crew-blurb">Lone wolf with a soft side. Grumbles a lot, but always shows up for the squad.</p>
-    <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> secretly names every gym plant.</p>
-  </article>
-</li>
-<li>
-  <article class="crew-card" id="tessa-pressa" tabindex="0">
-    <div class="crew-art">
-      <picture>
-        <source srcset="assets/crew/tessa-pressa.webp" type="image/webp">
-        <img src="assets/crew/tessa-pressa.png" width="552" height="600" alt="Tessa Pressa sticker: a vial character in a navy singlet and headband, seated on a bench with a barbell" loading="lazy" decoding="async">
-      </picture>
-      <div class="crew-loop" data-loop="tessa-pressa" data-webm="assets/crew/loops/tessa-pressa.webm" data-webp="assets/crew/loops/tessa-pressa.webp" hidden></div>
-    </div>
-    <h3>Tessa Pressa</h3>
-    <p class="crew-blurb">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant.</p>
-    <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> apologizes to the weights before putting them down.</p>
-  </article>
-</li>
-    </ul>
-    <p class="crew-more"><a class="link-arrow" href="crew.html">The whole crew</a></p>
+    <p class="crew-more"><a class="link-arrow" href="crew.html">Full roster</a></p>
     <p class="crew-ruo"><strong>Research Use Only.</strong> Not for human consumption. <a href="disclaimer.html">Full disclaimer</a>.</p>
   </div>
 </section>
