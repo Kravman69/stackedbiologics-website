@@ -637,11 +637,14 @@
     /* Keep a durable copy BEFORE submitting. If the request fails, times out or
        the connection drops, the order is still recoverable and the cart is not
        destroyed. */
+    /* Reminder fields are stored with the order. Nothing sends the 60-minute
+       email: see order-reminder.js. Payment is Venmo or Cash App, off this site. */
     try {
       localStorage.setItem('sb-pending-order', JSON.stringify({
         orderNo: orderNo, name: name, email: email, addr: addr, refcode: refcode,
         items: cart.map(function (i) { return { id: i.id, name: i.name, qty: i.qty, price: i.price }; }),
-        total: total, body: body, ts: Date.now(), status: 'submitting'
+        total: total, body: body, ts: Date.now(), submittedAt: Date.now(),
+        status: 'submitting', paymentStatus: 'unpaid', reminderSent: false, canceled: false
       }));
     } catch (e) {}
 
