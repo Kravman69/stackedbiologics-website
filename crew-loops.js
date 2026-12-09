@@ -181,7 +181,7 @@
       if (changed && reason !== "init") {
         var detail = board.querySelector('.fighter-detail[data-fighter="' + id + '"]');
         var nameEl = detail && detail.querySelector("h3");
-        if (live && nameEl) live.textContent = "In this corner, " + nameEl.textContent + ". For research use only.";
+        if (live && nameEl) live.textContent = "In this corner, " + nameEl.textContent + ".";
         flash(id);
       }
       if (reason === "user" && window.history && history.replaceState) {

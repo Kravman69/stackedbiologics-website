@@ -166,7 +166,7 @@
             '</div>' +
             '<label class="co-field"><span>Partner referral code <i style="font-style:normal;opacity:.6;font-weight:400">(optional)</i></span>' +
               '<input name="refcode" autocomplete="off" spellcheck="false" placeholder="e.g. JD01" maxlength="32" style="text-transform:uppercase"></label>' +
-            '<p class="co-note">Research use only. By placing this order you confirm you are 21+ and a qualified researcher.</p>' +
+            '<label class="co-ack"><input type="checkbox" name="ruo" required><span>I confirm these products are for research use only and not for human consumption.</span></label>' +
           '</form>' +
           '<div class="cart-sent" hidden>' +
             '<figure class="story-scene story-scene--inline" data-story="waiting" hidden><img src="assets/crew/scenes/waiting-tan.webp" width="1600" height="1000" alt="The Tan Man waiting at a rainy bus stop." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/waiting-tan-poster.jpg" hidden><source data-src="assets/crew/scenes/waiting-tan-loop.webm" type="video/webm"><source data-src="assets/crew/scenes/waiting-tan-loop.mp4" type="video/mp4"></video></figure>' +
@@ -531,6 +531,13 @@
       el.classList.toggle('co-invalid', !checks[k]);
       if (!checks[k]) bad = true;
     });
+    var ruoBox = coForm.querySelector('[name=ruo]');
+    if (ruoBox) {
+      var ruoOk = !!ruoBox.checked;
+      var ruoLabel = ruoBox.closest('.co-ack');
+      if (ruoLabel) ruoLabel.classList.toggle('co-invalid', !ruoOk);
+      if (!ruoOk) bad = true;
+    }
     if (bad) return;
     var addr = street + ', ' + city + ', ' + state.toUpperCase() + ' ' + zip;
     var geoAddr = street + ', ' + city + ', ' + state.toUpperCase() + ' ' + zip;
@@ -625,7 +632,7 @@
       'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nShip to:\n' + addr + '\n\n' +
       'PAYMENT: Venmo @ProjectStacked or Cash App $ProjectStacked \u2014 notes must include: ' + name + ' / ' + orderNo + '\n\n' +
       (refcode ? 'REFERRED BY (RPP): ' + refcode + '\n' + (window.sbReferral && window.sbReferral() === refcode ? '  (matched the referral link this visitor arrived on)' : '  (entered at checkout \u2014 verify against the partner list)') + '\n\n' : '') +
-      'Research use only. Buyer confirms they are 21+ and a qualified researcher.';
+      'Buyer confirmed: these products are for research use only and not for human consumption.';
 
     /* Keep a durable copy BEFORE submitting. If the request fails, times out or
        the connection drops, the order is still recoverable and the cart is not
@@ -704,9 +711,6 @@
         '',
         '--- YOUR ORDER ---',
         body,
-        '',
-        'All products are sold for laboratory research use only (RUO) and are not',
-        'for human or veterinary use.',
         '',
         'Questions? Just reply to this email.',
         'Stacked Biologics \u2014 orders@stackedbiologics.com'

@@ -1007,6 +1007,7 @@ body.nav-open .mobile-nav { display: flex; }
   text-align: center;
 }
 .footer-legal strong { color: var(--muted); font-weight: 580; }
+.footer-ruo { font-size: 0.78rem; font-weight: 400; color: var(--subtle); margin: 0; }
 .footer-legal a {
   color: var(--brand);
   text-decoration: underline;
@@ -1844,6 +1845,18 @@ body.nav-open .mobile-nav { display: flex; }
 .co-addr-note.ok { color: #7fc98a; }
 .co-addr-note.warn { color: #e0894f; }
 .co-note { font-size: 0.78rem; color: var(--subtle); line-height: 1.5; margin: 2px 0 0; }
+.co-ack {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: left;
+}
+.co-ack input { margin-top: 3px; flex: 0 0 auto; accent-color: var(--brand); }
+.co-ack.co-invalid span { color: #e07a7a; }
 
 /* Sent confirmation */
 .cart-sent { text-align: center; padding: 30px 8px; }
@@ -2329,7 +2342,8 @@ body.nav-open .mobile-nav { display: flex; }
   /* upsell banners move below the form so the first field is visible on open */
   .cart-drawer.co-mode .co-recon,
   .cart-drawer.co-mode .co-addon { order: 3; }
-  .cart-drawer.co-mode .co-note { order: 4; }
+  .cart-drawer.co-mode .co-note,
+  .cart-drawer.co-mode .co-ack { order: 4; }
   .cart-drawer.co-mode .co-trust { display: none; }
   .cart-drawer.co-mode .co-lede { font-size: 0.82rem; }
   .cart-drawer.co-mode .co-steps { position: sticky; top: 0; z-index: 1; background: var(--ink-900); padding-bottom: 8px; }
@@ -2360,7 +2374,8 @@ body.nav-open .mobile-nav { display: flex; }
 .cart-drawer.co-mode .co-trust { display: none; }
 .cart-drawer.co-mode .co-recon,
 .cart-drawer.co-mode .co-addon { order: 3; margin-top: 6px; }
-.cart-drawer.co-mode .co-note { order: 4; }
+.cart-drawer.co-mode .co-note,
+.cart-drawer.co-mode .co-ack { order: 4; }
 .cart-drawer.co-mode .co-eyebrow { margin: 0; }
 .cart-drawer.co-mode .co-lede { margin: 0; }
 
