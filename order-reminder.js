@@ -5,13 +5,14 @@
    A future worker should call reminderDecision(), then send html and text
    once, then set reminderSent.
 
-   There is no EmailJS key in the repo. FormSubmit will not deliver
+   A 2026-12-09 search of all 155 commits found no email server in this repo:
+   no EmailJS IDs, Apps Script URL, Cloudflare Worker, MailChannels, Resend,
+   SendGrid, Brevo, SMTP, or Formspree. FormSubmit will not deliver
    _autoresponse on an AJAX post or when reCAPTCHA is off. Web3Forms sends
    the shop copy only, to the inbox baked into WEB3FORMS_KEY in app.js.
-   To actually mail the customer, put a server credential here and have a
-   worker call reminderDecision() an hour after submittedAt:
-     SB_EMAIL = { provider: "resend", apiKey: "re_...", from: "orders@stackedbiologics.com" }
-   The key must live on the server, not in this public file. */
+   To mail the customer an hour later, a server that is not in this repo has
+   to call reminderDecision(), send html and text once, then set reminderSent.
+   Keep that credential off this public file. */
 (function (root, factory) {
   var api = factory();
   if (typeof module !== "undefined" && module.exports) module.exports = api;
