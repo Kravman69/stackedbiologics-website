@@ -1014,6 +1014,7 @@ body.nav-open .mobile-nav { display: flex; }
   text-underline-offset: 2px;
 }
 .footer-legal a:hover { color: var(--brand-200); }
+.foot-social { margin: 0 0 10px; }
 
 .prose-block a.link-arrow { margin-top: 8px; }
 
@@ -1813,6 +1814,9 @@ body.nav-open .mobile-nav { display: flex; }
   resize: vertical;
 }
 .co-field input:focus, .co-field textarea:focus { outline: none; border-color: var(--brand); }
+.co-field input[name="refcode"] { text-transform: uppercase; letter-spacing: 0.04em; }
+.co-field input[name="refcode"]::placeholder { text-transform: none; letter-spacing: 0; }
+.co-ref-note { margin: 0; font-size: 0.78rem; line-height: 1.4; color: #e0894f; }
 .co-field .co-invalid, .co-invalid { border-color: #e0645a !important; }
 .co-row { display: grid; grid-template-columns: 1.6fr 0.7fr 1fr; gap: 10px; }
 @media (max-width: 480px) { .co-row { grid-template-columns: 1fr; } }
@@ -2317,7 +2321,8 @@ body.nav-open .mobile-nav { display: flex; }
     overflow: visible; padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
     gap: 8px;
   }
-  .cart-drawer.co-mode .co-recap { display: none; }
+  .cart-drawer.co-mode .co-recap { display: block; }
+  .cart-drawer.co-mode .co-recap-list { max-height: 28vh; overflow-y: auto; }
   .cart-drawer.co-mode .cart-foot-note { font-size: 0.7rem; }
   .cart-drawer.co-mode .checkout-view { max-width: none; gap: 14px; }
   .cart-drawer.co-mode .cart-scroll { padding-bottom: 28px; }
@@ -2743,46 +2748,6 @@ body.nav-open .mobile-nav { display: flex; }
   background: #2a0844;
 }
 .crew-art--playing .fighter-poster { visibility: hidden; }
-/* Homepage lineup only. Each slug is its own slow idle, 2 to 4px.
-   Swap in a video loop later without renaming data-clip. */
-.fighter-board[data-keep-cycling] .fighter-poster {
-  transform-origin: center bottom;
-  animation: idle-box 3.2s ease-in-out infinite;
-}
-.fighter-board[data-keep-cycling] [data-clip="reta"] .fighter-poster { animation-name: idle-box; animation-duration: 2.8s; }
-.fighter-board[data-keep-cycling] [data-clip="wolv"] .fighter-poster { animation-name: idle-roll; animation-duration: 3.6s; }
-.fighter-board[data-keep-cycling] [data-clip="dead"] .fighter-poster { animation-name: idle-sway; animation-duration: 3.4s; }
-.fighter-board[data-keep-cycling] [data-clip="klow"] .fighter-poster { animation-name: idle-breathe; animation-duration: 3.8s; }
-.fighter-board[data-keep-cycling] [data-clip="gd"] .fighter-poster { animation-name: idle-box-lo; animation-duration: 3.6s; }
-.fighter-board[data-keep-cycling] [data-clip="tessa"] .fighter-poster { animation-name: idle-box-hi; animation-duration: 2.6s; }
-.fighter-board[data-keep-cycling] [data-clip="tan"] .fighter-poster { animation-name: idle-sway; animation-duration: 3.1s; }
-.fighter-board[data-keep-cycling] [data-clip="nad"] .fighter-poster { animation-name: idle-box; animation-duration: 3s; }
-.fighter-board[data-keep-cycling] [data-clip="selank"] .fighter-poster { animation-name: idle-breathe; animation-duration: 4s; }
-.fighter-board[data-keep-cycling] [data-clip="semax"] .fighter-poster { animation-name: idle-sway; animation-duration: 2.4s; }
-@keyframes idle-box {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-@keyframes idle-box-lo {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-@keyframes idle-box-hi {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes idle-sway {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(3px); }
-}
-@keyframes idle-breathe {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-2px) scale(1.012); }
-}
-@keyframes idle-roll {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-1.1deg); }
-}
 .tape-title,
 .tape-kicker {
   font-family: "Press Start 2P", ui-monospace, monospace;
@@ -2849,6 +2814,43 @@ body.nav-open .mobile-nav { display: flex; }
   font-size: 1rem;
   line-height: 1.5;
 }
+.fighter-buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+.fighter-buy .pc-price {
+  font-size: 1.45rem;
+  font-weight: 760;
+  color: #f6ff4a;
+}
+.btn.fighter-add {
+  flex: 1 1 200px;
+  min-height: 54px;
+  padding: 12px 22px;
+  font-size: 1.05rem;
+  font-weight: 780;
+  background: #f6ff4a;
+  color: #070b12;
+  border: 3px solid #070b12;
+  box-shadow: 4px 4px 0 #ff2bd6;
+}
+.btn.fighter-add:hover { background: #fff6a0; color: #070b12; }
+.btn.fighter-add:disabled {
+  background: #243044;
+  color: #f4f7fb;
+  border-color: #f4f7fb;
+  box-shadow: none;
+}
+.fighter-board[data-keep-cycling] .fighter-portrait,
+.fighter-board[data-keep-cycling] .fighter-bio { cursor: pointer; }
+.fighter-board[data-keep-cycling] .fighter-buy,
+.fighter-board[data-keep-cycling] .name-next { cursor: auto; }
+.fighter-board[data-keep-cycling] .order-btn,
+.fighter-board[data-keep-cycling] .name-next { cursor: pointer; }
 .crew-fact {
   margin: 14px 0 0;
   padding: 10px 12px;
@@ -2870,13 +2872,21 @@ body.nav-open .mobile-nav { display: flex; }
   margin-bottom: 4px;
 }
 .crew-product {
-  margin: 14px 0 0;
+  margin: 8px 0 0;
   text-align: left;
-  font-size: 0.82rem;
+  font-size: 1.2rem;
+  font-weight: 760;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #f6ff4a;
+  line-height: 1.3;
+}
+.crew-product a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.crew-roster-count {
+  margin: 0 0 10px;
+  color: #f6ff4a;
   font-weight: 750;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #39f3ff;
 }
 .fighter-grid {
   list-style: none;
@@ -2983,23 +2993,23 @@ body.nav-open .mobile-nav { display: flex; }
   opacity: 0;
   transform: translate(-50%, -50%);
 }
-.fight-callout.is-on { animation: fight-slam 1.35s linear forwards; }
+.fight-callout.is-on { animation: fight-slam 0.6s linear forwards; }
 @keyframes fight-slam {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
-  10% { opacity: 1; transform: translate(-50%, -50%) scale(0.92); }
-  16% { opacity: 1; transform: translate(calc(-50% - 6px), calc(-50% + 2px)) scale(1.06); }
-  22% { opacity: 1; transform: translate(calc(-50% + 5px), calc(-50% - 2px)) scale(1); }
-  28% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  84% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  16% { opacity: 1; transform: translate(-50%, -50%) scale(0.92); }
+  28% { opacity: 1; transform: translate(calc(-50% - 6px), calc(-50% + 2px)) scale(1.06); }
+  40% { opacity: 1; transform: translate(calc(-50% + 5px), calc(-50% - 2px)) scale(1); }
+  52% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fight-callout.is-on { animation: fight-fade 1.1s ease forwards; }
+  .fight-callout.is-on { animation: fight-fade 0.6s ease forwards; }
 }
 @keyframes fight-fade {
   0% { opacity: 0; }
-  12% { opacity: 1; }
-  72% { opacity: 1; }
+  20% { opacity: 1; }
+  70% { opacity: 1; }
   100% { opacity: 0; }
 }
 .fighter-tile-hit--open {
@@ -3049,32 +3059,7 @@ body.nav-open .mobile-nav { display: flex; }
   border-radius: 8px;
 }
 
-/* Transparent strip. Tessa sits right of center in the art; on narrow
-   screens the empty left side is cropped so she stays a readable size. */
-.crew-footer-peek {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  height: 150px;
-  padding-right: max(16px, 6vw);
-  pointer-events: none;
-  background: #050d16;
-}
 .site-footer { background: #050d16; }
-.crew-footer-peek img {
-  position: relative;
-  width: 120px;
-  height: 142px;
-  max-width: 120px;
-  max-height: 142px;
-  object-fit: cover;
-  object-position: center 6%;
-  background: #2a0844;
-  border: 3px solid #39f3ff;
-  box-shadow: 3px 3px 0 #ff2bd6;
-}
 .crew-peek {
   display: inline-flex;
   align-items: center;
@@ -3223,10 +3208,18 @@ body.nav-open .mobile-nav { display: flex; }
   .fighter-detail.is-flash {
     animation: tape-slide 400ms ease;
   }
+  .fighter-detail .fighter-poster,
+  .fighter-detail .fighter-idle:not([hidden]) {
+    animation: fighter-bob 1s ease-in-out infinite;
+  }
 }
 @keyframes tape-slide {
   from { opacity: 0; transform: translateX(36px); }
   to { opacity: 1; transform: none; }
+}
+@keyframes fighter-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fighter-idle,
@@ -3237,7 +3230,8 @@ body.nav-open .mobile-nav { display: flex; }
   .crew-scene--not-found .continue-still,
   .cart-empty img { display: block !important; }
   .crew-art--playing .fighter-poster { visibility: visible; }
-  .fighter-board[data-keep-cycling] .fighter-poster { animation: none; }
+  .fighter-detail .fighter-poster,
+  .fighter-detail .fighter-idle { animation: none; }
 }
 /* Phone browsers lay out a video from its width attribute. Keep in-flow
    clips inside the screen. Framed clips still fill their box. */
@@ -3247,12 +3241,10 @@ video { max-width: 100%; }
 .story-scene--band video,
 .story-scene--inline video { max-width: none; }
 @media (max-width: 980px) {
-  .fighter-grid { grid-template-columns: repeat(4, 1fr); }
+  .fighter-grid { grid-template-columns: repeat(5, 1fr); }
   .fighter-detail { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .crew-footer-peek { height: 92px; padding-right: 16px; overflow: hidden; }
-  .crew-footer-peek img { width: 72px; height: 92px; max-width: 72px; max-height: 92px; }
   .story-scene--hero,
   .scene-banner,
   .story-scene--band {
@@ -3274,7 +3266,7 @@ video { max-width: 100%; }
   .story-hero { padding-block: 0 28px; }
 }
 @media (max-width: 640px) {
-  .fighter-grid { grid-template-columns: repeat(3, 1fr); }
+  .fighter-grid { grid-template-columns: repeat(2, 1fr); }
   .fighter-portrait { max-width: 220px; }
   .fighter-thumb { height: 84px; }
   .fighter-tile-name {

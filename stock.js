@@ -28,8 +28,40 @@
     "nootropic":  ["semax-10", "selank-10"],
     "mito":       ["ss31-40", "motsc-40"],
     "deadpool":   ["klow", "cartalax-20"],
-    "sunrise":    ["mt1-10", "klow"]
+    "sunrise":    ["mt1-10", "klow"],
+    "holy-trinity": ["glp3-rt30", "cjc-1295-ipamorelin", "enclomiphene"]
   };
+  /* Owner stock, applied after the Google Sheet. Standalone GHK-Cu stays out.
+     Wolverine has no product button. Every other sellable id stays orderable
+     even when the sheet says out or has no row. */
+  var FORCE_OUT = { "ghk-cu-powder": true, "ghk-cu": true };
+  var ALWAYS_IN = [
+    "glp3-rt30", "glp3-rt10", "klow", "cartalax-20", "nad-1000",
+    "cjc-1295-ipamorelin", "tesamorelin-20", "enclomiphene", "mt1-10",
+    "semax-10", "selank-10", "motsc-40", "motsc-10", "ss31-40", "ss31-10",
+    "bac-water", "bundle-deadpool", "bundle-sunrise", "bundle-sunset",
+    "bundle-mito", "bundle-nootropic", "bundle-basic", "bundle-ultimate",
+    "bundle-deluxe", "bundle-holy-trinity"
+  ];
+  function applyOwnerStock(map) {
+    var out = map || {};
+    var i;
+    for (i = 0; i < ALWAYS_IN.length; i++) {
+      var id = ALWAYS_IN[i];
+      if (FORCE_OUT[id]) continue;
+      var cur = out[id] || { price: null };
+      cur.state = "in";
+      if (!(cur.qty > 0)) cur.qty = 10;
+      out[id] = cur;
+    }
+    Object.keys(FORCE_OUT).forEach(function (id) {
+      var cur = out[id] || { price: null };
+      cur.state = "out";
+      cur.qty = 0;
+      out[id] = cur;
+    });
+    return out;
+  }
 
   var ADDONS = { "encl-addon": "enclomiphene", "mt1-addon": "mt1-10" };
 
@@ -118,18 +150,17 @@
       var raw = localStorage.getItem(CACHE_KEY);
       if (raw) {
         var c = JSON.parse(raw);
-        if (c && c.t && Date.now() - c.t < CACHE_MS && c.d) { cb(c.d); return; }
+        if (c && c.t && Date.now() - c.t < CACHE_MS && c.d) { cb(applyOwnerStock(c.d)); return; }
       }
     } catch (e) {}
     fetch(CSV_URL, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (t) {
-        var map = buildIndex(parseCSV(t));
-        if (!map) throw new Error("unparseable");
+        var map = applyOwnerStock(buildIndex(parseCSV(t)) || {});
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: map })); } catch (e) {}
         cb(map);
       })
-      .catch(function () { /* silent — site stays as-is */ });
+      .catch(function () { cb(applyOwnerStock({})); });
   }
 
   /* --- rendering --------------------------------------------------------- */
