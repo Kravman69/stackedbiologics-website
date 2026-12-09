@@ -144,7 +144,7 @@
         '<div class="cart-scroll">' +
           '<div class="cart-view">' +
             '<div class="cart-list"></div>' +
-            '<p class="cart-empty"><img class="crew-cart-empty" data-scene="empty-cart" src="assets/crew/scenes/empty-cart.webp" width="1600" height="1000" alt="The Tan Man sitting beside an empty shopping cart in a rainy alley." loading="lazy" decoding="async"><span>Your cart is empty.</span></p>' +
+            '<p class="cart-empty"><img class="crew-cart-empty" data-scene="empty-cart" src="assets/crew/scenes/empty-cart.webp?v=crew2" width="1600" height="1000" alt="The Tan Man sitting beside an empty shopping cart in a rainy alley." loading="lazy" decoding="async"><span>Your cart is empty.</span></p>' +
           '</div>' +
           '<form class="checkout-view" hidden novalidate>' +
             '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -169,9 +169,9 @@
             '<label class="co-ack"><input type="checkbox" name="ruo" required><span>I confirm these products are for research use only and not for human consumption.</span></label>' +
           '</form>' +
           '<div class="cart-sent" hidden>' +
-            '<figure class="story-scene story-scene--inline" data-story="waiting" hidden><img src="assets/crew/scenes/waiting-tan.webp" width="1600" height="1000" alt="The Tan Man waiting at a rainy bus stop." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/waiting-tan-poster.jpg" autoplay><source src="assets/crew/scenes/waiting-tan-loop.webm" type="video/webm"><source src="assets/crew/scenes/waiting-tan-loop.mp4" type="video/mp4"></video></figure>' +
-            '<figure class="story-scene story-scene--inline" data-story="win" hidden><img src="assets/crew/scenes/win-nad.webp" width="1600" height="1000" alt="NAD+ Max on a motorcycle with both fists raised." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/win-nad-poster.jpg" autoplay><source src="assets/crew/scenes/win-nad-loop.webm" type="video/webm"><source src="assets/crew/scenes/win-nad-loop.mp4" type="video/mp4"></video></figure>' +
-            '<figure class="story-scene story-scene--inline" data-story="ko" hidden><img src="assets/crew/scenes/ko-tan.webp" width="1600" height="1000" alt="The Tan Man on the ground in a rainy alley under a K.O. sign." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/ko-tan-poster.jpg" autoplay><source src="assets/crew/scenes/ko-tan-loop.webm" type="video/webm"><source src="assets/crew/scenes/ko-tan-loop.mp4" type="video/mp4"></video></figure>' +
+            '<figure class="story-scene story-scene--inline" data-story="waiting" hidden><img src="assets/crew/scenes/waiting-tan.webp?v=crew2" width="1600" height="1000" alt="The Tan Man waiting at a rainy bus stop." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/waiting-tan-poster.jpg?v=crew2" autoplay><source src="assets/crew/scenes/waiting-tan-loop.webm?v=crew2" type="video/webm"><source src="assets/crew/scenes/waiting-tan-loop.mp4?v=crew2" type="video/mp4"></video></figure>' +
+            '<figure class="story-scene story-scene--inline" data-story="win" hidden><img src="assets/crew/scenes/win-nad.webp?v=crew2" width="1600" height="1000" alt="NAD+ Max on a motorcycle with both fists raised." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/win-nad-poster.jpg?v=crew2" autoplay><source src="assets/crew/scenes/win-nad-loop.webm?v=crew2" type="video/webm"><source src="assets/crew/scenes/win-nad-loop.mp4?v=crew2" type="video/mp4"></video></figure>' +
+            '<figure class="story-scene story-scene--inline" data-story="ko" hidden><img src="assets/crew/scenes/ko-tan.webp?v=crew2" width="1600" height="1000" alt="The Tan Man on the ground in a rainy alley under a K.O. sign." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/ko-tan-poster.jpg?v=crew2" autoplay><source src="assets/crew/scenes/ko-tan-loop.webm?v=crew2" type="video/webm"><source src="assets/crew/scenes/ko-tan-loop.mp4?v=crew2" type="video/mp4"></video></figure>' +
             '<div class="cart-sent-ic">&#10003;</div>' +
             '<h3>Sending\u2026</h3>' +
             '<p>Sending your order\u2026</p>' +
@@ -440,13 +440,13 @@
     video.setAttribute('playsinline', '');
     video.loop = true;
     video.preload = 'none';
-    video.poster = 'assets/crew/scenes/empty-cart-poster.jpg';
+    video.poster = 'assets/crew/scenes/empty-cart-poster.jpg?v=crew2';
     video.setAttribute('aria-hidden', 'true');
     var webm = document.createElement('source');
-    webm.src = 'assets/crew/scenes/empty-cart-loop.webm';
+    webm.src = 'assets/crew/scenes/empty-cart-loop.webm?v=crew2';
     webm.type = 'video/webm';
     var mp4 = document.createElement('source');
-    mp4.src = 'assets/crew/scenes/empty-cart-loop.mp4';
+    mp4.src = 'assets/crew/scenes/empty-cart-loop.mp4?v=crew2';
     mp4.type = 'video/mp4';
     video.appendChild(webm);
     video.appendChild(mp4);
