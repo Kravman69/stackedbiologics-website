@@ -599,6 +599,18 @@ body.nav-open .mobile-nav { display: flex; }
 }
 .card-icon svg { width: 22px; height: 22px; }
 .card h3 { font-size: 1.12rem; margin-bottom: 10px; }
+.card-scene {
+  display: block;
+  width: calc(100% + 56px);
+  max-width: none;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  object-fit: cover;
+  object-position: center 30%;
+  margin: 0 -28px 16px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.card:has(.card-scene) { overflow: hidden; padding-top: 0; }
 .card p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
 
 /* Product catalog cards */
