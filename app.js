@@ -181,7 +181,7 @@
           '<form class="checkout-view" hidden novalidate>' +
             '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
             '<div class="co-steps"><span class="co-step on">1 &middot; Details</span><span class="co-step">2 &middot; Pay</span></div>' +
-            '<ul class="co-trust"><li>2-Day Shipping, free over $150</li><li>Local same-day before 3 PM MT</li><li>Venmo or Cash App</li><li>Ships after payment</li></ul>' +
+            '<ul class="co-trust"><li>Free 2-day shipping over $150</li><li>Local same-day before 3 PM MT</li><li>Venmo or Cash App</li><li>Ships after payment</li></ul>' +
             '<div class="co-recon" hidden></div>' +
             '<div class="co-addon" hidden></div>' +
             '<p class="co-eyebrow">Where should we send it?</p>' +
@@ -518,10 +518,10 @@
       note.innerHTML = shipIsLocal()
         ? 'Includes <b>$35</b> Local Same-Day Delivery'
         : (shipping() === 0
-          ? 'Includes <b style="color:#5fbe8b">free 2-Day Shipping</b>'
-          : 'Includes ' + money(SHIP_FLAT) + ' 2-Day Shipping \u2014 free over ' + money(SHIP_FREE_AT));
+          ? '<b style="color:#5fbe8b">Free 2-day shipping over $150</b>'
+          : 'Includes ' + money(SHIP_FLAT) + ' 2-Day Shipping. Free 2-day shipping over $150');
     })();
-    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0 || shipIsLocal()){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 <b>Free 2-Day Shipping</b> on this order'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away from free 2-Day Shipping'; } })();
+    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0 || shipIsLocal()){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 <b>Free 2-day shipping over $150</b>'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away. <b>Free 2-day shipping over $150</b>'; } })();
     var checkoutBtn = drawer.querySelector('.cart-checkout');
     if (checkoutBtn && !coViewOpen() && !sentOpen()) checkoutBtn.disabled = cart.length === 0;
     if (coViewOpen()) fillRecap();
@@ -772,7 +772,7 @@
       'NEW ORDER ' + orderNo + ' \u2014 Stacked Biologics\n' + rule + '\n' + lines + '\n' + rule +
       '\nSubtotal: ' + money(subtotal()) +
       '\nDelivery: ' + shipName() +
-      '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE (2-Day Shipping on orders over ' + money(SHIP_FREE_AT) + ')') +
+      '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE \u2014 Free 2-day shipping over $150') +
       '\nTOTAL DUE: ' + total + '\n\n' +
       'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nPhone: ' + phone + '\nShip to:\n' + addr + '\n' +
       (notes ? 'Order notes: ' + notes + '\n' : '') + '\n' +
