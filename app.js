@@ -144,7 +144,7 @@
         '<div class="cart-scroll">' +
           '<div class="cart-view">' +
             '<div class="cart-list"></div>' +
-            '<p class="cart-empty"><img class="crew-cart-empty" data-scene="not-found" src="assets/crew/scenes/continue.webp" width="1600" height="1000" alt="The Tan Man in a rainy alley beside a sign that reads Continue?" loading="lazy" decoding="async"><span>Your cart is empty.</span></p>' +
+            '<p class="cart-empty"><img class="crew-cart-empty" data-scene="not-found" src="assets/crew/scenes/continue.webp" width="1600" height="1000" alt="The Tan Man in a rainy alley beside a sign that reads Continue?" data-continue-still="1" loading="lazy" decoding="async"><span>Your cart is empty.</span></p>' +
           '</div>' +
           '<form class="checkout-view" hidden novalidate>' +
             '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +

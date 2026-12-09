@@ -89,18 +89,13 @@
 </section>
 <section class="section crew-section" id="crew" aria-labelledby="crew-heading">
   <div class="container">
-    <!-- Fighter select. Bounce loops live on the big portrait and play from the matching tile.
-         Wolverine and The Deadpool Blend have no loop yet. Tessa Pressa stays unlinked.
-         Reduced motion keeps the static sticker. -->
-    <div class="fighter-board">
+    <!-- Big portrait plays one idle clip at a time. Tiles use stills. Reduced motion keeps the poster. -->
+    <div class="fighter-board" data-selected="the-tan-man">
       <div class="fighter-stage" aria-hidden="true">
         <div class="fighter-detail fighter-detail--default" data-fighter="the-tan-man">
-          <div class="crew-art fighter-portrait">
-          <picture>
-            <source srcset="assets/crew/the-tan-man.webp" type="image/webp">
-            <img src="assets/crew/the-tan-man.png" width="506" height="600" alt="The Tan Man sticker: a vial character in sunglasses and flip-flops, saluting with a rescue buoy" loading="lazy" decoding="async">
-          </picture>
-          <div class="crew-loop" data-loop="the-tan-man" data-webm="assets/crew/loops/the-tan-man.webm" data-webp="assets/crew/loops/the-tan-man.webp" hidden></div>
+          <div class="crew-art fighter-portrait" data-clip="tan">
+            <img class="fighter-poster" src="assets/crew/clips/tan-poster.webp" width="720" height="960" alt="The Tan Man, a fighter in sunglasses, a navy tank top, and flip-flops, holding a red buoy" loading="lazy" decoding="async">
+            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/tan-poster.webp" hidden></video>
           </div>
           <div class="fighter-bio">
             <h3>The Tan Man</h3>
@@ -110,12 +105,9 @@
           </div>
         </div>
         <div class="fighter-detail" data-fighter="growth-duo">
-          <div class="crew-art fighter-portrait">
-          <picture>
-            <source srcset="assets/crew/growth-duo.webp" type="image/webp">
-            <img src="assets/crew/growth-duo.png" width="507" height="600" alt="Growth Duo sticker: two vial characters in blue vests bumping fists" loading="lazy" decoding="async">
-          </picture>
-          <div class="crew-loop" data-loop="growth-duo" data-webm="assets/crew/loops/growth-duo.webm" data-webp="assets/crew/loops/growth-duo.webp" hidden></div>
+          <div class="crew-art fighter-portrait" data-clip="gd">
+            <img class="fighter-poster" src="assets/crew/clips/gd-poster.webp" width="720" height="960" alt="Growth Duo, two fighters in blue vests with their fists up" loading="lazy" decoding="async">
+            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/gd-poster.webp" hidden></video>
           </div>
           <div class="fighter-bio">
             <h3>Growth Duo</h3>
@@ -125,12 +117,9 @@
           </div>
         </div>
         <div class="fighter-detail" data-fighter="nad-max">
-          <div class="crew-art fighter-portrait">
-          <picture>
-            <source srcset="assets/crew/nad-max.webp" type="image/webp">
-            <img src="assets/crew/nad-max.png" width="541" height="600" alt="NAD+ Max sticker: a vial character in a denim vest riding a motorcycle" loading="lazy" decoding="async">
-          </picture>
-          <div class="crew-loop" data-loop="nad-max" data-webm="assets/crew/loops/nad-max.webm" data-webp="assets/crew/loops/nad-max.webp" hidden></div>
+          <div class="crew-art fighter-portrait" data-clip="nad">
+            <img class="fighter-poster" src="assets/crew/clips/nad-poster.webp" width="720" height="960" alt="NAD+ Max, a fighter in a denim vest standing beside a motorcycle" loading="lazy" decoding="async">
+            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/nad-poster.webp" hidden></video>
           </div>
           <div class="fighter-bio">
             <h3>NAD+ Max</h3>
@@ -140,12 +129,9 @@
           </div>
         </div>
         <div class="fighter-detail" data-fighter="reta-shredda">
-          <div class="crew-art fighter-portrait">
-          <picture>
-            <source srcset="assets/crew/reta-shredda.webp" type="image/webp">
-            <img src="assets/crew/reta-shredda.png" width="578" height="600" alt="Reta Shredda sticker: a vial character in blue and gold samurai armor" loading="lazy" decoding="async">
-          </picture>
-          <div class="crew-loop" data-loop="reta-shredda" data-webm="assets/crew/loops/reta-shredda.webm" data-webp="assets/crew/loops/reta-shredda.webp" hidden></div>
+          <div class="crew-art fighter-portrait" data-clip="reta">
+            <img class="fighter-poster" src="assets/crew/clips/reta-poster.webp" width="720" height="960" alt="Reta Shredda, a fighter in blue and gold armor and a face mask" loading="lazy" decoding="async">
+            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/reta-poster.webp" hidden></video>
           </div>
           <div class="fighter-bio">
             <h3>Reta Shredda</h3>
@@ -155,12 +141,9 @@
           </div>
         </div>
         <div class="fighter-detail" data-fighter="the-deadpool-blend">
-          <div class="crew-art fighter-portrait">
-          <picture>
-            <source srcset="assets/crew/the-deadpool-blend.webp" type="image/webp">
-            <img src="assets/crew/the-deadpool-blend.png" width="521" height="600" alt="The Deadpool Blend sticker: a red-suited vial character with a sword and a bandana" loading="lazy" decoding="async">
-          </picture>
-          <div class="crew-loop" data-loop="the-deadpool-blend" hidden></div>
+          <div class="crew-art fighter-portrait" data-clip="dead">
+            <img class="fighter-poster" src="assets/crew/clips/dead-poster.webp" width="720" height="960" alt="The Deadpool Blend, a fighter in a red suit with a sword and a bandana" loading="lazy" decoding="async">
+            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/dead-poster.webp" hidden></video>
           </div>
           <div class="fighter-bio">
             <h3>The Deadpool Blend</h3>
@@ -169,12 +152,9 @@
           </div>
         </div>
         <div class="fighter-detail" data-fighter="wolverine">
-          <div class="crew-art fighter-portrait">
-          <picture>
-            <source srcset="assets/crew/wolverine.webp" type="image/webp">
-            <img src="assets/crew/wolverine.png" width="523" height="600" alt="Wolverine sticker: a vial character in a yellow and blue suit with metal claws" loading="lazy" decoding="async">
-          </picture>
-          <div class="crew-loop" data-loop="wolverine" hidden></div>
+          <div class="crew-art fighter-portrait" data-clip="wolv">
+            <img class="fighter-poster" src="assets/crew/clips/wolv-poster.webp" width="720" height="960" alt="Wolverine, a fighter in a yellow and blue suit with metal claws" loading="lazy" decoding="async">
+            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/wolv-poster.webp" hidden></video>
           </div>
           <div class="fighter-bio">
             <h3>Wolverine</h3>
@@ -183,12 +163,9 @@
           </div>
         </div>
         <div class="fighter-detail" data-fighter="tessa-pressa">
-          <div class="crew-art fighter-portrait">
-          <picture>
-            <source srcset="assets/crew/tessa-pressa.webp" type="image/webp">
-            <img src="assets/crew/tessa-pressa.png" width="552" height="600" alt="Tessa Pressa sticker: a vial character in a navy singlet and headband, seated on a bench with a barbell" loading="lazy" decoding="async">
-          </picture>
-          <div class="crew-loop" data-loop="tessa-pressa" data-webm="assets/crew/loops/tessa-pressa.webm" data-webp="assets/crew/loops/tessa-pressa.webp" hidden></div>
+          <div class="crew-art fighter-portrait" data-clip="tessa">
+            <img class="fighter-poster" src="assets/crew/clips/tessa-poster.webp" width="720" height="960" alt="Tessa Pressa, a fighter in a navy singlet and headband, holding a barbell across the shoulders" loading="lazy" decoding="async">
+            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/tessa-poster.webp" hidden></video>
           </div>
           <div class="fighter-bio">
             <h3>Tessa Pressa</h3>
@@ -200,70 +177,49 @@
       <ul class="fighter-grid">
       <li class="fighter-tile" data-fighter="the-tan-man">
           <a class="fighter-tile-hit" id="the-tan-man" href="mt1-10.html">
-            <picture>
-            <source srcset="assets/crew/the-tan-man.webp" type="image/webp">
-            <img class="fighter-thumb" src="assets/crew/the-tan-man.png" width="506" height="600" alt="" loading="lazy" decoding="async">
-          </picture>
+            <img class="fighter-thumb" src="assets/crew/stills/tan.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
             <span class="fighter-tile-name">The Tan Man</span>
             <span class="sr-only">Never seen without his shades. Thinks every room is a beach and every chair is a lounger. Fun fact: once tried to sunbathe under a desk lamp. Melanotan 1</span>
           </a>
         </li>
       <li class="fighter-tile" data-fighter="growth-duo">
           <a class="fighter-tile-hit" id="growth-duo" href="cjc-1295-ipamorelin.html">
-            <picture>
-            <source srcset="assets/crew/growth-duo.webp" type="image/webp">
-            <img class="fighter-thumb" src="assets/crew/growth-duo.png" width="507" height="600" alt="" loading="lazy" decoding="async">
-          </picture>
+            <img class="fighter-thumb" src="assets/crew/stills/gd.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
             <span class="fighter-tile-name">Growth Duo</span>
             <span class="sr-only">Two best buds who finish each other's sentences... and each other's snacks. Fun fact: they've never agreed on who's the "taller" one. CJC-1295 + Ipamorelin</span>
           </a>
         </li>
       <li class="fighter-tile" data-fighter="nad-max">
           <a class="fighter-tile-hit" id="nad-max" href="nad-1000.html">
-            <picture>
-            <source srcset="assets/crew/nad-max.webp" type="image/webp">
-            <img class="fighter-thumb" src="assets/crew/nad-max.png" width="541" height="600" alt="" loading="lazy" decoding="async">
-          </picture>
+            <img class="fighter-thumb" src="assets/crew/stills/nad.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
             <span class="fighter-tile-name">NAD+ Max</span>
             <span class="sr-only">The squad's hype man. First one in, last one out, loudest one the whole time. Fun fact: claps at the end of every elevator ride. NAD+</span>
           </a>
         </li>
       <li class="fighter-tile" data-fighter="reta-shredda">
           <a class="fighter-tile-hit" id="reta-shredda" href="glp3-rt30.html">
-            <picture>
-            <source srcset="assets/crew/reta-shredda.webp" type="image/webp">
-            <img class="fighter-thumb" src="assets/crew/reta-shredda.png" width="578" height="600" alt="" loading="lazy" decoding="async">
-          </picture>
+            <img class="fighter-thumb" src="assets/crew/stills/reta.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
             <span class="fighter-tile-name">Reta Shredda</span>
             <span class="sr-only">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners. Fun fact: his favorite word is "next." GLP3-RT</span>
           </a>
         </li>
       <li class="fighter-tile" data-fighter="the-deadpool-blend">
           <div class="fighter-tile-hit" id="the-deadpool-blend" tabindex="0">
-            <picture>
-            <source srcset="assets/crew/the-deadpool-blend.webp" type="image/webp">
-            <img class="fighter-thumb" src="assets/crew/the-deadpool-blend.png" width="521" height="600" alt="" loading="lazy" decoding="async">
-          </picture>
+            <img class="fighter-thumb" src="assets/crew/stills/dead.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
             <span class="fighter-tile-name">The Deadpool Blend</span>
             <span class="sr-only">Chaos in a cap. Talks to the camera, the crew, and sometimes the furniture. Fun fact: has been banned from three group photos for photobombing.</span>
           </div>
         </li>
       <li class="fighter-tile" data-fighter="wolverine">
           <div class="fighter-tile-hit" id="wolverine" tabindex="0">
-            <picture>
-            <source srcset="assets/crew/wolverine.webp" type="image/webp">
-            <img class="fighter-thumb" src="assets/crew/wolverine.png" width="523" height="600" alt="" loading="lazy" decoding="async">
-          </picture>
+            <img class="fighter-thumb" src="assets/crew/stills/wolv.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
             <span class="fighter-tile-name">Wolverine</span>
             <span class="sr-only">Lone wolf with a soft side. Grumbles a lot, but always shows up for the squad. Fun fact: secretly names every gym plant.</span>
           </div>
         </li>
       <li class="fighter-tile" data-fighter="tessa-pressa">
           <div class="fighter-tile-hit" id="tessa-pressa" tabindex="0">
-            <picture>
-            <source srcset="assets/crew/tessa-pressa.webp" type="image/webp">
-            <img class="fighter-thumb" src="assets/crew/tessa-pressa.png" width="552" height="600" alt="" loading="lazy" decoding="async">
-          </picture>
+            <img class="fighter-thumb" src="assets/crew/stills/tessa.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
             <span class="fighter-tile-name">Tessa Pressa</span>
             <span class="sr-only">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant. Fun fact: apologizes to the weights before putting them down.</span>
           </div>
@@ -276,7 +232,7 @@
 </main>
 
 <div class="crew-footer-peek" data-scene="footer-peek">
-  <img src="assets/crew/scenes/footer-peek.webp" width="2400" height="500" alt="Tessa Pressa" loading="lazy" decoding="async">
+  <img src="assets/crew/clips/tessa-poster.webp" width="720" height="960" alt="Tessa Pressa" loading="lazy" decoding="async">
 </div>
 <footer class="site-footer">
   <div class="container">

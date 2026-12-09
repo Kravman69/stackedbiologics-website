@@ -1,18 +1,32 @@
-/* Meet the Crew bounce loops.
-   WebM (VP9 + alpha) for Chromium and Firefox. Animated WebP for Safari.
-   Sources stay off the element until a card is hovered, focused, or scrolled in.
-   Reduced motion leaves the static sticker in place. */
+/* Choose Your Fighter idle clips.
+   One muted loop loads for the fighter on the big portrait. Tiles stay stills.
+   Reduced motion leaves the poster. Clips are not preloaded. */
 (function () {
   "use strict";
 
+  var CLIP = {
+    "the-tan-man": "tan",
+    "growth-duo": "gd",
+    "nad-max": "nad",
+    "reta-shredda": "reta",
+    "the-deadpool-blend": "dead",
+    "wolverine": "wolv",
+    "tessa-pressa": "tessa"
+  };
+
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
   document.querySelectorAll(".fighter-board").forEach(function (board) {
     function select(id) {
-      if (!id) return;
+      if (!id || !CLIP[id]) return;
       board.setAttribute("data-selected", id);
       board.querySelectorAll(".fighter-tile").forEach(function (tile) {
         tile.classList.toggle("is-selected", tile.getAttribute("data-fighter") === id);
       });
+      if (board._seen) play(board, id);
     }
+    board._select = select;
     select(board.getAttribute("data-selected") || "the-tan-man");
     board.addEventListener("mouseover", function (event) {
       var tile = event.target.closest(".fighter-tile");
@@ -24,164 +38,95 @@
     });
   });
 
-  var reduce = false;
-  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  if (reduce) return;
-
-  var slots = document.querySelectorAll(".crew-loop[data-webm]");
-  if (!slots.length) return;
-
-  var canHover = false;
-  try { canHover = window.matchMedia("(hover: hover)").matches; } catch (e) {}
-
-  function useWebp() {
-    var ua = navigator.userAgent || "";
-    if (/iPhone|iPad|iPod/.test(ua)) return true;
-    return /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\/|OPR\/|Android/.test(ua);
-  }
-  var webpFallback = useWebp();
-
-  function artOf(slot) {
-    return slot.closest(".crew-art");
+  function stopAll(board) {
+    board.querySelectorAll(".fighter-idle").forEach(function (video) {
+      video.pause();
+      video.removeAttribute("src");
+      while (video.firstChild) video.removeChild(video.firstChild);
+      video.hidden = true;
+      var art = video.closest(".fighter-portrait");
+      if (art) art.classList.remove("crew-art--playing");
+    });
   }
 
-  function conceal(slot) {
-    slot.hidden = true;
-    slot._mode = "";
-    clearTimeout(slot._timer);
-    var art = artOf(slot);
-    if (art) art.classList.remove("crew-art--playing");
-    if (slot._kind === "video" && slot._media) {
-      slot._media.pause();
-      try { slot._media.currentTime = 0; } catch (e) {}
-    }
+  function play(board, id) {
+    if (reduce) return;
+    var slug = CLIP[id];
+    var video = board.querySelector('.fighter-detail[data-fighter="' + id + '"] .fighter-idle');
+    if (!video) return;
+    if (video.dataset.slug === slug && !video.paused && video.currentTime > 0) return;
+    stopAll(board);
+    var webm = document.createElement("source");
+    webm.src = "assets/crew/clips/" + slug + "-idle.webm";
+    webm.type = "video/webm";
+    var mp4 = document.createElement("source");
+    mp4.src = "assets/crew/clips/" + slug + "-idle.mp4";
+    mp4.type = "video/mp4";
+    video.appendChild(webm);
+    video.appendChild(mp4);
+    video.dataset.slug = slug;
+    video.hidden = false;
+    video.load();
+    video.addEventListener("playing", function () {
+      var art = video.closest(".fighter-portrait");
+      if (art) art.classList.add("crew-art--playing");
+    }, { once: true });
+    var pending = video.play();
+    if (pending && pending.catch) pending.catch(function () {});
   }
 
-  function ensure(slot) {
-    if (slot._media) return;
-    if (webpFallback) {
-      var img = document.createElement("img");
-      img.alt = "";
-      img.decoding = "async";
-      img.setAttribute("aria-hidden", "true");
-      slot.appendChild(img);
-      slot._kind = "webp";
-      slot._media = img;
-      return;
-    }
+  var stage = document.querySelector(".fighter-stage");
+  var board = stage && stage.closest(".fighter-board");
+  if (board && stage && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        board._seen = true;
+        play(board, board.getAttribute("data-selected") || "the-tan-man");
+      });
+    }, { threshold: 0.3 });
+    io.observe(stage);
+  }
+
+  function armCart() {
+    if (reduce) return;
+    var empty = document.querySelector(".cart-drawer.open .cart-empty");
+    if (!empty || empty.hidden || empty.dataset.armed) return;
+    empty.dataset.armed = "1";
     var video = document.createElement("video");
+    video.className = "crew-cart-empty";
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
     video.setAttribute("playsinline", "");
-    video.setAttribute("webkit-playsinline", "");
+    video.loop = true;
+    video.autoplay = true;
     video.preload = "none";
-    video.tabIndex = -1;
+    video.poster = "assets/crew/scenes/continue-poster.jpg";
     video.setAttribute("aria-hidden", "true");
-    video.disablePictureInPicture = true;
-    var source = document.createElement("source");
-    source.type = "video/webm";
-    video.appendChild(source);
-    slot.appendChild(video);
-    slot._kind = "video";
-    slot._media = video;
-  }
-
-  function load(slot) {
-    ensure(slot);
-    if (slot._loaded) return;
-    slot._loaded = true;
-    if (slot._kind === "webp") {
-      slot._media.src = slot.getAttribute("data-webp");
-    } else {
-      slot._media.querySelector("source").src = slot.getAttribute("data-webm");
-      slot._media.load();
+    var webm = document.createElement("source");
+    webm.src = "assets/crew/scenes/continue-loop.webm";
+    webm.type = "video/webm";
+    var mp4 = document.createElement("source");
+    mp4.src = "assets/crew/scenes/continue-loop.mp4";
+    mp4.type = "video/mp4";
+    video.appendChild(webm);
+    video.appendChild(mp4);
+    var still = empty.querySelector("img");
+    if (still) still.hidden = true;
+    empty.insertBefore(video, empty.firstChild);
+    var pending = video.play();
+    if (pending && pending.catch) {
+      pending.catch(function () {
+        video.remove();
+        if (still) still.hidden = false;
+      });
     }
   }
 
-  function play(slot, mode) {
-    if (!slot || slot._mode === "loop" && mode === "once") return;
-    if (mode === "once" && slot._didOnce) return;
-    slots.forEach(function (other) {
-      if (other !== slot && other._mode) conceal(other);
-    });
-    load(slot);
-    var token = (slot._token || 0) + 1;
-    slot._token = token;
-    slot._mode = mode;
-    if (mode === "once") slot._didOnce = true;
-    clearTimeout(slot._timer);
-
-    /* Unhide before play. A display:none video will not start.
-       The static sticker stays up until the first frame is actually playing. */
-    slot.hidden = false;
-
-    if (slot._kind === "video") {
-      var video = slot._media;
-      video.loop = mode === "loop";
-      var show = function () {
-        if (slot._token !== token || slot._mode !== mode) return;
-        var art = artOf(slot);
-        if (art) art.classList.add("crew-art--playing");
-      };
-      video.addEventListener("playing", show, { once: true });
-      if (mode === "once") {
-        video.onended = function () {
-          if (slot._token === token && slot._mode === "once") conceal(slot);
-        };
-      }
-      try { if (video.currentTime > 0.05) video.currentTime = 0; } catch (e) {}
-      var pending = video.play();
-      if (pending && pending.catch) {
-        pending.catch(function () {
-          if (slot._token === token) conceal(slot);
-        });
-      }
-      return;
-    }
-
-    var img = slot._media;
-    var showImg = function () {
-      if (slot._token !== token || slot._mode !== mode) return;
-      var art = artOf(slot);
-      if (art) art.classList.add("crew-art--playing");
-      if (mode === "once") {
-        slot._timer = setTimeout(function () {
-          if (slot._token === token && slot._mode === "once") conceal(slot);
-        }, 2000);
-      }
-    };
-    if (img.complete && img.naturalWidth) showImg();
-    else img.addEventListener("load", showImg, { once: true });
-  }
-
-  function bind(slot) {
-    var id = slot.getAttribute("data-loop");
-    var tile = document.querySelector('.fighter-tile[data-fighter="' + id + '"]');
-    if (!tile) return;
-    if (canHover) {
-      tile.addEventListener("mouseenter", function () { play(slot, "loop"); });
-      tile.addEventListener("mouseleave", function () { conceal(slot); });
-    }
-    tile.addEventListener("focusin", function () { play(slot, "loop"); });
-    tile.addEventListener("focusout", function (event) {
-      if (!tile.contains(event.relatedTarget)) conceal(slot);
-    });
-  }
-
-  slots.forEach(bind);
-
-  var stage = document.querySelector(".fighter-stage");
-  if (!stage || !("IntersectionObserver" in window)) return;
-  var opener = stage.querySelector('.crew-loop[data-webm]');
-  if (!opener) return;
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      if (opener._mode === "loop") return;
-      play(opener, "once");
-    });
-  }, { threshold: 0.35 });
-  io.observe(stage);
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".cart-btn, [data-cart-close], .cart-backdrop")) return;
+    setTimeout(armCart, 60);
+  });
 })();
