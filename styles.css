@@ -2998,29 +2998,48 @@ body.nav-open .mobile-nav { display: flex; }
   margin: 0 auto 14px;
   border-radius: 20px;
 }
-.story-hero { padding-block: 78px 68px; }
-.story-hero > .container { position: relative; z-index: 1; }
-.story-scene--hero {
-  position: absolute;
-  inset: 0;
+.story-hero { padding-block: 0 48px; }
+.story-hero > .container { position: relative; z-index: 1; padding-top: 28px; }
+.story-scene--hero,
+.scene-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 520px;
   margin: 0;
+  overflow: hidden;
   z-index: 0;
-  pointer-events: none;
+}
+.scene-banner--lineup {
+  aspect-ratio: 2400 / 900;
+  max-height: none;
+}
+.scene-banner--inset {
+  width: min(1180px, calc(100% - 32px));
+  margin: 8px auto 28px;
+  border-radius: 8px;
+  max-height: 460px;
 }
 .story-scene--hero img,
-.story-scene--hero video {
+.story-scene--hero video,
+.scene-banner img,
+.scene-banner video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
-  object-position: center 38%;
+  object-position: center 42%;
 }
 .story-scene--hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(5, 10, 18, 0.74) 0%, rgba(5, 10, 18, 0.62) 46%, rgba(5, 10, 18, 0.9) 100%);
+  background: linear-gradient(180deg, rgba(5, 10, 18, 0.08) 40%, rgba(5, 10, 18, 0.28) 100%);
+  pointer-events: none;
 }
 .story-scene--band {
   position: relative;
@@ -3053,10 +3072,11 @@ body.nav-open .mobile-nav { display: flex; }
 .story-scene--inline video {
   display: block;
   width: 100%;
-  height: 168px;
+  height: 100%;
   object-fit: cover;
   object-position: center 32%;
 }
+.story-scene--inline { aspect-ratio: 16 / 10; }
 .cart-sent .story-scene--inline:not([hidden]) ~ .cart-sent-ic { display: none; }
 
 .crew-scene--not-found .continue-loop,
@@ -3069,7 +3089,16 @@ body.nav-open .mobile-nav { display: flex; }
   object-fit: cover;
   border-radius: 8px;
 }
-.crew-scene--not-found .continue-still { display: none; }
+.crew-scene--not-found { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+.crew-scene--not-found .continue-still,
+.crew-scene--not-found .continue-loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.crew-scene--not-found .continue-still { display: block; }
 .crew-scene--not-found .continue-loop { display: block; }
 #crew,
 .fighter-board,
@@ -3111,7 +3140,8 @@ video { max-width: 100%; }
   .crew-footer-peek { height: 92px; padding-right: 16px; overflow: hidden; }
   .crew-footer-peek img { width: 72px; height: 92px; max-width: 72px; max-height: 92px; }
   .story-scene--band { width: calc(100% - 32px); }
-  .story-hero { padding-block: 56px 44px; }
+  .story-hero { padding-block: 0 36px; }
+  .scene-banner--lineup { max-height: 220px; }
 }
 @media (max-width: 640px) {
   .fighter-grid { grid-template-columns: repeat(3, 1fr); }
@@ -3126,7 +3156,6 @@ video { max-width: 100%; }
     line-height: 1.15;
   }
   .fighter-board { padding: 10px; box-shadow: 0 0 0 3px #070b12, 0 0 0 5px #ff2bd6; }
-  .crew-hero { max-height: 150px; }
   .tape-shell {
     grid-template-columns: 1fr 1fr;
     grid-template-areas: "window window" "prev next";
