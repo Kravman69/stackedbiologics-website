@@ -945,10 +945,28 @@
       try { form.submit(); } catch (ex) {}
       setTimeout(function () { form.remove(); }, 1500);
     }
+    var localTest = /@(example\.com|example\.org|test\.com|mailinator\.com)$/i.test(email) || /^(test|testing)@/i.test(email) || /^TEST[-_]/i.test(name);
+    function queueReminder() {
+      try {
+        var list = JSON.parse(localStorage.getItem('sb-reminder-queue') || '[]');
+        list.push({
+          orderNo: orderNo, name: name, email: email, phone: phone,
+          items: cart.map(function (i) { return { id: i.id, name: i.name, qty: i.qty, price: i.price }; }),
+          total: total, delivery: shipName(), submittedAt: Date.now(),
+          paymentStatus: 'unpaid', reminderSent: false, test: localTest
+        });
+        localStorage.setItem('sb-reminder-queue', JSON.stringify(list));
+      } catch (e) {}
+    }
+    if (localTest) {
+      queueReminder();
+      finish(true);
+    } else {
     try {
       postReceipt(RECEIPT_TO).catch(function () {});
       sendCustomerConfirmation();
     } catch (ex) {}
+    queueReminder();
     fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -956,6 +974,7 @@
     }).then(function (r) { return r.json(); }).then(function (d) {
       finish(!!(d && d.success === true));
     }).catch(function () { finish(false); });
+    }
 
     function finish(ok) {
       submitting = false;
