@@ -2609,3 +2609,232 @@ body.nav-open .mobile-nav { display: flex; }
   .text-peptide { width: 100%; }
   .site-footer .text-peptide { align-items: center; text-align: center; }
 }
+
+/* --------------------------------------------------------------------------
+   Meet the Crew
+   Soft rounded sticker cards. Loop slots (.crew-loop) stay hidden until a
+   muted looping file is dropped at assets/crew/loops/<slug>.webm.
+   -------------------------------------------------------------------------- */
+.crew-hero-wrap { margin-top: 6px; }
+.crew-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+.crew-section .section-head { margin-bottom: 28px; }
+.crew-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.crew-grid > li { display: flex; min-width: 0; }
+.crew-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background: linear-gradient(180deg, #fffaf3 0%, #f6e7d0 100%);
+  color: #1c2430;
+  border-radius: 28px;
+  padding: 14px 14px 18px;
+  border: 2px solid rgba(201, 162, 39, 0.5);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+.crew-card-link {
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border-radius: 20px;
+}
+.crew-card-link:focus-visible {
+  outline: 3px solid #9a7d1f;
+  outline-offset: 4px;
+}
+.crew-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+}
+.crew-art img {
+  width: 100%;
+  height: 240px;
+  object-fit: contain;
+}
+.crew-art--placeholder {
+  min-height: 240px;
+  border-radius: 22px;
+  border: 2px dashed rgba(122, 94, 22, 0.75);
+  background: repeating-linear-gradient(135deg, rgba(201, 162, 39, 0.16) 0 10px, rgba(255, 250, 243, 0.55) 10px 20px);
+  color: #6b4e0e;
+  font-weight: 750;
+  text-align: center;
+  padding: 16px;
+  line-height: 1.35;
+}
+.crew-card h3 {
+  color: #142033;
+  font-size: 1.28rem;
+  margin: 12px 0 0;
+  text-align: center;
+}
+.crew-blurb {
+  color: #3a4656;
+  text-align: center;
+  margin: 8px 0 0;
+  font-size: 0.96rem;
+  line-height: 1.45;
+}
+.crew-fact {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(201, 162, 39, 0.2);
+  color: #5c4314;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.crew-fact-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b4e0e;
+  margin-bottom: 2px;
+}
+.crew-product {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  color: #6b4e0e;
+}
+.crew-more { text-align: center; margin: 26px 0 0; }
+.crew-ruo { text-align: center; margin: 22px 0 0; }
+.crew-loop[hidden] { display: none !important; }
+.crew-loop:not([hidden]) {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 84px;
+  height: 84px;
+  pointer-events: none;
+}
+.crew-loop video,
+.crew-loop img { width: 100%; height: 100%; object-fit: contain; }
+
+.crew-scene { margin: 0; }
+.crew-scene--about {
+  width: min(820px, calc(100% - 48px));
+  margin: 8px auto 28px;
+}
+.crew-scene--not-found {
+  margin: 18px auto 8px;
+  max-width: 640px;
+}
+.crew-scene--about img,
+.crew-scene--not-found img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+}
+
+/* Transparent strip. Tessa sits right of center in the art; on narrow
+   screens the empty left side is cropped so she stays a readable size. */
+.crew-footer-peek {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  height: clamp(124px, 15vw, 200px);
+  overflow: hidden;
+  margin-bottom: -1px;
+}
+.crew-footer-peek img {
+  position: absolute;
+  bottom: 0;
+  right: 6%;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+.crew-peek {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 4px;
+  padding: 6px 16px 6px 6px;
+  max-width: min(100%, 480px);
+  border-radius: 999px;
+  background: #fff6ea;
+  color: #1c2430;
+  border: 2px solid rgba(201, 162, 39, 0.55);
+  text-align: left;
+  vertical-align: middle;
+}
+.crew-peek img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.crew-peek-copy { display: flex; flex-direction: column; min-width: 0; }
+.crew-peek-name { font-weight: 750; color: #142033; line-height: 1.2; }
+.crew-peek-line { font-size: 0.88rem; color: #3d4a5c; line-height: 1.35; }
+.cart-empty .crew-cart-empty {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  margin: 0 auto 14px;
+  border-radius: 20px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .crew-card { transition: transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.35s ease; }
+  .crew-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+  }
+  .crew-card:hover .crew-art img,
+  .crew-peek:hover img { animation: crew-wiggle 0.7s ease; }
+}
+@keyframes crew-wiggle {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30% { transform: rotate(-3deg) translateY(-6px); }
+  60% { transform: rotate(2.5deg) translateY(-2px); }
+  80% { transform: rotate(-1.5deg) translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crew-card:hover { transform: none; }
+  .crew-card:hover .crew-art img,
+  .crew-peek:hover img { animation: none; }
+}
+@media (max-width: 980px) {
+  .crew-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .crew-footer-peek { height: 132px; overflow: hidden; }
+  .crew-footer-peek img {
+    right: auto;
+    left: 62%;
+    transform: translateX(-64%);
+  }
+}
+@media (max-width: 640px) {
+  .crew-grid { grid-template-columns: 1fr; }
+  .crew-art img,
+  .crew-art--placeholder { height: 280px; min-height: 280px; }
+  .crew-hero { border-radius: 20px; }
+}
