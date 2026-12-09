@@ -3147,6 +3147,13 @@ body.nav-open .mobile-nav { display: flex; }
   object-position: center center;
 }
 .story-scene--hero::after { content: none; }
+/* New scene stills (scenes3): shift the desktop crop up so the caps and the
+   "1 2 3" order sign stay in frame inside the 520px-tall banner. */
+@media (min-width: 721px) {
+  .story-scene--hero[data-story="how-to-order-deadpool"] img,
+  .story-scene--hero[data-story="guard-wolverine"] img,
+  .story-scene--hero[data-story="lockedin-semax"] img { object-position: center 12%; }
+}
 .story-scene--band {
   position: relative;
   width: min(1180px, calc(100% - 48px));
