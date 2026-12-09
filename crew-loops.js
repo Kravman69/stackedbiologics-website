@@ -253,6 +253,7 @@
       if (!tile) return;
       if (!keepCycling) board._held = true;
       select(tile.getAttribute("data-fighter"), "user");
+      if (keepCycling) shoutFight();
       arm();
     });
 
@@ -358,6 +359,20 @@
       pinCard();
       arm();
     });
+  }
+
+  function shoutFight() {
+    var el = document.querySelector(".fight-callout");
+    if (!el) {
+      el = document.createElement("p");
+      el.className = "fight-callout";
+      el.setAttribute("aria-hidden", "true");
+      el.textContent = "Fight!!!";
+      document.body.appendChild(el);
+    }
+    el.classList.remove("is-on");
+    void el.offsetWidth;
+    el.classList.add("is-on");
   }
 
   document.querySelectorAll(".fighter-board").forEach(setup);
