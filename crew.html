@@ -81,7 +81,7 @@
       <span>Meet the Crew</span>
     </nav>
     <h1 id="crew-heading">Meet the Crew</h1>
-    <p class="class-line">Six stickers and one open spot.</p>
+    <p class="class-line">Seven stickers.</p>
   </div>
 </section>
 <section class="section crew-section" id="crew" aria-labelledby="crew-heading">
@@ -90,7 +90,7 @@
      When a loop is ready, drop a muted looping file at assets/crew/loops/<slug>.webm
      (or .mp4) inside that element and remove hidden.
      Slugs: the-tan-man, growth-duo, nad-max, reta-shredda, the-deadpool-blend, wolverine, tessa-pressa.
-     Tessa Pressa has no sticker file yet; the card stays a placeholder. -->
+     Tessa Pressa's card stays unlinked. -->
     <ul class="crew-grid">
 <li>
   <article class="crew-card" id="the-tan-man">
@@ -189,8 +189,14 @@
   </article>
 </li>
 <li>
-  <article class="crew-card crew-card--placeholder" id="tessa-pressa">
-    <div class="crew-art crew-art--placeholder" role="img" aria-label="Placeholder for the Tessa Pressa sticker. The sticker file is not on the site yet."><span aria-hidden="true">Artwork on the way</span><div class="crew-loop" data-loop="tessa-pressa" hidden></div></div>
+  <article class="crew-card" id="tessa-pressa">
+    <div class="crew-art">
+      <picture>
+        <source srcset="assets/crew/tessa-pressa.webp" type="image/webp">
+        <img src="assets/crew/tessa-pressa.png" width="552" height="600" alt="Tessa Pressa sticker: a vial character in a navy singlet and headband, seated on a bench with a barbell" loading="lazy" decoding="async">
+      </picture>
+      <div class="crew-loop" data-loop="tessa-pressa" hidden></div>
+    </div>
     <h3>Tessa Pressa</h3>
     <p class="crew-blurb">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant.</p>
     <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> apologizes to the weights before putting them down.</p>
