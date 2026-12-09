@@ -181,7 +181,7 @@
           '<form class="checkout-view" hidden novalidate>' +
             '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
             '<div class="co-steps"><span class="co-step on">1 &middot; Details</span><span class="co-step">2 &middot; Pay</span></div>' +
-            '<ul class="co-trust"><li>Utah local delivery</li><li>2-day US shipping</li><li>Venmo or Cash App</li><li>Ships after payment</li></ul>' +
+            '<ul class="co-trust"><li>2-Day Shipping, free over $150</li><li>Local same-day before 3 PM MT</li><li>Venmo or Cash App</li><li>Ships after payment</li></ul>' +
             '<div class="co-recon" hidden></div>' +
             '<div class="co-addon" hidden></div>' +
             '<p class="co-eyebrow">Where should we send it?</p>' +
@@ -215,6 +215,12 @@
           '</div>' +
         '</div>' +
         '<footer class="cart-foot">' +
+          '<fieldset class="ship-choice">' +
+            '<legend>Delivery</legend>' +
+            '<label class="ship-opt"><input type="radio" name="ship-method" value="ground" checked><span>2-Day Shipping</span><b class="ship-price-ground">$13.99</b></label>' +
+            '<label class="ship-opt ship-opt-local"><input type="radio" name="ship-method" value="local"><span>Local Same-Day Delivery</span><b class="ship-price-local">$35</b></label>' +
+            '<p class="ship-cutoff">Order before 3 PM for same-day local delivery</p>' +
+          '</fieldset>' +
           '<div class="ship-progress" hidden><p class="sp-label"></p><div class="sp-track"><div class="sp-fill"></div></div></div>' +
           '<div class="co-recap" hidden><p class="co-recap-h">Order summary</p><div class="co-recap-list"></div><button type="button" class="co-recap-edit" data-cart-back>Edit cart</button></div>' +
           '<div class="cart-actions">' +
@@ -258,6 +264,24 @@
       });
     }
     if (window.sbWatchStories) window.sbWatchStories(drawer);
+    if (!document.getElementById('sb-ship-style')) {
+      var shipCss = document.createElement('style');
+      shipCss.id = 'sb-ship-style';
+      shipCss.textContent = '.ship-choice{border:1px solid rgba(201,162,39,.35);border-radius:10px;margin:0 0 10px;padding:8px 12px 10px;text-align:left}' +
+        '.ship-choice[hidden]{display:none!important}' +
+        '.ship-choice legend{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#c9a227;padding:0 4px}' +
+        '.ship-opt{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.9rem;color:#e8eef6;cursor:pointer}' +
+        '.ship-opt b{margin-left:auto;font-variant-numeric:tabular-nums;color:#f6ff4a}' +
+        '.ship-opt input{accent-color:#c9a227}' +
+        '.ship-opt.is-closed{opacity:.55;cursor:not-allowed}' +
+        '.ship-cutoff{margin:2px 0 0;font-size:.78rem;line-height:1.35;color:#e0894f}';
+      document.head.appendChild(shipCss);
+    }
+    drawer.addEventListener('change', function (e) {
+      if (!e.target || e.target.name !== 'ship-method') return;
+      shipChoice = e.target.value === 'local' && !e.target.disabled ? 'local' : 'ground';
+      render();
+    });
 
     drawer.addEventListener('click', function (e) {
       if (e.target.closest('[data-cart-close]')) { closeDrawer(); return; }
@@ -423,9 +447,52 @@
   }
 
 
-  var SHIP_FLAT = 13.99, SHIP_FREE_AT = 150;
-  function shipping() { return cart.length === 0 || subtotal() >= SHIP_FREE_AT ? 0 : SHIP_FLAT; }
+  var SHIP_FLAT = 13.99, SHIP_FREE_AT = 150, SHIP_LOCAL = 35;
+  var shipChoice = 'ground';
+  function mountainMinutes(now) {
+    var parts, h = 0, m = 0;
+    try {
+      parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Denver', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      }).formatToParts(now || new Date());
+      parts.forEach(function (p) {
+        if (p.type === 'hour') h = parseInt(p.value, 10);
+        if (p.type === 'minute') m = parseInt(p.value, 10);
+      });
+    } catch (e) {
+      var d = now || new Date();
+      h = d.getHours(); m = d.getMinutes();
+    }
+    if (h === 24) h = 0;
+    return h * 60 + m;
+  }
+  function sameDayOpen() { return mountainMinutes() < 15 * 60; }
+  function shipIsLocal() { return shipChoice === 'local' && sameDayOpen(); }
+  function shipName() { return shipIsLocal() ? 'Local Same-Day Delivery' : '2-Day Shipping'; }
+  function shipping() {
+    if (!cart.length) return 0;
+    if (shipIsLocal()) return SHIP_LOCAL;
+    return subtotal() >= SHIP_FREE_AT ? 0 : SHIP_FLAT;
+  }
   function orderTotal() { return subtotal() + shipping(); }
+  function paintShipChoice() {
+    if (!drawer) return;
+    var open = sameDayOpen();
+    if (!open && shipChoice === 'local') shipChoice = 'ground';
+    var box = drawer.querySelector('.ship-choice');
+    var ground = drawer.querySelector('input[name="ship-method"][value="ground"]');
+    var local = drawer.querySelector('input[name="ship-method"][value="local"]');
+    var localLabel = drawer.querySelector('.ship-opt-local');
+    var price2 = drawer.querySelector('.ship-price-ground');
+    var priceL = drawer.querySelector('.ship-price-local');
+    if (box) box.hidden = cart.length === 0 || drawer.classList.contains('pay-mode');
+    if (local) local.disabled = !open;
+    if (localLabel) localLabel.classList.toggle('is-closed', !open);
+    if (ground) ground.checked = !shipIsLocal();
+    if (local) local.checked = shipIsLocal();
+    if (price2) price2.textContent = subtotal() >= SHIP_FREE_AT ? 'FREE' : money(SHIP_FLAT);
+    if (priceL) priceL.textContent = open ? money(SHIP_LOCAL) : 'Unavailable';
+  }
 
   function render() {
     var n = count();
@@ -434,6 +501,7 @@
     listEl.innerHTML = cart.map(lineHTML).join('');
     emptyEl.hidden = cart.length > 0;
     renderSuggest();
+    paintShipChoice();
     subEl.textContent = money(orderTotal());
     (function () {
       var row = drawer.querySelector('.cart-subtotal');
@@ -447,11 +515,13 @@
       }
       if (cart.length === 0) { note.hidden = true; return; }
       note.hidden = false;
-      note.innerHTML = shipping() === 0
-        ? 'Includes <b style="color:#5fbe8b">free US shipping</b>'
-        : 'Includes ' + money(SHIP_FLAT) + ' US shipping \u2014 free over ' + money(SHIP_FREE_AT);
+      note.innerHTML = shipIsLocal()
+        ? 'Includes <b>$35</b> Local Same-Day Delivery'
+        : (shipping() === 0
+          ? 'Includes <b style="color:#5fbe8b">free 2-Day Shipping</b>'
+          : 'Includes ' + money(SHIP_FLAT) + ' 2-Day Shipping \u2014 free over ' + money(SHIP_FREE_AT));
     })();
-    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 <b>Free US shipping</b> on this order'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away from free US shipping'; } })();
+    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0 || shipIsLocal()){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 <b>Free 2-Day Shipping</b> on this order'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away from free 2-Day Shipping'; } })();
     var checkoutBtn = drawer.querySelector('.cart-checkout');
     if (checkoutBtn && !coViewOpen() && !sentOpen()) checkoutBtn.disabled = cart.length === 0;
     if (coViewOpen()) fillRecap();
@@ -693,13 +763,14 @@
     }).join('\n');
     var recapHtml = '<div class="pay-recap"><div class="pay-recap-title">Your order</div>' +
       cart.map(function (i) { return '<div class="pay-recap-row"><span>' + esc(i.name) + ' \u00d7 ' + i.qty + '</span><span>' + money(lineTotal(i)) + '</span></div>'; }).join('') +
-      '<div class="pay-recap-row"><span>US shipping</span><span>' + (shipCost ? money(shipCost) : 'FREE') + '</span></div>' +
+      '<div class="pay-recap-row"><span>' + esc(shipName()) + '</span><span>' + (shipCost ? money(shipCost) : 'FREE') + '</span></div>' +
       '<div class="pay-recap-row pay-recap-total"><span>Total due</span><span>' + total + '</span></div></div>';
     var rule = '----------------------------------------';
     var body =
       'NEW ORDER ' + orderNo + ' \u2014 Stacked Biologics\n' + rule + '\n' + lines + '\n' + rule +
       '\nSubtotal: ' + money(subtotal()) +
-      '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE (order over ' + money(SHIP_FREE_AT) + ')') +
+      '\nDelivery: ' + shipName() +
+      '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE (2-Day Shipping on orders over ' + money(SHIP_FREE_AT) + ')') +
       '\nTOTAL DUE: ' + total + '\n\n' +
       'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nPhone: ' + phone + '\nShip to:\n' + addr + '\n' +
       (notes ? 'Order notes: ' + notes + '\n' : '') + '\n' +
@@ -764,6 +835,8 @@
       email: email,
       phone: phone,
       order_notes: notes,
+      delivery: shipName(),
+      shipping_cost: shipCost ? money(shipCost) : 'FREE',
       order_number: orderNo,
       shipping_address: addr,
       irrp_referral: refcode || '',
@@ -811,6 +884,8 @@
           email: email,
           phone: phone,
           order_notes: notes,
+          delivery: shipName(),
+          shipping_cost: shipCost ? money(shipCost) : 'FREE',
           order_number: orderNo,
           total_due: total,
           shipping_address: addr,
@@ -850,6 +925,8 @@
         name: name,
         phone: phone,
         order_notes: notes,
+        delivery: shipName(),
+        shipping_cost: shipCost ? money(shipCost) : 'FREE',
         order_number: orderNo,
         total_due: total,
         shipping_address: addr,
