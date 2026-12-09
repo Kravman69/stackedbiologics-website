@@ -86,11 +86,11 @@
 </section>
 <section class="section crew-section" id="crew" aria-labelledby="crew-heading">
   <div class="container">
-    <!-- CREW-LOOP slots: each card has .crew-loop[data-loop="slug"][hidden].
-     When a loop is ready, drop a muted looping file at assets/crew/loops/<slug>.webm
-     (or .mp4) inside that element and remove hidden.
-     Slugs: the-tan-man, growth-duo, nad-max, reta-shredda, the-deadpool-blend, wolverine, tessa-pressa.
-     Tessa Pressa's card stays unlinked. -->
+    <!-- CREW-LOOP slots: .crew-loop[data-webm] is filled by crew-loops.js.
+     WebM plays in Chromium and Firefox. data-webp is the animated Safari fallback.
+     Loaded on hover, focus, and once when the card scrolls in. Not preloaded.
+     Wolverine and The Deadpool Blend stay empty until their loops arrive.
+     Reduced motion keeps the static sticker. Tessa Pressa's card stays unlinked. -->
     <ul class="crew-grid">
 <li>
   <article class="crew-card" id="the-tan-man">
@@ -100,7 +100,7 @@
         <source srcset="assets/crew/the-tan-man.webp" type="image/webp">
         <img src="assets/crew/the-tan-man.png" width="506" height="600" alt="The Tan Man sticker: a vial character in sunglasses and flip-flops, saluting with a rescue buoy" loading="lazy" decoding="async">
       </picture>
-      <div class="crew-loop" data-loop="the-tan-man" hidden></div>
+      <div class="crew-loop" data-loop="the-tan-man" data-webm="assets/crew/loops/the-tan-man.webm" data-webp="assets/crew/loops/the-tan-man.webp" hidden></div>
     </div>
     <h3>The Tan Man</h3>
     <p class="crew-blurb">Never seen without his shades. Thinks every room is a beach and every chair is a lounger.</p>
@@ -117,7 +117,7 @@
         <source srcset="assets/crew/growth-duo.webp" type="image/webp">
         <img src="assets/crew/growth-duo.png" width="507" height="600" alt="Growth Duo sticker: two vial characters in blue vests bumping fists" loading="lazy" decoding="async">
       </picture>
-      <div class="crew-loop" data-loop="growth-duo" hidden></div>
+      <div class="crew-loop" data-loop="growth-duo" data-webm="assets/crew/loops/growth-duo.webm" data-webp="assets/crew/loops/growth-duo.webp" hidden></div>
     </div>
     <h3>Growth Duo</h3>
     <p class="crew-blurb">Two best buds who finish each other's sentences... and each other's snacks.</p>
@@ -134,7 +134,7 @@
         <source srcset="assets/crew/nad-max.webp" type="image/webp">
         <img src="assets/crew/nad-max.png" width="541" height="600" alt="NAD+ Max sticker: a vial character in a denim vest riding a motorcycle" loading="lazy" decoding="async">
       </picture>
-      <div class="crew-loop" data-loop="nad-max" hidden></div>
+      <div class="crew-loop" data-loop="nad-max" data-webm="assets/crew/loops/nad-max.webm" data-webp="assets/crew/loops/nad-max.webp" hidden></div>
     </div>
     <h3>NAD+ Max</h3>
     <p class="crew-blurb">The squad's hype man. First one in, last one out, loudest one the whole time.</p>
@@ -151,7 +151,7 @@
         <source srcset="assets/crew/reta-shredda.webp" type="image/webp">
         <img src="assets/crew/reta-shredda.png" width="578" height="600" alt="Reta Shredda sticker: a vial character in blue and gold samurai armor" loading="lazy" decoding="async">
       </picture>
-      <div class="crew-loop" data-loop="reta-shredda" hidden></div>
+      <div class="crew-loop" data-loop="reta-shredda" data-webm="assets/crew/loops/reta-shredda.webm" data-webp="assets/crew/loops/reta-shredda.webp" hidden></div>
     </div>
     <h3>Reta Shredda</h3>
     <p class="crew-blurb">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners.</p>
@@ -189,13 +189,13 @@
   </article>
 </li>
 <li>
-  <article class="crew-card" id="tessa-pressa">
+  <article class="crew-card" id="tessa-pressa" tabindex="0">
     <div class="crew-art">
       <picture>
         <source srcset="assets/crew/tessa-pressa.webp" type="image/webp">
         <img src="assets/crew/tessa-pressa.png" width="552" height="600" alt="Tessa Pressa sticker: a vial character in a navy singlet and headband, seated on a bench with a barbell" loading="lazy" decoding="async">
       </picture>
-      <div class="crew-loop" data-loop="tessa-pressa" hidden></div>
+      <div class="crew-loop" data-loop="tessa-pressa" data-webm="assets/crew/loops/tessa-pressa.webm" data-webp="assets/crew/loops/tessa-pressa.webp" hidden></div>
     </div>
     <h3>Tessa Pressa</h3>
     <p class="crew-blurb">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant.</p>
@@ -269,6 +269,7 @@
   </div>
 </footer>
 
+<script src="crew-loops.js" defer></script>
 <script src="app.js" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
