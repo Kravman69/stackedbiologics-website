@@ -190,14 +190,18 @@
               '<label class="co-field"><span>Full name *</span><input name="name" autocomplete="name" required></label>' +
               '<label class="co-field"><span>Email *</span><input name="email" type="email" autocomplete="email" required></label>' +
             '</div>' +
+            '<label class="co-field"><span>Phone *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="801-555-0199" required></label>' +
             '<label class="co-field"><span>Street address *</span><input name="street" autocomplete="address-line1" placeholder="123 Main St, Apt 4" required></label>' +
             '<div class="co-row">' +
               '<label class="co-field"><span>City *</span><input name="city" autocomplete="address-level2" required></label>' +
               '<label class="co-field co-state"><span>State *</span><input name="state" autocomplete="address-level1" maxlength="2" placeholder="UT" required></label>' +
               '<label class="co-field co-zip"><span>ZIP *</span><input name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></label>' +
             '</div>' +
-            '<label class="co-field"><span>Partner referral code <i style="font-style:normal;opacity:.6;font-weight:400">(optional)</i></span>' +
-              '<input name="refcode" autocomplete="off" spellcheck="false" placeholder="e.g. JD01" maxlength="32" style="text-transform:uppercase"></label>' +
+            '<label class="co-field"><span>Partner code</span>' +
+              '<input name="refcode" autocomplete="off" spellcheck="false" placeholder="Partner code (optional)" maxlength="20" inputmode="text" autocapitalize="characters">' +
+              '<p class="co-ref-note" hidden>Letters and numbers only, 20 characters max. Anything else is left out.</p></label>' +
+            '<label class="co-field"><span>Order notes <i style="font-style:normal;opacity:.6;font-weight:400">(optional)</i></span>' +
+              '<textarea name="notes" rows="3" maxlength="500" placeholder="Gate code, delivery notes, anything we should know"></textarea></label>' +
             '<label class="co-ack"><input type="checkbox" name="ruo" required><span>I confirm these products are for research use only and not for human consumption.</span></label>' +
           '</form>' +
           '<div class="cart-sent" hidden>' +
@@ -230,6 +234,29 @@
     coView = drawer.querySelector('.checkout-view');
     coForm = coView;
     sent = drawer.querySelector('.cart-sent');
+    var refInput = coForm.querySelector('[name=refcode]');
+    var refNote = coForm.querySelector('.co-ref-note');
+    if (refInput && refNote) {
+      var refWarned = false;
+      function cleanRef(raw) {
+        var clean = String(raw || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
+        if (String(raw || '') !== clean) refWarned = true;
+        if (!clean) refWarned = false;
+        if (refInput.value !== clean) refInput.value = clean;
+        refNote.hidden = !refWarned;
+        return clean;
+      }
+      refInput.addEventListener('input', function () { cleanRef(refInput.value); });
+      refInput.addEventListener('paste', function (e) {
+        var clip = e.clipboardData || window.clipboardData;
+        var text = clip ? clip.getData('text') : '';
+        if (!text) return;
+        if (text.length > 20 || /[^A-Za-z0-9]/.test(text)) {
+          e.preventDefault();
+          cleanRef(text);
+        }
+      });
+    }
     if (window.sbWatchStories) window.sbWatchStories(drawer);
 
     drawer.addEventListener('click', function (e) {
@@ -554,11 +581,16 @@
     var state = (coForm.querySelector('[name=state]').value || '').trim();
     var zip = (coForm.querySelector('[name=zip]').value || '').trim();
     var refEl = coForm.querySelector('[name=refcode]');
-    var refcode = refEl ? (refEl.value || '').trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '').slice(0, 32) : '';
+    var refcode = refEl ? (refEl.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20) : '';
+    if (refEl && refEl.value !== refcode) refEl.value = refcode;
+    var phone = (coForm.querySelector('[name=phone]').value || '').trim();
+    var notes = (coForm.querySelector('[name=notes]').value || '').trim().slice(0, 500);
+    var phoneDigits = phone.replace(/\D/g, '');
     var bad = false;
     var checks = {
       name: !!name,
       email: /.+@.+\..+/.test(email),
+      phone: phoneDigits.length >= 10 && phoneDigits.length <= 15,
       street: !!street,
       city: !!city,
       state: /^[A-Za-z]{2}$/.test(state),
@@ -594,7 +626,7 @@
         if (settled) return; settled = true;
         release();
         window.__sbAddrPass = geoAddr;
-        reallySend(name, email, addr, refcode);
+        reallySend(name, email, addr, refcode, null, phone, notes);
       }
       var geoTimer = setTimeout(function () {
         if (settled) return;
@@ -614,13 +646,13 @@
             settled = true; release();
             noteEl.className = 'co-addr-note warn';
             noteEl.textContent = 'Address not verified.';
-            showAddrPopup(geoAddr, function () { reallySend(name, email, addr, refcode); });
+            showAddrPopup(geoAddr, function () { reallySend(name, email, addr, refcode, null, phone, notes); });
           }
         })
         .catch(function () { clearTimeout(geoTimer); proceed(); });
       return;
     }
-    reallySend(name, email, addr, refcode);
+    reallySend(name, email, addr, refcode, null, phone, notes);
   }
 
   function showAddrPopup(addrText, onUseAnyway) {
@@ -643,7 +675,9 @@
   }
 
   var submitting = false;
-  function reallySend(name, email, addr, refcode, keepOrderNo) {
+  function reallySend(name, email, addr, refcode, keepOrderNo, phone, notes) {
+    phone = (phone || '').trim();
+    notes = (notes || '').trim();
     if (submitting) return;                      // no double-submits
     submitting = true;
     var sendBtn0 = drawer.querySelector('.cart-send');
@@ -667,7 +701,8 @@
       '\nSubtotal: ' + money(subtotal()) +
       '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE (order over ' + money(SHIP_FREE_AT) + ')') +
       '\nTOTAL DUE: ' + total + '\n\n' +
-      'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nShip to:\n' + addr + '\n\n' +
+      'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nPhone: ' + phone + '\nShip to:\n' + addr + '\n' +
+      (notes ? 'Order notes: ' + notes + '\n' : '') + '\n' +
       'PAYMENT: Venmo @ProjectStacked or Cash App $ProjectStacked \u2014 notes must include: ' + name + ' / ' + orderNo + '\n\n' +
       (refcode ? 'REFERRED BY (RPP): ' + refcode + '\n' + (window.sbReferral && window.sbReferral() === refcode ? '  (matched the referral link this visitor arrived on)' : '  (entered at checkout \u2014 verify against the partner list)') + '\n\n' : '') +
       'Buyer confirmed: these products are for research use only and not for human consumption.';
@@ -679,7 +714,7 @@
        email: see order-reminder.js. Payment is Venmo or Cash App, off this site. */
     try {
       localStorage.setItem('sb-pending-order', JSON.stringify({
-        orderNo: orderNo, name: name, email: email, addr: addr, refcode: refcode,
+        orderNo: orderNo, name: name, email: email, phone: phone, notes: notes, addr: addr, refcode: refcode,
         items: cart.map(function (i) { return { id: i.id, name: i.name, qty: i.qty, price: i.price }; }),
         total: total, body: body, ts: Date.now(), submittedAt: Date.now(),
         status: 'submitting', paymentStatus: 'unpaid', reminderSent: false, canceled: false
@@ -727,6 +762,8 @@
       replyto: email,          // reply straight to the customer from the order email
       name: name,
       email: email,
+      phone: phone,
+      order_notes: notes,
       order_number: orderNo,
       shipping_address: addr,
       irrp_referral: refcode || '',
@@ -757,12 +794,10 @@
         'Stacked Biologics \u2014 orders@stackedbiologics.com'
       ].join('\n');
     }
-    /* No automatic customer receipt is possible on this stack today: FormSubmit's
-       _autoresponse explicitly does not fire for AJAX submissions or when reCAPTCHA
-       is disabled, and this call is both. So NEVER tell the customer a receipt was
-       emailed. We confirm what is actually true (we received the order) and hand them
-       a one-tap way to mail themselves the details. Revisit when order mail moves
-       server-side (WooCommerce) or Web3Forms Pro's autoresponder is in place. */
+    /* Shop copy stays on the AJAX FormSubmit call with captcha off, so the order
+       email is not held for a challenge. FormSubmit will not send _autoresponse
+       on that call. The customer confirmation is a normal form post, below,
+       which is the only way FormSubmit allows _autoresponse. There is no EmailJS. */
     function setReceipt() {}
     function paintReceipt() {}
     var RECEIPT_TO = 'orders@stackedbiologics.com';   // order mail goes here and nowhere else
@@ -771,10 +806,11 @@
           _subject: subject + ' (customer receipt copy)',
           _captcha: 'false',
           _template: 'table',
-          _autoresponse: autoResponse(),
           _replyto: email,
           name: name,
           email: email,
+          phone: phone,
+          order_notes: notes,
           order_number: orderNo,
           total_due: total,
           shipping_address: addr,
@@ -789,8 +825,50 @@
       }).then(function (r) { return r.json(); })
         .then(function (d) { return !!(d && String(d.success) === 'true'); });
     }
+    /* Customer confirmation. A real form submit, not fetch: FormSubmit ignores
+       _autoresponse on AJAX and when _captcha is false. reCAPTCHA stays on. */
+    function sendCustomerConfirmation() {
+      var frame = document.getElementById('sb-receipt-frame');
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.id = 'sb-receipt-frame';
+        frame.name = 'sb-receipt-frame';
+        frame.hidden = true;
+        frame.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(frame);
+      }
+      var form = document.createElement('form');
+      form.method = 'POST';
+      form.action = 'https://formsubmit.co/' + RECEIPT_TO;
+      form.target = 'sb-receipt-frame';
+      form.acceptCharset = 'UTF-8';
+      var fields = {
+        _subject: 'Your Stacked Biologics order ' + orderNo,
+        _template: 'box',
+        _replyto: email,
+        email: email,
+        name: name,
+        phone: phone,
+        order_notes: notes,
+        order_number: orderNo,
+        total_due: total,
+        shipping_address: addr,
+        _autoresponse: autoResponse()
+      };
+      Object.keys(fields).forEach(function (key) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = fields[key];
+        form.appendChild(input);
+      });
+      document.body.appendChild(form);
+      try { form.submit(); } catch (ex) {}
+      setTimeout(function () { form.remove(); }, 1500);
+    }
     try {
       postReceipt(RECEIPT_TO).catch(function () {});
+      sendCustomerConfirmation();
     } catch (ex) {}
     fetch('https://api.web3forms.com/submit', {
       method: 'POST',
@@ -831,6 +909,7 @@
       if (ok) {
         msg.innerHTML = '\u2713 Order received \u2014 <b>' + orderNo + '</b>. One last step \u2014 send your payment to lock it in:';
         var mailBody = 'Your Stacked Biologics order\n\nORDER NUMBER: ' + orderNo + '\nTotal due: ' + total +
+          '\nPhone: ' + phone + (notes ? '\nOrder notes: ' + notes : '') +
           '\n\nTO PAY \u2014 either one:\n  \u2022 Venmo: @ProjectStacked\n  \u2022 Cash App: $ProjectStacked\n\nPayment note must read: ' + name + ' \u2014 ' + orderNo +
           '\n\nWe ship within 2 business days of cleared payment, 2-day tracked delivery.\n\n' + body;
         var mailtoSelf = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('Your Stacked Biologics order ' + orderNo) + '&body=' + encodeURIComponent(mailBody);
@@ -850,7 +929,7 @@
             '<button type="button" class="pay-copy-btn" data-copy="' + esc(name) + ' \u2014 ' + orderNo + '">Copy</button></div>' +
             '<span>This is how we match your payment to your order.</span></div>' +
           '<p class="pay-done">Once it lands we confirm by email and ship within 2 business days.</p>' +
-          '<p class="pay-receipt is-note">Keep a copy for your records \u2014 tap <b>Email me a copy</b> below. We\u2019ve got your order either way, and we\u2019ll reply to <b>' + esc(email) + '</b> once payment clears.</p>' +
+          '<p class="pay-receipt is-note">A confirmation was submitted to <b>' + esc(email) + '</b>. Tap <b>Email me a copy</b> below if you want it in your own mail app too. We\u2019ll reply once payment clears.</p>' +
           '<a class="btn pay-mail-self" href="' + mailtoSelf + '">\u2709 Email me a copy of this order</a>' +
           '</div>' +
           '<div class="pay-col pay-col--how">' +
@@ -902,7 +981,7 @@
           box.remove();
           if (h) h.textContent = 'Submitting your order\u2026';
           msg.textContent = 'Sending your order\u2026';
-          reallySend(name, email, addr, refcode, orderNo);
+          reallySend(name, email, addr, refcode, orderNo, phone, notes);
         });
         box.querySelector('.send-back-btn').addEventListener('click', function () { box.remove(); showCartView(); });
       }

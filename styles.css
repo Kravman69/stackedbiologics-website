@@ -1813,6 +1813,9 @@ body.nav-open .mobile-nav { display: flex; }
   resize: vertical;
 }
 .co-field input:focus, .co-field textarea:focus { outline: none; border-color: var(--brand); }
+.co-field input[name="refcode"] { text-transform: uppercase; letter-spacing: 0.04em; }
+.co-field input[name="refcode"]::placeholder { text-transform: none; letter-spacing: 0; }
+.co-ref-note { margin: 0; font-size: 0.78rem; line-height: 1.4; color: #e0894f; }
 .co-field .co-invalid, .co-invalid { border-color: #e0645a !important; }
 .co-row { display: grid; grid-template-columns: 1.6fr 0.7fr 1fr; gap: 10px; }
 @media (max-width: 480px) { .co-row { grid-template-columns: 1fr; } }
