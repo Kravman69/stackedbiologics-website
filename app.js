@@ -58,7 +58,7 @@
      orders at a different inbox means generating a NEW key at web3forms.com
      using that address, then pasting it below. Nothing else needs to change.
      --------------------------------------------------------------------------- */
-  var WEB3FORMS_KEY = 'faaef774-7050-4340-a58c-805562ce6867';   // TODO: replace with a key created from a WORKING inbox (info@ or scott@) — the current one delivers to a personal Gmail
+  var WEB3FORMS_KEY = 'faaef774-7050-4340-a58c-805562ce6867';   // TODO: replace with a key created from a WORKING inbox (info@ or scott@) — the current one delivers to a personal Gmail. A 2026-12-09 search of all 155 commits never names that Gmail. The key was added in d048055 and this note in e96e506; both commits are authored by scottydangerous@gmail.com, which is the only personal Gmail in that history.
   var KEY = 'sb-cart';
   var cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { cart = []; }
@@ -826,7 +826,13 @@
        broke FormSubmit activation and Web3Forms key verification alike. scott@ is
        the real underlying mailbox. Customer receipts stay manual (reply from the
        inbox, or the customer taps "Email me a copy") until order mail moves
-       server-side. */
+       server-side.
+
+       2026-12-09 history search (all branches, 155 commits): no EmailJS IDs,
+       no Apps Script URL, no Cloudflare Worker, MailChannels, Resend, SendGrid,
+       Brevo, SMTP, or Formspree. The only senders are this Web3Forms key and
+       FormSubmit (info@ in 8bc492e, hash cf1eadf38a23f20c76285c47d72a1ce1 in
+       d048055, orders@ now). Neither can send the 60-minute unpaid reminder. */
     var sentOk = false;
     var payload = {
       access_key: WEB3FORMS_KEY,
