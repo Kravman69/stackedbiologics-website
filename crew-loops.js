@@ -1,7 +1,8 @@
 /* Fight card clips.
    One entry per fighter. The card reads webm, mp4, and poster from that entry.
    still is the tile and the reduced-motion frame.
-   The bounce is in the clip, so the page does not add a CSS bob.
+   Homepage idle motion is CSS, keyed by data-clip on the portrait.
+   Drop a quieter loop in later by removing the homepage skip in play().
    Slugs: tan, tessa, nad, gd, selank, klow, wolv, dead, reta, semax. */
 (function () {
   "use strict";
@@ -77,6 +78,7 @@
     var list = [];
     board.querySelectorAll(".fighter-tile[data-fighter]").forEach(function (tile) {
       if (tile.classList.contains("fighter-tile--open")) return;
+      if (tile.classList.contains("is-benched") || tile.hidden) return;
       var id = tile.getAttribute("data-fighter");
       if (CLIPS[id]) list.push(id);
     });
@@ -106,6 +108,9 @@
   }
 
   function play(board, id) {
+    /* The stance clips bounce hard. The homepage uses the CSS idle instead.
+       A later per-character loop can play here once this skip is removed. */
+    if (board.hasAttribute("data-keep-cycling")) return;
     if (reduce) return;
     var clip = CLIPS[id];
     var video = board.querySelector('.fighter-detail[data-fighter="' + id + '"] .fighter-idle');
@@ -140,6 +145,7 @@
 
     board._held = false;
     board._hover = false;
+    board._touch = false;
     board._focus = false;
     board._inView = false;
     board._timer = 0;
@@ -161,8 +167,14 @@
       detail.classList.add("is-flash");
     }
 
+    var cycleMs = parseInt(board.getAttribute("data-cycle-ms"), 10);
+    if (!(cycleMs > 0)) cycleMs = CYCLE_MS;
+    var keepCycling = board.hasAttribute("data-keep-cycling");
+
     function select(id, reason) {
       if (!CLIPS[id]) return;
+      var picked = board.querySelector('.fighter-tile[data-fighter="' + id + '"]');
+      if (picked && picked.classList.contains("is-benched")) return;
       var prev = board.getAttribute("data-selected");
       var changed = prev !== id;
       board.setAttribute("data-selected", id);
@@ -198,11 +210,11 @@
 
     function arm() {
       clearTimeout(board._timer);
-      if (reduce || board._held || board._hover || board._focus || !board._inView || document.hidden) return;
+      if (reduce || board._held || board._hover || board._touch || board._focus || !board._inView || document.hidden) return;
       board._timer = setTimeout(function () {
         step(1, "auto");
         arm();
-      }, CYCLE_MS);
+      }, cycleMs);
     }
 
     board._select = select;
@@ -232,7 +244,7 @@
 
     board.querySelectorAll(".tape-nav").forEach(function (button) {
       button.addEventListener("click", function () {
-        board._held = true;
+        if (!keepCycling) board._held = true;
         step(button.classList.contains("tape-prev") ? -1 : 1, "user");
         arm();
       });
@@ -243,11 +255,24 @@
       if (!tab || !board.contains(tab)) return;
       var tile = tab.closest(".fighter-tile");
       if (!tile) return;
-      board._held = true;
+      if (!keepCycling) board._held = true;
       select(tile.getAttribute("data-fighter"), "user");
+      if (keepCycling) shoutFight();
       arm();
     });
 
+    board.addEventListener("pointerdown", function () {
+      board._touch = true;
+      arm();
+    });
+    board.addEventListener("pointerup", function () {
+      board._touch = false;
+      arm();
+    });
+    board.addEventListener("pointercancel", function () {
+      board._touch = false;
+      arm();
+    });
     board.addEventListener("pointerenter", function () {
       board._hover = true;
       arm();
@@ -282,7 +307,7 @@
         var dx = touch.clientX - swipeX;
         var dy = touch.clientY - swipeY;
         if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy)) return;
-        board._held = true;
+        if (!keepCycling) board._held = true;
         step(dx < 0 ? 1 : -1, "user");
         arm();
       }, { passive: true });
@@ -296,7 +321,7 @@
       var fromTab = target && target.closest('.fighter-tile-hit[role="tab"]');
       var fromDetail = target && target.closest(".fighter-detail");
       event.preventDefault();
-      board._held = true;
+      if (!keepCycling) board._held = true;
       step(event.key === "ArrowRight" ? 1 : -1, "user");
       if (fromTab) {
         var nextTab = board.querySelector('.fighter-tile.is-selected .fighter-tile-hit');
@@ -338,6 +363,20 @@
       pinCard();
       arm();
     });
+  }
+
+  function shoutFight() {
+    var el = document.querySelector(".fight-callout");
+    if (!el) {
+      el = document.createElement("p");
+      el.className = "fight-callout";
+      el.setAttribute("aria-hidden", "true");
+      el.textContent = "Fight!!!";
+      document.body.appendChild(el);
+    }
+    el.classList.remove("is-on");
+    void el.offsetWidth;
+    el.classList.add("is-on");
   }
 
   document.querySelectorAll(".fighter-board").forEach(setup);
