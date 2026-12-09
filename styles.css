@@ -2321,7 +2321,8 @@ body.nav-open .mobile-nav { display: flex; }
     overflow: visible; padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
     gap: 8px;
   }
-  .cart-drawer.co-mode .co-recap { display: none; }
+  .cart-drawer.co-mode .co-recap { display: block; }
+  .cart-drawer.co-mode .co-recap-list { max-height: 28vh; overflow-y: auto; }
   .cart-drawer.co-mode .cart-foot-note { font-size: 0.7rem; }
   .cart-drawer.co-mode .checkout-view { max-width: none; gap: 14px; }
   .cart-drawer.co-mode .cart-scroll { padding-bottom: 28px; }

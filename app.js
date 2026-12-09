@@ -380,7 +380,7 @@
     if (it) it.qty += 1;
     else cart.push({ id: a.id, name: a.name, price: a.price, unit: a.unit, qty: 1, lyo: 0 });
     track('add_to_cart', { item_id: a.id, item_name: a.name });
-    save(); render(); fillAddonBanner(); fillReconBanner();
+    save(); render(); try { fillAddonBanner(); } catch (e) {} fillReconBanner();
   }
   function hasAnyOf(ids) {
     for (var i = 0; i < cart.length; i++) if (ids.indexOf(cart[i].id) > -1) return true;
@@ -538,9 +538,11 @@
     if (!box) return;
     box.hidden = !coViewOpen();
     if (box.hidden) return;
+    var shipCost = shipping();
     box.querySelector('.co-recap-list').innerHTML = cart.map(function (i) {
       return '<div class="co-recap-line"><span>' + esc(i.name) + '<i class="crl-q">\u00d7' + i.qty + '</i></span><b>' + money(lineTotal(i)) + '</b></div>';
-    }).join('');
+    }).join('') +
+      '<div class="co-recap-line"><span>' + esc(shipName()) + '</span><b>' + (shipCost ? money(shipCost) : 'FREE') + '</b></div>';
   }
 
   function showStory(name) {
@@ -1005,7 +1007,7 @@
             '<div class="pay-copy-row"><code class="pay-copy-text">' + esc(name) + ' \u2014 ' + orderNo + '</code>' +
             '<button type="button" class="pay-copy-btn" data-copy="' + esc(name) + ' \u2014 ' + orderNo + '">Copy</button></div>' +
             '<span>This is how we match your payment to your order.</span></div>' +
-          '<p class="pay-done">Once it lands we confirm by email and ship within 2 business days.</p>' +
+          '<p class="pay-done">We\'ll confirm your order by text or email shortly.</p>' +
           '<p class="pay-receipt is-note">A confirmation was submitted to <b>' + esc(email) + '</b>. Tap <b>Email me a copy</b> below if you want it in your own mail app too. We\u2019ll reply once payment clears.</p>' +
           '<a class="btn pay-mail-self" href="' + mailtoSelf + '">\u2709 Email me a copy of this order</a>' +
           '</div>' +
