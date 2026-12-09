@@ -119,8 +119,8 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(180deg, rgba(6,13,22,0.5), rgba(6,13,22,0.62)),
-    url('bg-molecular.webp');
+    linear-gradient(180deg, rgba(6,13,22,0.35), rgba(6,13,22,0.35)),
+    url('bg-fightclub-desktop.webp?v=crew3');
   background-size: cover, cover;
   background-position: center, center;
   background-repeat: no-repeat, no-repeat;
@@ -1537,14 +1537,15 @@ body.nav-open .mobile-nav { display: flex; }
    so span the whole document and tile the art vertically instead */
 @media (max-width: 768px) {
   body::before {
-    position: absolute;
-    height: 100%;
+    position: fixed;
+    inset: 0;
+    height: auto;
     background-image:
-      linear-gradient(rgba(6,13,22,0.48), rgba(6,13,22,0.48)),
-      url('bg-molecular.webp');
-    background-size: 100% 100%, auto 100vh;
-    background-position: 0 0, left 30% top;
-    background-repeat: no-repeat, repeat-y;
+      linear-gradient(rgba(6,13,22,0.35), rgba(6,13,22,0.35)),
+      url('bg-fightclub-mobile.webp?v=crew3');
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
   }
   .section--alt, .section--card-band { background: rgba(10,18,30,0.38); }
 }
