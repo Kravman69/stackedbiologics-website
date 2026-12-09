@@ -2743,46 +2743,6 @@ body.nav-open .mobile-nav { display: flex; }
   background: #2a0844;
 }
 .crew-art--playing .fighter-poster { visibility: hidden; }
-/* Homepage lineup only. Each slug is its own slow idle, 2 to 4px.
-   Swap in a video loop later without renaming data-clip. */
-.fighter-board[data-keep-cycling] .fighter-poster {
-  transform-origin: center bottom;
-  animation: idle-box 3.2s ease-in-out infinite;
-}
-.fighter-board[data-keep-cycling] [data-clip="reta"] .fighter-poster { animation-name: idle-box; animation-duration: 2.8s; }
-.fighter-board[data-keep-cycling] [data-clip="wolv"] .fighter-poster { animation-name: idle-roll; animation-duration: 3.6s; }
-.fighter-board[data-keep-cycling] [data-clip="dead"] .fighter-poster { animation-name: idle-sway; animation-duration: 3.4s; }
-.fighter-board[data-keep-cycling] [data-clip="klow"] .fighter-poster { animation-name: idle-breathe; animation-duration: 3.8s; }
-.fighter-board[data-keep-cycling] [data-clip="gd"] .fighter-poster { animation-name: idle-box-lo; animation-duration: 3.6s; }
-.fighter-board[data-keep-cycling] [data-clip="tessa"] .fighter-poster { animation-name: idle-box-hi; animation-duration: 2.6s; }
-.fighter-board[data-keep-cycling] [data-clip="tan"] .fighter-poster { animation-name: idle-sway; animation-duration: 3.1s; }
-.fighter-board[data-keep-cycling] [data-clip="nad"] .fighter-poster { animation-name: idle-box; animation-duration: 3s; }
-.fighter-board[data-keep-cycling] [data-clip="selank"] .fighter-poster { animation-name: idle-breathe; animation-duration: 4s; }
-.fighter-board[data-keep-cycling] [data-clip="semax"] .fighter-poster { animation-name: idle-sway; animation-duration: 2.4s; }
-@keyframes idle-box {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-@keyframes idle-box-lo {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-@keyframes idle-box-hi {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes idle-sway {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(3px); }
-}
-@keyframes idle-breathe {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-2px) scale(1.012); }
-}
-@keyframes idle-roll {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-1.1deg); }
-}
 .tape-title,
 .tape-kicker {
   font-family: "Press Start 2P", ui-monospace, monospace;
@@ -3049,32 +3009,7 @@ body.nav-open .mobile-nav { display: flex; }
   border-radius: 8px;
 }
 
-/* Transparent strip. Tessa sits right of center in the art; on narrow
-   screens the empty left side is cropped so she stays a readable size. */
-.crew-footer-peek {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  height: 150px;
-  padding-right: max(16px, 6vw);
-  pointer-events: none;
-  background: #050d16;
-}
 .site-footer { background: #050d16; }
-.crew-footer-peek img {
-  position: relative;
-  width: 120px;
-  height: 142px;
-  max-width: 120px;
-  max-height: 142px;
-  object-fit: cover;
-  object-position: center 6%;
-  background: #2a0844;
-  border: 3px solid #39f3ff;
-  box-shadow: 3px 3px 0 #ff2bd6;
-}
 .crew-peek {
   display: inline-flex;
   align-items: center;
@@ -3223,10 +3158,18 @@ body.nav-open .mobile-nav { display: flex; }
   .fighter-detail.is-flash {
     animation: tape-slide 400ms ease;
   }
+  .fighter-detail .fighter-poster,
+  .fighter-detail .fighter-idle:not([hidden]) {
+    animation: fighter-bob 1s ease-in-out infinite;
+  }
 }
 @keyframes tape-slide {
   from { opacity: 0; transform: translateX(36px); }
   to { opacity: 1; transform: none; }
+}
+@keyframes fighter-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fighter-idle,
@@ -3237,7 +3180,8 @@ body.nav-open .mobile-nav { display: flex; }
   .crew-scene--not-found .continue-still,
   .cart-empty img { display: block !important; }
   .crew-art--playing .fighter-poster { visibility: visible; }
-  .fighter-board[data-keep-cycling] .fighter-poster { animation: none; }
+  .fighter-detail .fighter-poster,
+  .fighter-detail .fighter-idle { animation: none; }
 }
 /* Phone browsers lay out a video from its width attribute. Keep in-flow
    clips inside the screen. Framed clips still fill their box. */
@@ -3251,8 +3195,6 @@ video { max-width: 100%; }
   .fighter-detail { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .crew-footer-peek { height: 92px; padding-right: 16px; overflow: hidden; }
-  .crew-footer-peek img { width: 72px; height: 92px; max-width: 72px; max-height: 92px; }
   .story-scene--hero,
   .scene-banner,
   .story-scene--band {
