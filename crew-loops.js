@@ -1,7 +1,8 @@
 /* Fight card clips.
    One entry per fighter. The card reads webm, mp4, and poster from that entry.
    still is the tile and the reduced-motion frame.
-   The bounce is in the clip, so the page does not add a CSS bob.
+   Homepage idle motion is CSS, keyed by data-clip on the portrait.
+   Drop a quieter loop in later by removing the homepage skip in play().
    Slugs: tan, tessa, nad, gd, selank, klow, wolv, dead, reta, semax. */
 (function () {
   "use strict";
@@ -107,6 +108,9 @@
   }
 
   function play(board, id) {
+    /* The stance clips bounce hard. The homepage uses the CSS idle instead.
+       A later per-character loop can play here once this skip is removed. */
+    if (board.hasAttribute("data-keep-cycling")) return;
     if (reduce) return;
     var clip = CLIPS[id];
     var video = board.querySelector('.fighter-detail[data-fighter="' + id + '"] .fighter-idle');
