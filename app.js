@@ -93,7 +93,20 @@
   function track(name, params) {
     if (typeof window.gtag === 'function') { try { window.gtag('event', name, params || {}); } catch (e) {} }
   }
+  function cartName(id, name) {
+    if (id === 'klow') return 'KLOW \u2014 80 MG';
+    return name;
+  }
+  var klowRenamed = false;
+  cart.forEach(function (it) {
+    if (it && it.id === 'klow' && it.name !== cartName(it.id, it.name)) {
+      it.name = cartName(it.id, it.name);
+      klowRenamed = true;
+    }
+  });
+  if (klowRenamed) save();
   function add(id, name, price, unit, qty, lyo) {
+    name = cartName(id, name);
     var it = find(id);
     if (it) {
       it.qty += (qty || 1);
