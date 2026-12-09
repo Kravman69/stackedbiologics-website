@@ -102,6 +102,38 @@
     else cart.push({ id: id, name: name, price: price, unit: unit || '', qty: qty || 1, lyo: lyo || 0 });
     track('add_to_cart', { item_id: id, item_name: name });
     save(); showCartView(); render(); openDrawer();
+    confirmAdd();
+  }
+  function confirmAdd() {
+    if (badge) {
+      badge.classList.remove('is-bump');
+      void badge.offsetWidth;
+      badge.classList.add('is-bump');
+    }
+    if (!document.getElementById('sb-cart-toast-style')) {
+      var css = document.createElement('style');
+      css.id = 'sb-cart-toast-style';
+      css.textContent = '.cart-count.is-bump{animation:sb-cart-bump .45s ease}' +
+        '@keyframes sb-cart-bump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}' +
+        '.cart-toast{position:fixed;top:76px;right:16px;z-index:2200;margin:0;padding:12px 16px;' +
+        'background:#f6ff4a;color:#070b12;font:750 0.95rem/1.3 inherit;border:3px solid #070b12;' +
+        'box-shadow:4px 4px 0 #ff2bd6;pointer-events:none;opacity:0}' +
+        '.cart-toast.is-on{animation:sb-cart-toast 1.8s ease forwards}' +
+        '@keyframes sb-cart-toast{0%{opacity:0;transform:translateY(-8px)}12%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0}}' +
+        '@media (prefers-reduced-motion:reduce){.cart-count.is-bump,.cart-toast.is-on{animation:none;opacity:1}}';
+      document.head.appendChild(css);
+    }
+    var el = document.querySelector('.cart-toast');
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'cart-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = 'Added to cart';
+    el.classList.remove('is-on');
+    void el.offsetWidth;
+    el.classList.add('is-on');
   }
   function setQty(id, q) {
     var it = find(id); if (!it) return;
@@ -357,6 +389,12 @@
     });
   }
 
+  /* Checkout used to call this without a definition, which stopped the
+     order summary from rendering. Same pairing block the cart already shows. */
+  function fillAddonBanner() {
+    mountAddons(drawer && drawer.querySelector('.co-addon'));
+  }
+
 
   var SHIP_FLAT = 13.99, SHIP_FREE_AT = 150;
   function shipping() { return cart.length === 0 || subtotal() >= SHIP_FREE_AT ? 0 : SHIP_FLAT; }
@@ -497,7 +535,7 @@
     drawer.querySelector('.cart-send').hidden = false;
     drawer.querySelector('.cart-foot-note').hidden = false;
     fillReconBanner();
-    fillAddonBanner();
+    try { fillAddonBanner(); } catch (e) {}
     prefillRef();
     fillRecap();
     scrollTop();

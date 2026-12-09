@@ -268,7 +268,7 @@
     });
 
     board.addEventListener("click", function (event) {
-      if (event.target.closest(".order-btn, .tape-nav, .fighter-buy")) {
+      if (event.target.closest(".order-btn, .tape-nav, .fighter-buy, a")) {
         cancelLeave();
         return;
       }
