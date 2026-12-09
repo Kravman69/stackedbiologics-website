@@ -119,8 +119,8 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(180deg, rgba(6,13,22,0.5), rgba(6,13,22,0.62)),
-    url('bg-molecular.webp');
+    linear-gradient(180deg, rgba(6,13,22,0.35), rgba(6,13,22,0.35)),
+    url('bg-fightclub-desktop.webp?v=crew3');
   background-size: cover, cover;
   background-position: center, center;
   background-repeat: no-repeat, no-repeat;
@@ -1401,7 +1401,8 @@ body.nav-open .mobile-nav { display: flex; }
     border-top: 1px solid var(--line);
   }
   .quote-bar .btn { width: 100%; justify-content: center; }
-  body:has(.quote-bar) main { padding-bottom: 84px; }
+  /* Clear the fixed bar for the footer and the peek, which sit after main. */
+  body:has(.quote-bar) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 }
 
 /* Compact problem/answer rows */
@@ -1536,14 +1537,15 @@ body.nav-open .mobile-nav { display: flex; }
    so span the whole document and tile the art vertically instead */
 @media (max-width: 768px) {
   body::before {
-    position: absolute;
-    height: 100%;
+    position: fixed;
+    inset: 0;
+    height: auto;
     background-image:
-      linear-gradient(rgba(6,13,22,0.48), rgba(6,13,22,0.48)),
-      url('bg-molecular.webp');
-    background-size: 100% 100%, auto 100vh;
-    background-position: 0 0, left 30% top;
-    background-repeat: no-repeat, repeat-y;
+      linear-gradient(rgba(6,13,22,0.35), rgba(6,13,22,0.35)),
+      url('bg-fightclub-mobile.webp?v=crew3');
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
   }
   .section--alt, .section--card-band { background: rgba(10,18,30,0.38); }
 }
@@ -2634,6 +2636,9 @@ body.nav-open .mobile-nav { display: flex; }
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 2400 / 900;
+  object-fit: cover;
+  object-position: center center;
   border-radius: 8px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
 }
@@ -2951,7 +2956,8 @@ body.nav-open .mobile-nav { display: flex; }
   position: relative;
   width: 120px;
   height: 142px;
-  max-width: none;
+  max-width: 120px;
+  max-height: 142px;
   object-fit: cover;
   object-position: center 6%;
   background: #2a0844;
@@ -2976,6 +2982,8 @@ body.nav-open .mobile-nav { display: flex; }
 .crew-peek img {
   width: 64px;
   height: 76px;
+  max-width: 64px;
+  max-height: 76px;
   object-fit: cover;
   object-position: center 8%;
   flex: 0 0 auto;
@@ -2991,30 +2999,43 @@ body.nav-open .mobile-nav { display: flex; }
   margin: 0 auto 14px;
   border-radius: 20px;
 }
-.story-hero { padding-block: 78px 68px; }
-.story-hero > .container { position: relative; z-index: 1; }
-.story-scene--hero {
-  position: absolute;
-  inset: 0;
+.story-hero { padding-block: 0 48px; }
+.story-hero > .container { position: relative; z-index: 1; padding-top: 28px; }
+.story-scene--hero,
+.scene-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 520px;
   margin: 0;
+  overflow: hidden;
   z-index: 0;
-  pointer-events: none;
+}
+.scene-banner--lineup {
+  aspect-ratio: 2400 / 900;
+  max-height: none;
+}
+.scene-banner--inset {
+  width: min(1180px, calc(100% - 32px));
+  margin: 8px auto 28px;
+  border-radius: 8px;
+  max-height: 460px;
 }
 .story-scene--hero img,
-.story-scene--hero video {
+.story-scene--hero video,
+.scene-banner img,
+.scene-banner video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
-  object-position: center 38%;
+  object-position: center center;
 }
-.story-scene--hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(5, 10, 18, 0.74) 0%, rgba(5, 10, 18, 0.62) 46%, rgba(5, 10, 18, 0.9) 100%);
-}
+.story-scene--hero::after { content: none; }
 .story-scene--band {
   position: relative;
   width: min(1180px, calc(100% - 48px));
@@ -3046,19 +3067,33 @@ body.nav-open .mobile-nav { display: flex; }
 .story-scene--inline video {
   display: block;
   width: 100%;
-  height: 168px;
+  height: 100%;
   object-fit: cover;
   object-position: center 32%;
 }
+.story-scene--inline { aspect-ratio: 16 / 10; }
 .cart-sent .story-scene--inline:not([hidden]) ~ .cart-sent-ic { display: none; }
 
 .crew-scene--not-found .continue-loop,
 .crew-scene--not-found .continue-still {
+  display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
   border-radius: 8px;
 }
-.crew-scene--not-found .continue-still { display: none; }
+.crew-scene--not-found { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+.crew-scene--not-found .continue-still,
+.crew-scene--not-found .continue-loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.crew-scene--not-found .continue-still { display: block; }
 .crew-scene--not-found .continue-loop { display: block; }
 #crew,
 .fighter-board,
@@ -3085,18 +3120,53 @@ body.nav-open .mobile-nav { display: flex; }
   .cart-empty img { display: block !important; }
   .crew-art--playing .fighter-poster { visibility: visible; }
 }
+/* Phone browsers lay out a video from its width attribute. Keep in-flow
+   clips inside the screen. Framed clips still fill their box. */
+video { max-width: 100%; }
+.fighter-portrait video,
+.story-scene--hero video,
+.story-scene--band video,
+.story-scene--inline video { max-width: none; }
 @media (max-width: 980px) {
   .fighter-grid { grid-template-columns: repeat(4, 1fr); }
   .fighter-detail { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .crew-footer-peek { height: 128px; padding-right: 12px; }
-  .crew-footer-peek img { width: 96px; height: 116px; }
+  .crew-footer-peek { height: 92px; padding-right: 16px; overflow: hidden; }
+  .crew-footer-peek img { width: 72px; height: 92px; max-width: 72px; max-height: 92px; }
+  .story-scene--hero,
+  .scene-banner,
+  .story-scene--band {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+    border-radius: 0;
+    max-height: none;
+    min-height: 56vw;
+    aspect-ratio: 16 / 10;
+  }
+  .scene-banner--lineup {
+    aspect-ratio: auto;
+    height: 50vw;
+    min-height: 50vw;
+    max-height: none;
+  }
+  .scene-banner--inset { width: 100%; max-height: none; }
+  .story-hero { padding-block: 0 28px; }
 }
 @media (max-width: 640px) {
   .fighter-grid { grid-template-columns: repeat(3, 1fr); }
-  .fighter-portrait { max-width: 280px; }
-  .fighter-thumb { height: 96px; }
+  .fighter-portrait { max-width: 220px; }
+  .fighter-thumb { height: 84px; }
+  .fighter-tile-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.6em;
+    font-size: 0.62rem;
+    line-height: 1.15;
+  }
+  .fighter-board { padding: 10px; box-shadow: 0 0 0 3px #070b12, 0 0 0 5px #ff2bd6; }
   .tape-shell {
     grid-template-columns: 1fr 1fr;
     grid-template-areas: "window window" "prev next";
@@ -3107,5 +3177,4 @@ body.nav-open .mobile-nav { display: flex; }
   .tape-nav { width: 100%; height: 44px; }
   .tape div { grid-template-columns: 1fr; gap: 2px; }
   .crew-hero { border-radius: 8px; }
-  .fighter-board { box-shadow: 0 0 0 3px #070b12, 0 0 0 6px #ff2bd6; }
 }
