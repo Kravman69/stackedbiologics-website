@@ -1,44 +1,85 @@
-/* Choose Your Fighter idle clips.
-   One muted loop loads for the fighter on the big portrait. Tiles stay stills.
-   Reduced motion leaves the poster. Clips are not preloaded. */
+/* Fight card clips.
+   One entry per fighter. The card reads webm, mp4, and poster from that entry.
+   To swap in a fighting-stance loop, change the three paths to:
+     assets/crew/clips/<slug>-stance.webm
+     assets/crew/clips/<slug>-stance.mp4
+     assets/crew/clips/<slug>-stance-poster.webp
+   Slugs already in use: tan, tessa, nad, gd, selank, klow, wolv, dead, reta. */
 (function () {
   "use strict";
 
-  var CLIP = {
-    "the-tan-man": "tan",
-    "growth-duo": "gd",
-    "nad-max": "nad",
-    "reta-shredda": "reta",
-    "the-deadpool-blend": "dead",
-    "wolverine": "wolv",
-    "tessa-pressa": "tessa",
-    "klowie": "klow",
-    "selank": "selank"
+  var CLIPS = {
+    "the-tan-man": {
+      webm: "assets/crew/clips/tan-idle.webm",
+      mp4: "assets/crew/clips/tan-idle.mp4",
+      poster: "assets/crew/clips/tan-poster.webp"
+    },
+    "tessa-pressa": {
+      webm: "assets/crew/clips/tessa-idle.webm",
+      mp4: "assets/crew/clips/tessa-idle.mp4",
+      poster: "assets/crew/clips/tessa-poster.webp"
+    },
+    "nad-max": {
+      webm: "assets/crew/clips/nad-idle.webm",
+      mp4: "assets/crew/clips/nad-idle.mp4",
+      poster: "assets/crew/clips/nad-poster.webp"
+    },
+    "growth-duo": {
+      webm: "assets/crew/clips/gd-idle.webm",
+      mp4: "assets/crew/clips/gd-idle.mp4",
+      poster: "assets/crew/clips/gd-poster.webp"
+    },
+    "selank": {
+      webm: "assets/crew/clips/selank-idle.webm",
+      mp4: "assets/crew/clips/selank-idle.mp4",
+      poster: "assets/crew/clips/selank-poster.webp"
+    },
+    "klowie": {
+      webm: "assets/crew/clips/klow-idle.webm",
+      mp4: "assets/crew/clips/klow-idle.mp4",
+      poster: "assets/crew/clips/klow-poster.webp"
+    },
+    "wolverine": {
+      webm: "assets/crew/clips/wolv-idle.webm",
+      mp4: "assets/crew/clips/wolv-idle.mp4",
+      poster: "assets/crew/clips/wolv-poster.webp"
+    },
+    "the-deadpool-blend": {
+      webm: "assets/crew/clips/dead-idle.webm",
+      mp4: "assets/crew/clips/dead-idle.mp4",
+      poster: "assets/crew/clips/dead-poster.webp"
+    },
+    "reta-shredda": {
+      webm: "assets/crew/clips/reta-idle.webm",
+      mp4: "assets/crew/clips/reta-idle.mp4",
+      poster: "assets/crew/clips/reta-poster.webp"
+    }
   };
 
+  var CYCLE_MS = 6000;
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
-  document.querySelectorAll(".fighter-board").forEach(function (board) {
-    function select(id) {
-      if (!id || !CLIP[id]) return;
-      board.setAttribute("data-selected", id);
-      board.querySelectorAll(".fighter-tile").forEach(function (tile) {
-        tile.classList.toggle("is-selected", tile.getAttribute("data-fighter") === id);
-      });
-      if (board._seen) play(board, id);
-    }
-    board._select = select;
-    select(board.getAttribute("data-selected") || "the-tan-man");
-    board.addEventListener("mouseover", function (event) {
-      var tile = event.target.closest(".fighter-tile");
-      if (tile && board.contains(tile)) select(tile.getAttribute("data-fighter"));
+  function roster(board) {
+    var list = [];
+    board.querySelectorAll(".fighter-tile[data-fighter]").forEach(function (tile) {
+      if (tile.classList.contains("fighter-tile--open")) return;
+      var id = tile.getAttribute("data-fighter");
+      if (CLIPS[id]) list.push(id);
     });
-    board.addEventListener("focusin", function (event) {
-      var tile = event.target.closest(".fighter-tile");
-      if (tile && board.contains(tile)) select(tile.getAttribute("data-fighter"));
+    return list;
+  }
+
+  function applyPosters(board) {
+    board.querySelectorAll(".fighter-detail").forEach(function (detail) {
+      var clip = CLIPS[detail.getAttribute("data-fighter")];
+      if (!clip) return;
+      var img = detail.querySelector(".fighter-poster");
+      var video = detail.querySelector(".fighter-idle");
+      if (img) img.src = clip.poster;
+      if (video) video.poster = clip.poster;
     });
-  });
+  }
 
   function stopAll(board) {
     board.querySelectorAll(".fighter-idle").forEach(function (video) {
@@ -53,20 +94,21 @@
 
   function play(board, id) {
     if (reduce) return;
-    var slug = CLIP[id];
+    var clip = CLIPS[id];
     var video = board.querySelector('.fighter-detail[data-fighter="' + id + '"] .fighter-idle');
-    if (!video) return;
-    if (video.dataset.slug === slug && !video.paused && video.currentTime > 0) return;
+    if (!clip || !video) return;
+    if (video.dataset.clipKey === id && !video.paused && video.currentTime > 0) return;
     stopAll(board);
     var webm = document.createElement("source");
-    webm.src = "assets/crew/clips/" + slug + "-idle.webm";
+    webm.src = clip.webm;
     webm.type = "video/webm";
     var mp4 = document.createElement("source");
-    mp4.src = "assets/crew/clips/" + slug + "-idle.mp4";
+    mp4.src = clip.mp4;
     mp4.type = "video/mp4";
     video.appendChild(webm);
     video.appendChild(mp4);
-    video.dataset.slug = slug;
+    video.dataset.clipKey = id;
+    video.poster = clip.poster;
     video.hidden = false;
     video.load();
     video.addEventListener("playing", function () {
@@ -77,19 +119,227 @@
     if (pending && pending.catch) pending.catch(function () {});
   }
 
-  var stage = document.querySelector(".fighter-stage");
-  var board = stage && stage.closest(".fighter-board");
-  if (board && stage && "IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        board._seen = true;
-        play(board, board.getAttribute("data-selected") || "the-tan-man");
+  function setup(board) {
+    var stage = board.querySelector(".fighter-stage");
+    var live = board.querySelector(".tape-live");
+    var list = roster(board);
+    if (!stage || !list.length) return;
+
+    board._held = false;
+    board._hover = false;
+    board._focus = false;
+    board._inView = false;
+    board._timer = 0;
+
+    applyPosters(board);
+
+    function currentIndex() {
+      var id = board.getAttribute("data-selected");
+      var i = list.indexOf(id);
+      return i < 0 ? 0 : i;
+    }
+
+    function flash(id) {
+      if (reduce) return;
+      var detail = board.querySelector('.fighter-detail[data-fighter="' + id + '"]');
+      if (!detail) return;
+      detail.classList.remove("is-flash");
+      void detail.offsetWidth;
+      detail.classList.add("is-flash");
+    }
+
+    function select(id, reason) {
+      if (!CLIPS[id]) return;
+      var prev = board.getAttribute("data-selected");
+      var changed = prev !== id;
+      board.setAttribute("data-selected", id);
+      var tab = board.querySelector('.fighter-tile[data-fighter="' + id + '"] .fighter-tile-hit');
+      board.querySelectorAll('.fighter-tile-hit[role="tab"]').forEach(function (button) {
+        var on = button === tab;
+        button.setAttribute("aria-selected", on ? "true" : "false");
+        button.classList.toggle("is-selected", on);
+        if (on) button.removeAttribute("tabindex");
+        else button.setAttribute("tabindex", "-1");
       });
-    }, { threshold: 0.3 });
-    io.observe(stage);
+      board.querySelectorAll(".fighter-tile").forEach(function (tile) {
+        tile.classList.toggle("is-selected", tile.getAttribute("data-fighter") === id);
+      });
+      if (tab) stage.setAttribute("aria-labelledby", tab.id);
+      if (changed && reason !== "init") {
+        var detail = board.querySelector('.fighter-detail[data-fighter="' + id + '"]');
+        var nameEl = detail && detail.querySelector("h3");
+        if (live && nameEl) live.textContent = "In this corner, " + nameEl.textContent + ". For research use only.";
+        flash(id);
+      }
+      if (reason === "user" && window.history && history.replaceState) {
+        var nextHash = "#" + id;
+        if (location.hash !== nextHash) history.replaceState(null, "", nextHash);
+      }
+      if (board._inView || board._seen) play(board, id);
+    }
+
+    function step(dir, reason) {
+      var i = currentIndex();
+      select(list[(i + dir + list.length) % list.length], reason);
+    }
+
+    function arm() {
+      clearTimeout(board._timer);
+      if (reduce || board._held || board._hover || board._focus || !board._inView || document.hidden) return;
+      board._timer = setTimeout(function () {
+        step(1, "auto");
+        arm();
+      }, CYCLE_MS);
+    }
+
+    board._select = select;
+    board._step = step;
+    board._arm = arm;
+
+    function pinCard() {
+      var y = stage.getBoundingClientRect().top + window.pageYOffset - 16;
+      window.scrollTo(0, Math.max(0, y));
+    }
+
+    var hash = (location.hash || "").replace(/^#/, "");
+    if (CLIPS[hash]) {
+      board._held = true;
+      select(hash, "hash");
+      requestAnimationFrame(pinCard);
+      setTimeout(pinCard, 60);
+    } else {
+      select(board.getAttribute("data-selected") || list[0], "init");
+    }
+
+    board.querySelectorAll(".tape-nav").forEach(function (button) {
+      button.addEventListener("click", function () {
+        board._held = true;
+        step(button.classList.contains("tape-prev") ? -1 : 1, "user");
+        arm();
+      });
+    });
+
+    board.addEventListener("click", function (event) {
+      var tab = event.target.closest('.fighter-tile-hit[role="tab"]');
+      if (!tab || !board.contains(tab)) return;
+      var tile = tab.closest(".fighter-tile");
+      if (!tile) return;
+      board._held = true;
+      select(tile.getAttribute("data-fighter"), "user");
+      arm();
+    });
+
+    board.addEventListener("pointerenter", function () {
+      board._hover = true;
+      arm();
+    });
+    board.addEventListener("pointerleave", function () {
+      board._hover = false;
+      arm();
+    });
+    board.addEventListener("focusin", function () {
+      board._focus = true;
+      arm();
+    });
+    board.addEventListener("focusout", function (event) {
+      if (board.contains(event.relatedTarget)) return;
+      board._focus = false;
+      arm();
+    });
+
+    var swipeX = 0;
+    var swipeY = 0;
+    var windowEl = board.querySelector(".tape-window");
+    if (windowEl) {
+      windowEl.addEventListener("touchstart", function (event) {
+        var touch = event.changedTouches && event.changedTouches[0];
+        if (!touch) return;
+        swipeX = touch.clientX;
+        swipeY = touch.clientY;
+      }, { passive: true });
+      windowEl.addEventListener("touchend", function (event) {
+        var touch = event.changedTouches && event.changedTouches[0];
+        if (!touch) return;
+        var dx = touch.clientX - swipeX;
+        var dy = touch.clientY - swipeY;
+        if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy)) return;
+        board._held = true;
+        step(dx < 0 ? 1 : -1, "user");
+        arm();
+      }, { passive: true });
+    }
+
+    board.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      var target = event.target;
+      if (target && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      var fromTab = target && target.closest('.fighter-tile-hit[role="tab"]');
+      var fromDetail = target && target.closest(".fighter-detail");
+      event.preventDefault();
+      board._held = true;
+      step(event.key === "ArrowRight" ? 1 : -1, "user");
+      if (fromTab) {
+        var nextTab = board.querySelector('.fighter-tile.is-selected .fighter-tile-hit');
+        if (nextTab) nextTab.focus();
+      } else if (fromDetail) {
+        stage.tabIndex = -1;
+        stage.focus();
+      }
+      arm();
+    });
+
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          board._inView = entry.isIntersecting;
+          if (entry.isIntersecting) {
+            board._seen = true;
+            play(board, board.getAttribute("data-selected") || list[0]);
+          } else {
+            stopAll(board);
+          }
+          arm();
+        });
+      }, { threshold: 0.28 });
+      io.observe(stage);
+    } else {
+      board._inView = true;
+      board._seen = true;
+      play(board, board.getAttribute("data-selected") || list[0]);
+      arm();
+    }
+
+    document.addEventListener("visibilitychange", arm);
+    window.addEventListener("hashchange", function () {
+      var id = (location.hash || "").replace(/^#/, "");
+      if (!CLIPS[id] || !board.querySelector('.fighter-tile[data-fighter="' + id + '"]')) return;
+      board._held = true;
+      select(id, "hash");
+      pinCard();
+      arm();
+    });
   }
+
+  document.querySelectorAll(".fighter-board").forEach(setup);
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    var target = event.target;
+    if (target && target.closest && target.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (target && target.closest && target.closest(".fighter-board")) return;
+    var boards = document.querySelectorAll(".fighter-board");
+    var board = null;
+    for (var i = 0; i < boards.length; i++) {
+      if (boards[i]._inView && boards[i]._step) { board = boards[i]; break; }
+    }
+    if (!board) return;
+    event.preventDefault();
+    board._held = true;
+    board._step(event.key === "ArrowRight" ? 1 : -1, "user");
+    board._arm();
+  });
 
   function armCart() {
     if (reduce) return;

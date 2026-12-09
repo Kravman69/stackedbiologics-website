@@ -105,183 +105,264 @@
 </section>
 <section class="section crew-section" id="crew" aria-labelledby="crew-heading">
   <div class="container">
-    <!-- Big portrait plays one idle clip at a time. Tiles use stills. Reduced motion keeps the poster. -->
-    <div class="section-head center">
-      <h2 id="crew-heading" class="fighter-title">CHOOSE YOUR FIGHTER</h2>
-    </div>
     <div class="fighter-board" data-selected="the-tan-man">
-            <div class="fighter-stage" aria-hidden="true">
-        <div class="fighter-detail fighter-detail--default" data-fighter="the-tan-man">
-          <div class="crew-art fighter-portrait" data-clip="tan">
-            <img class="fighter-poster" src="assets/crew/clips/tan-poster.webp" width="720" height="960" alt="The Tan Man, a fighter in sunglasses, a navy tank top, and flip-flops, holding a red buoy" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/tan-poster.webp" hidden></video>
+    <!-- Fight card. Clip paths live in one entry per fighter in crew-loops.js. -->
+      <div class="fighter-stage" id="fight-card" role="tabpanel" aria-labelledby="the-tan-man">
+        <p class="tape-live sr-only" aria-live="polite"></p>
+        <div class="tape-shell">
+          <button class="tape-nav tape-prev" type="button" aria-label="Previous fighter"><span aria-hidden="true">&#9664;</span></button>
+          <div class="tape-window">
+            <div class="fighter-detail fighter-detail--default" data-fighter="the-tan-man">
+              <div class="crew-art fighter-portrait" data-clip="tan">
+                <img class="fighter-poster" src="assets/crew/clips/tan-poster.webp" width="720" height="960" alt="The Tan Man, a fighter in sunglasses, a navy tank top, and flip-flops, holding a red buoy" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/tan-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>The Tan Man</h3>
+                <p class="crew-blurb">Never seen without his shades. Thinks every room is a beach and every chair is a lounger.</p>
+                <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> once tried to sunbathe under a desk lamp.</p>
+                <dl class="tape">
+                  <div><dt>Name</dt><dd><a href="mt1-10.html">Melanotan 1</a> (afamelanotide, MT-1). CAS 75921-69-6.</dd></div>
+                  <div><dt>Type</dt><dd>Synthetic peptide, 13 amino acids (α-MSH analog).</dd></div>
+                  <div><dt>Formula</dt><dd>C<sub>78</sub>H<sub>111</sub>N<sub>21</sub>O<sub>19</sub></dd></div>
+                  <div><dt>Weight</dt><dd>1646.8 g/mol</dd></div>
+                  <div><dt>Vial</dt><dd>10 mg</dd></div>
+                  <div><dt>Form</dt><dd>Lyophilized solid</dd></div>
+                  <div><dt>Stacks with</dt><dd>KLOW on the Sunrise Stack. GHK-Cu on the Sunset Stack.</dd></div>
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
+            <div class="fighter-detail" data-fighter="tessa-pressa">
+              <div class="crew-art fighter-portrait" data-clip="tessa">
+                <img class="fighter-poster" src="assets/crew/clips/tessa-poster.webp" width="720" height="960" alt="Tessa Pressa, a fighter in a navy singlet and headband, holding a barbell across the shoulders" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/tessa-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>Tessa Pressa</h3>
+                <p class="crew-blurb">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant.</p>
+                <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> apologizes to the weights before putting them down.</p>
+                <dl class="tape">
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
+            <div class="fighter-detail" data-fighter="nad-max">
+              <div class="crew-art fighter-portrait" data-clip="nad">
+                <img class="fighter-poster" src="assets/crew/clips/nad-poster.webp" width="720" height="960" alt="NAD+ Max, a fighter in a denim vest standing beside a motorcycle" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/nad-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>NAD+ Max</h3>
+                <p class="crew-blurb">The squad's hype man. First one in, last one out, loudest one the whole time.</p>
+                <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> claps at the end of every elevator ride.</p>
+                <dl class="tape">
+                  <div><dt>Name</dt><dd><a href="nad-1000.html">NAD+</a> (nicotinamide adenine dinucleotide). CAS 53-84-9.</dd></div>
+                  <div><dt>Type</dt><dd>Dinucleotide</dd></div>
+                  <div><dt>Formula</dt><dd>C<sub>21</sub>H<sub>27</sub>N<sub>7</sub>O<sub>14</sub>P<sub>2</sub></dd></div>
+                  <div><dt>Weight</dt><dd>663.4 g/mol</dd></div>
+                  <div><dt>Vial</dt><dd>1000 mg in a 10 mL vial</dd></div>
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
+            <div class="fighter-detail" data-fighter="growth-duo">
+              <div class="crew-art fighter-portrait" data-clip="gd">
+                <img class="fighter-poster" src="assets/crew/clips/gd-poster.webp" width="720" height="960" alt="Growth Duo, two fighters in blue vests with their fists up" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/gd-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>Growth Duo</h3>
+                <p class="crew-blurb">Two best buds who finish each other's sentences... and each other's snacks.</p>
+                <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> they've never agreed on who's the "taller" one.</p>
+                <dl class="tape">
+                  <div><dt>Name</dt><dd><a href="cjc-1295-ipamorelin.html">CJC-1295 (No DAC) + Ipamorelin</a></dd></div>
+                  <div><dt>Type</dt><dd>Peptide blend</dd></div>
+                  <div><dt>Vial</dt><dd>20 mg</dd></div>
+                  <div><dt>Form</dt><dd>Lyophilized peptide</dd></div>
+                  <div><dt>Stacks with</dt><dd>GLP3-RT on the Recomp Stack.</dd></div>
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
+            <div class="fighter-detail" data-fighter="selank">
+              <div class="crew-art fighter-portrait" data-clip="selank">
+                <img class="fighter-poster" src="assets/crew/clips/selank-poster.webp" width="720" height="960" alt="Selank, a fighter sitting cross-legged on a gold lotus" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/selank-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>Selank</h3>
+                <p class="crew-blurb">Calmest guy in the alley.</p>
+                <dl class="tape">
+                  <div><dt>Name</dt><dd><a href="selank-10.html">Selank</a>. CAS 129954-34-3.</dd></div>
+                  <div><dt>Type</dt><dd>Synthetic peptide, 7 amino acids (tuftsin analog).</dd></div>
+                  <div><dt>Formula</dt><dd>C<sub>33</sub>H<sub>57</sub>N<sub>11</sub>O<sub>9</sub></dd></div>
+                  <div><dt>Weight</dt><dd>751.9 g/mol</dd></div>
+                  <div><dt>Vial</dt><dd>10 mg</dd></div>
+                  <div><dt>Form</dt><dd>Lyophilized peptide</dd></div>
+                  <div><dt>Stacks with</dt><dd>Semax on the Limitless stack.</dd></div>
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
+            <div class="fighter-detail" data-fighter="klowie">
+              <div class="crew-art fighter-portrait" data-clip="klow">
+                <img class="fighter-poster" src="assets/crew/clips/klow-poster.webp" width="720" height="960" alt="KLOWIE, a fighter with long blonde hair, a blue jacket, and a wink" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/klow-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>KLOWIE</h3>
+                <p class="crew-blurb">Wink first, questions later.</p>
+                <dl class="tape">
+                  <div><dt>Name</dt><dd><a href="klow.html">KLOW</a></dd></div>
+                  <div><dt>Type</dt><dd>Peptide blend</dd></div>
+                  <div><dt>Vial</dt><dd>80 mg</dd></div>
+                  <div><dt>In the vial</dt><dd>BPC-157 10 mg, TB-500 10 mg, KPV 10 mg, GHK-Cu 50 mg.</dd></div>
+                  <div><dt>Form</dt><dd>Lyophilized</dd></div>
+                  <div><dt>Stacks with</dt><dd>Melanotan 1 on the Sunrise Stack. Cartalax on the Deadpool Stack.</dd></div>
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
+            <div class="fighter-detail" data-fighter="wolverine">
+              <div class="crew-art fighter-portrait" data-clip="wolv">
+                <img class="fighter-poster" src="assets/crew/clips/wolv-poster.webp" width="720" height="960" alt="Wolverine, a fighter in a yellow and blue suit with metal claws" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/wolv-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>Wolverine</h3>
+                <p class="crew-blurb">Lone wolf with a soft side. Grumbles a lot, but always shows up for the squad.</p>
+                <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> secretly names every gym plant.</p>
+                <dl class="tape">
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
+            <div class="fighter-detail" data-fighter="the-deadpool-blend">
+              <div class="crew-art fighter-portrait" data-clip="dead">
+                <img class="fighter-poster" src="assets/crew/clips/dead-poster.webp" width="720" height="960" alt="The Deadpool Blend, a fighter in a red suit with a sword and a bandana" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/dead-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>The Deadpool Blend</h3>
+                <p class="crew-blurb">Chaos in a cap. Talks to the camera, the crew, and sometimes the furniture.</p>
+                <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> has been banned from three group photos for photobombing.</p>
+                <dl class="tape">
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
+            <div class="fighter-detail" data-fighter="reta-shredda">
+              <div class="crew-art fighter-portrait" data-clip="reta">
+                <img class="fighter-poster" src="assets/crew/clips/reta-poster.webp" width="720" height="960" alt="Reta Shredda, a fighter in blue and gold armor and a face mask" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/reta-poster.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>Reta Shredda</h3>
+                <p class="crew-blurb">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners.</p>
+                <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> his favorite word is "next."</p>
+                <dl class="tape">
+                  <div><dt>Name</dt><dd><a href="glp3-rt30.html">GLP3-RT</a> (retatrutide, LY-3437943). CAS 2381089-83-2.</dd></div>
+                  <div><dt>Type</dt><dd>Synthetic peptide</dd></div>
+                  <div><dt>Vial</dt><dd><a href="glp3-rt10.html">10 mg</a> and <a href="glp3-rt30.html">30 mg</a></dd></div>
+                  <div><dt>Form</dt><dd>Lyophilized peptide</dd></div>
+                  <div><dt>Stacks with</dt><dd>CJC-1295 + Ipamorelin on the Recomp Stack.</dd></div>
+                  <div><dt>Fighting out of</dt><dd>stackedbiologics.com</dd></div>
+                </dl>
+                <p class="tape-ruo">For research use only.</p>
+              </div>
+            </div>
           </div>
-          <div class="fighter-bio">
-            <h3>The Tan Man</h3>
-            <p class="crew-blurb">Never seen without his shades. Thinks every room is a beach and every chair is a lounger.</p>
-            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> once tried to sunbathe under a desk lamp.</p>
-            <p class="crew-product">Melanotan 1</p>
-          </div>
-        </div>
-        <div class="fighter-detail" data-fighter="tessa-pressa">
-          <div class="crew-art fighter-portrait" data-clip="tessa">
-            <img class="fighter-poster" src="assets/crew/clips/tessa-poster.webp" width="720" height="960" alt="Tessa Pressa, a fighter in a navy singlet and headband, holding a barbell across the shoulders" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/tessa-poster.webp" hidden></video>
-          </div>
-          <div class="fighter-bio">
-            <h3>Tessa Pressa</h3>
-            <p class="crew-blurb">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant.</p>
-            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> apologizes to the weights before putting them down.</p>
-          </div>
-        </div>
-        <div class="fighter-detail" data-fighter="nad-max">
-          <div class="crew-art fighter-portrait" data-clip="nad">
-            <img class="fighter-poster" src="assets/crew/clips/nad-poster.webp" width="720" height="960" alt="NAD+ Max, a fighter in a denim vest standing beside a motorcycle" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/nad-poster.webp" hidden></video>
-          </div>
-          <div class="fighter-bio">
-            <h3>NAD+ Max</h3>
-            <p class="crew-blurb">The squad's hype man. First one in, last one out, loudest one the whole time.</p>
-            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> claps at the end of every elevator ride.</p>
-            <p class="crew-product">NAD+</p>
-          </div>
-        </div>
-        <div class="fighter-detail" data-fighter="growth-duo">
-          <div class="crew-art fighter-portrait" data-clip="gd">
-            <img class="fighter-poster" src="assets/crew/clips/gd-poster.webp" width="720" height="960" alt="Growth Duo, two fighters in blue vests with their fists up" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/gd-poster.webp" hidden></video>
-          </div>
-          <div class="fighter-bio">
-            <h3>Growth Duo</h3>
-            <p class="crew-blurb">Two best buds who finish each other's sentences... and each other's snacks.</p>
-            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> they've never agreed on who's the "taller" one.</p>
-            <p class="crew-product">CJC-1295 + Ipamorelin</p>
-          </div>
-        </div>
-        <div class="fighter-detail" data-fighter="selank">
-          <div class="crew-art fighter-portrait" data-clip="selank">
-            <img class="fighter-poster" src="assets/crew/clips/selank-poster.webp" width="720" height="960" alt="Selank, a fighter sitting cross-legged on a gold lotus" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/selank-poster.webp" hidden></video>
-          </div>
-          <div class="fighter-bio">
-            <h3>Selank</h3>
-            <p class="crew-blurb">Calmest guy in the alley.</p>
-          </div>
-        </div>
-        <div class="fighter-detail" data-fighter="klowie">
-          <div class="crew-art fighter-portrait" data-clip="klow">
-            <img class="fighter-poster" src="assets/crew/clips/klow-poster.webp" width="720" height="960" alt="KLOWIE, a fighter with long blonde hair, a blue jacket, and a wink" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/klow-poster.webp" hidden></video>
-          </div>
-          <div class="fighter-bio">
-            <h3>KLOWIE</h3>
-            <p class="crew-blurb">Wink first, questions later.</p>
-          </div>
-        </div>
-        <div class="fighter-detail" data-fighter="wolverine">
-          <div class="crew-art fighter-portrait" data-clip="wolv">
-            <img class="fighter-poster" src="assets/crew/clips/wolv-poster.webp" width="720" height="960" alt="Wolverine, a fighter in a yellow and blue suit with metal claws" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/wolv-poster.webp" hidden></video>
-          </div>
-          <div class="fighter-bio">
-            <h3>Wolverine</h3>
-            <p class="crew-blurb">Lone wolf with a soft side. Grumbles a lot, but always shows up for the squad.</p>
-            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> secretly names every gym plant.</p>
-          </div>
-        </div>
-        <div class="fighter-detail" data-fighter="the-deadpool-blend">
-          <div class="crew-art fighter-portrait" data-clip="dead">
-            <img class="fighter-poster" src="assets/crew/clips/dead-poster.webp" width="720" height="960" alt="The Deadpool Blend, a fighter in a red suit with a sword and a bandana" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/dead-poster.webp" hidden></video>
-          </div>
-          <div class="fighter-bio">
-            <h3>The Deadpool Blend</h3>
-            <p class="crew-blurb">Chaos in a cap. Talks to the camera, the crew, and sometimes the furniture.</p>
-            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> has been banned from three group photos for photobombing.</p>
-          </div>
-        </div>
-        <div class="fighter-detail" data-fighter="reta-shredda">
-          <div class="crew-art fighter-portrait" data-clip="reta">
-            <img class="fighter-poster" src="assets/crew/clips/reta-poster.webp" width="720" height="960" alt="Reta Shredda, a fighter in blue and gold armor and a face mask" loading="lazy" decoding="async">
-            <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/reta-poster.webp" hidden></video>
-          </div>
-          <div class="fighter-bio">
-            <h3>Reta Shredda</h3>
-            <p class="crew-blurb">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners.</p>
-            <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> his favorite word is "next."</p>
-            <p class="crew-product">GLP3-RT</p>
-          </div>
+          <button class="tape-nav tape-next" type="button" aria-label="Next fighter"><span aria-hidden="true">&#9654;</span></button>
         </div>
       </div>
-      <ul class="fighter-grid">
-      <li class="fighter-tile" data-fighter="the-tan-man">
-          <a class="fighter-tile-hit" id="the-tan-man" href="mt1-10.html">
-            <img class="fighter-thumb" src="assets/crew/stills/tan.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+      <ul class="fighter-grid" role="tablist" aria-label="Fighters">
+        <li class="fighter-tile" data-fighter="the-tan-man" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="the-tan-man" aria-controls="fight-card" aria-selected="true">
+            <img class="fighter-thumb" src="assets/crew/stills/tan.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">The Tan Man</span>
-            <span class="sr-only">Never seen without his shades. Thinks every room is a beach and every chair is a lounger. Fun fact: once tried to sunbathe under a desk lamp. Melanotan 1</span>
-          </a>
+          </button>
         </li>
-      <li class="fighter-tile" data-fighter="tessa-pressa">
-          <div class="fighter-tile-hit" id="tessa-pressa" tabindex="0">
-            <img class="fighter-thumb" src="assets/crew/stills/tessa.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+        <li class="fighter-tile" data-fighter="tessa-pressa" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="tessa-pressa" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/tessa.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">Tessa Pressa</span>
-            <span class="sr-only">Headband tied, wraps on, bench loaded. The squad's resident brawler and gentle giant. Fun fact: apologizes to the weights before putting them down.</span>
-          </div>
+          </button>
         </li>
-      <li class="fighter-tile" data-fighter="nad-max">
-          <a class="fighter-tile-hit" id="nad-max" href="nad-1000.html">
-            <img class="fighter-thumb" src="assets/crew/stills/nad.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+        <li class="fighter-tile" data-fighter="nad-max" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="nad-max" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/nad.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">NAD+ Max</span>
-            <span class="sr-only">The squad's hype man. First one in, last one out, loudest one the whole time. Fun fact: claps at the end of every elevator ride. NAD+</span>
-          </a>
+          </button>
         </li>
-      <li class="fighter-tile" data-fighter="growth-duo">
-          <a class="fighter-tile-hit" id="growth-duo" href="cjc-1295-ipamorelin.html">
-            <img class="fighter-thumb" src="assets/crew/stills/gd.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+        <li class="fighter-tile" data-fighter="growth-duo" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="growth-duo" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/gd.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">Growth Duo</span>
-            <span class="sr-only">Two best buds who finish each other's sentences... and each other's snacks. Fun fact: they've never agreed on who's the "taller" one. CJC-1295 + Ipamorelin</span>
-          </a>
+          </button>
         </li>
-      <li class="fighter-tile" data-fighter="selank">
-          <a class="fighter-tile-hit" id="selank" href="selank-10.html">
-            <img class="fighter-thumb" src="assets/crew/stills/selank-zen.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+        <li class="fighter-tile" data-fighter="selank" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="selank" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/selank-zen.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">Selank</span>
-            <span class="sr-only">Calmest guy in the alley.</span>
-          </a>
+          </button>
         </li>
-      <li class="fighter-tile" data-fighter="klowie">
-          <a class="fighter-tile-hit" id="klowie" href="klow.html">
-            <img class="fighter-thumb" src="assets/crew/stills/klowie.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+        <li class="fighter-tile" data-fighter="klowie" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="klowie" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/klowie.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">KLOWIE</span>
-            <span class="sr-only">Wink first, questions later.</span>
-          </a>
+          </button>
         </li>
-      <li class="fighter-tile" data-fighter="wolverine">
-          <div class="fighter-tile-hit" id="wolverine" tabindex="0">
-            <img class="fighter-thumb" src="assets/crew/stills/wolv.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+        <li class="fighter-tile" data-fighter="wolverine" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="wolverine" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/wolv.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">Wolverine</span>
-            <span class="sr-only">Lone wolf with a soft side. Grumbles a lot, but always shows up for the squad. Fun fact: secretly names every gym plant.</span>
-          </div>
+          </button>
         </li>
-      <li class="fighter-tile" data-fighter="the-deadpool-blend">
-          <div class="fighter-tile-hit" id="the-deadpool-blend" tabindex="0">
-            <img class="fighter-thumb" src="assets/crew/stills/dead.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+        <li class="fighter-tile" data-fighter="the-deadpool-blend" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="the-deadpool-blend" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/dead.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">The Deadpool Blend</span>
-            <span class="sr-only">Chaos in a cap. Talks to the camera, the crew, and sometimes the furniture. Fun fact: has been banned from three group photos for photobombing.</span>
-          </div>
+          </button>
         </li>
-      <li class="fighter-tile" data-fighter="reta-shredda">
-          <a class="fighter-tile-hit" id="reta-shredda" href="glp3-rt30.html">
-            <img class="fighter-thumb" src="assets/crew/stills/reta.webp" width="864" height="1152" alt="" loading="lazy" decoding="async">
+        <li class="fighter-tile" data-fighter="reta-shredda" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="reta-shredda" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/reta.webp" width="864" height="1152" alt="" decoding="async">
             <span class="fighter-tile-name">Reta Shredda</span>
-            <span class="sr-only">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners. Fun fact: his favorite word is "next." GLP3-RT</span>
-          </a>
+          </button>
         </li>
-      <li class="fighter-tile fighter-tile--open" aria-hidden="true">
+        <li class="fighter-tile fighter-tile--open" aria-hidden="true">
           <!-- reserved slot for a later fighter -->
           <div class="fighter-tile-hit fighter-tile-hit--open"></div>
         </li>
       </ul>
+
     </div>
     <p class="crew-more"><a class="link-arrow" href="crew.html">Full roster</a></p>
     <p class="crew-ruo"><strong>Research Use Only.</strong> Not for human consumption. <a href="disclaimer.html">Full disclaimer</a>.</p>

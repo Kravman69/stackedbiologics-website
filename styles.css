@@ -2644,18 +2644,39 @@ body.nav-open .mobile-nav { display: flex; }
   padding: 16px;
 }
 .fighter-stage {
-  display: grid;
-  min-height: 280px;
   margin-bottom: 16px;
-  padding: 14px;
+  padding: 12px;
   background: rgba(4, 8, 16, 0.72);
   border: 4px solid #16384a;
 }
+.tape-shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.tape-nav {
+  width: 48px;
+  height: 72px;
+  padding: 0;
+  color: #f6ff4a;
+  background: #070b12;
+  border: 3px solid #39f3ff;
+  box-shadow: 3px 3px 0 #ff2bd6;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.tape-nav:hover { background: #102033; }
+.tape-nav:focus-visible,
+.tape a:focus-visible {
+  outline: 3px solid #f6ff4a;
+  outline-offset: 3px;
+}
 .fighter-detail {
   display: none;
-  grid-template-columns: minmax(180px, 340px) 1fr;
+  grid-template-columns: minmax(200px, 400px) minmax(0, 1fr);
   gap: 22px;
-  align-items: center;
+  align-items: start;
 }
 .fighter-board[data-selected="the-tan-man"] .fighter-detail[data-fighter="the-tan-man"],
 .fighter-board[data-selected="growth-duo"] .fighter-detail[data-fighter="growth-duo"],
@@ -2671,12 +2692,12 @@ body.nav-open .mobile-nav { display: flex; }
 .fighter-portrait {
   position: relative;
   display: block;
-  width: min(100%, 340px);
+  width: min(100%, 400px);
   aspect-ratio: 3 / 4;
   margin-inline: auto;
   background: #2a0844;
   border: 4px solid #39f3ff;
-  box-shadow: inset 0 0 0 3px #070b12;
+  box-shadow: inset 0 0 0 3px #070b12, 6px 6px 0 #ff2bd6;
   overflow: hidden;
 }
 .crew-art { position: relative; }
@@ -2691,13 +2712,64 @@ body.nav-open .mobile-nav { display: flex; }
   background: #2a0844;
 }
 .crew-art--playing .fighter-poster { visibility: hidden; }
+.tape-title,
+.tape-kicker {
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-weight: 400;
+  line-height: 1.7;
+  margin: 0;
+}
+.tape-title {
+  font-size: clamp(0.58rem, 1.2vw, 0.72rem);
+  color: #f6ff4a;
+  text-shadow: 2px 2px 0 #ff2bd6;
+}
+.tape-kicker {
+  margin-top: 12px;
+  font-size: clamp(0.5rem, 1vw, 0.62rem);
+  color: #ff7ae6;
+}
 .fighter-bio h3 {
   font-family: "Press Start 2P", ui-monospace, monospace;
   font-weight: 400;
-  font-size: clamp(0.68rem, 1.5vw, 0.92rem);
+  font-size: clamp(0.72rem, 1.6vw, 1rem);
   line-height: 1.7;
   color: #39f3ff;
+  margin: 8px 0 0;
+}
+.tape {
+  margin: 16px 0 0;
+}
+.tape div {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 2px solid rgba(57, 243, 255, 0.35);
+}
+.tape dt {
   margin: 0;
+  color: #f6ff4a;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tape dd {
+  margin: 0;
+  color: #e8f7ff;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.tape a { color: #8ef7ff; }
+.tape sub { font-size: 0.72em; }
+.tape-ruo {
+  margin: 12px 0 0;
+  color: #9fb0c3;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .crew-blurb {
   color: #d5deea;
@@ -2747,12 +2819,15 @@ body.nav-open .mobile-nav { display: flex; }
 .fighter-tile-hit {
   display: flex;
   flex-direction: column;
+  width: 100%;
   height: 100%;
+  padding: 0;
   color: #e8f7ff;
   background: #0a1018;
   border: 4px solid #1c4d5c;
   box-shadow: inset 0 0 0 2px #070b12;
   overflow: hidden;
+  text-align: center;
 }
 .fighter-thumb {
   width: 100%;
@@ -2895,6 +2970,24 @@ body.nav-open .mobile-nav { display: flex; }
 }
 .crew-scene--not-found .continue-still { display: none; }
 .crew-scene--not-found .continue-loop { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .fighter-detail.is-flash {
+    animation: tape-flash 240ms steps(3, end);
+  }
+  .fighter-detail .fighter-poster,
+  .fighter-detail .fighter-idle:not([hidden]) {
+    animation: fighter-bob 1s ease-in-out infinite;
+  }
+}
+@keyframes tape-flash {
+  0% { transform: translateX(18px); filter: brightness(2.1); }
+  55% { transform: translateX(0); filter: brightness(1.45); }
+  100% { transform: none; filter: none; }
+}
+@keyframes fighter-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .fighter-idle,
   .crew-scene--not-found .continue-loop,
@@ -2902,6 +2995,8 @@ body.nav-open .mobile-nav { display: flex; }
   .crew-scene--not-found .continue-still,
   .cart-empty img { display: block !important; }
   .crew-art--playing .fighter-poster { visibility: visible; }
+  .fighter-detail .fighter-poster,
+  .fighter-detail .fighter-idle { animation: none; }
 }
 @media (max-width: 980px) {
   .fighter-grid { grid-template-columns: repeat(4, 1fr); }
@@ -2915,6 +3010,15 @@ body.nav-open .mobile-nav { display: flex; }
   .fighter-grid { grid-template-columns: repeat(3, 1fr); }
   .fighter-portrait { max-width: 280px; }
   .fighter-thumb { height: 96px; }
+  .tape-shell {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "window window" "prev next";
+  }
+  .tape-window { grid-area: window; }
+  .tape-prev { grid-area: prev; }
+  .tape-next { grid-area: next; }
+  .tape-nav { width: 100%; height: 44px; }
+  .tape div { grid-template-columns: 1fr; gap: 2px; }
   .crew-hero { border-radius: 8px; }
   .fighter-board { box-shadow: 0 0 0 3px #070b12, 0 0 0 6px #ff2bd6; }
 }
