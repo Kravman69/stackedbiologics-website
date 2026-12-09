@@ -1014,6 +1014,7 @@ body.nav-open .mobile-nav { display: flex; }
   text-underline-offset: 2px;
 }
 .footer-legal a:hover { color: var(--brand-200); }
+.foot-social { margin: 0 0 10px; }
 
 .prose-block a.link-arrow { margin-top: 8px; }
 
