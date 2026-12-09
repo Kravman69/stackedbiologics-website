@@ -354,44 +354,4 @@
     board._arm();
   });
 
-  function armCart() {
-    if (reduce) return;
-    var empty = document.querySelector(".cart-drawer.open .cart-empty");
-    if (!empty || empty.hidden || empty.dataset.armed) return;
-    empty.dataset.armed = "1";
-    var video = document.createElement("video");
-    video.className = "crew-cart-empty";
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    video.setAttribute("playsinline", "");
-    video.loop = true;
-    video.autoplay = true;
-    video.preload = "none";
-    video.poster = "assets/crew/scenes/continue-poster.jpg";
-    video.setAttribute("aria-hidden", "true");
-    var webm = document.createElement("source");
-    webm.src = "assets/crew/scenes/continue-loop.webm";
-    webm.type = "video/webm";
-    var mp4 = document.createElement("source");
-    mp4.src = "assets/crew/scenes/continue-loop.mp4";
-    mp4.type = "video/mp4";
-    video.appendChild(webm);
-    video.appendChild(mp4);
-    var still = empty.querySelector("img");
-    if (still) still.hidden = true;
-    empty.insertBefore(video, empty.firstChild);
-    var pending = video.play();
-    if (pending && pending.catch) {
-      pending.catch(function () {
-        video.remove();
-        if (still) still.hidden = false;
-      });
-    }
-  }
-
-  document.addEventListener("click", function (event) {
-    if (!event.target.closest(".cart-btn, [data-cart-close], .cart-backdrop")) return;
-    setTimeout(armCart, 60);
-  });
 })();

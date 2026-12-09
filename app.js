@@ -144,7 +144,7 @@
         '<div class="cart-scroll">' +
           '<div class="cart-view">' +
             '<div class="cart-list"></div>' +
-            '<p class="cart-empty"><img class="crew-cart-empty" data-scene="not-found" src="assets/crew/scenes/continue.webp" width="1600" height="1000" alt="The Tan Man in a rainy alley beside a sign that reads Continue?" data-continue-still="1" loading="lazy" decoding="async"><span>Your cart is empty.</span></p>' +
+            '<p class="cart-empty"><img class="crew-cart-empty" data-scene="empty-cart" src="assets/crew/scenes/empty-cart.webp" width="1600" height="1000" alt="The Tan Man sitting beside an empty shopping cart in a rainy alley." loading="lazy" decoding="async"><span>Your cart is empty.</span></p>' +
           '</div>' +
           '<form class="checkout-view" hidden novalidate>' +
             '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -169,6 +169,9 @@
             '<p class="co-note">Research use only. By placing this order you confirm you are 21+ and a qualified researcher.</p>' +
           '</form>' +
           '<div class="cart-sent" hidden>' +
+            '<figure class="story-scene story-scene--inline" data-story="waiting" hidden><img src="assets/crew/scenes/waiting-tan.webp" width="1600" height="1000" alt="The Tan Man waiting at a rainy bus stop." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/waiting-tan-poster.jpg" hidden><source data-src="assets/crew/scenes/waiting-tan-loop.webm" type="video/webm"><source data-src="assets/crew/scenes/waiting-tan-loop.mp4" type="video/mp4"></video></figure>' +
+            '<figure class="story-scene story-scene--inline" data-story="win" hidden><img src="assets/crew/scenes/win-nad.webp" width="1600" height="1000" alt="NAD+ Max on a motorcycle with both fists raised." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/win-nad-poster.jpg" hidden><source data-src="assets/crew/scenes/win-nad-loop.webm" type="video/webm"><source data-src="assets/crew/scenes/win-nad-loop.mp4" type="video/mp4"></video></figure>' +
+            '<figure class="story-scene story-scene--inline" data-story="ko" hidden><img src="assets/crew/scenes/ko-tan.webp" width="1600" height="1000" alt="The Tan Man on the ground in a rainy alley under a K.O. sign." decoding="async"><video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/ko-tan-poster.jpg" hidden><source data-src="assets/crew/scenes/ko-tan-loop.webm" type="video/webm"><source data-src="assets/crew/scenes/ko-tan-loop.mp4" type="video/mp4"></video></figure>' +
             '<div class="cart-sent-ic">&#10003;</div>' +
             '<h3>Sending\u2026</h3>' +
             '<p>Sending your order\u2026</p>' +
@@ -195,6 +198,7 @@
     coView = drawer.querySelector('.checkout-view');
     coForm = coView;
     sent = drawer.querySelector('.cart-sent');
+    if (window.sbWatchStories) window.sbWatchStories(drawer);
 
     drawer.addEventListener('click', function (e) {
       if (e.target.closest('[data-cart-close]')) { closeDrawer(); return; }
@@ -404,8 +408,63 @@
     }).join('');
   }
 
+  function showStory(name) {
+    if (!drawer) return;
+    drawer.querySelectorAll('.cart-sent .story-scene').forEach(function (fig) {
+      fig.hidden = fig.getAttribute('data-story') !== name;
+    });
+    if (window.sbWatchStories) window.sbWatchStories(drawer);
+  }
+
+  function meteredConnection() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return false;
+    if (c.saveData) return true;
+    if (c.type === 'cellular') return true;
+    var eff = c.effectiveType || '';
+    return eff === 'slow-2g' || eff === '2g' || eff === '3g';
+  }
+
+  function armEmptyCart() {
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce || meteredConnection()) return;
+    var empty = drawer && drawer.querySelector('.cart-empty');
+    if (!empty || empty.hidden || empty.dataset.armed) return;
+    empty.dataset.armed = '1';
+    var video = document.createElement('video');
+    video.className = 'crew-cart-empty';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.loop = true;
+    video.preload = 'none';
+    video.poster = 'assets/crew/scenes/empty-cart-poster.jpg';
+    video.setAttribute('aria-hidden', 'true');
+    var webm = document.createElement('source');
+    webm.src = 'assets/crew/scenes/empty-cart-loop.webm';
+    webm.type = 'video/webm';
+    var mp4 = document.createElement('source');
+    mp4.src = 'assets/crew/scenes/empty-cart-loop.mp4';
+    mp4.type = 'video/mp4';
+    video.appendChild(webm);
+    video.appendChild(mp4);
+    var still = empty.querySelector('img');
+    if (still) still.hidden = true;
+    empty.insertBefore(video, empty.firstChild);
+    var pending = video.play();
+    if (pending && pending.catch) {
+      pending.catch(function () {
+        video.remove();
+        if (still) still.hidden = false;
+      });
+    }
+  }
+
   function showCartView() {
     if (!drawer) return;
+    showStory('');
     drawer.classList.remove('co-mode');
     drawer.classList.remove('pay-mode');
     cartView.hidden = false; coView.hidden = true; sent.hidden = true;
@@ -719,6 +778,7 @@
     }
 
     function showSentMsg(ok) {
+      showStory(ok ? 'win' : 'ko');
       var msg = drawer.querySelector('.cart-sent p');
       var h = drawer.querySelector('.cart-sent h3');
       if (h) h.textContent = ok ? 'Order received — now submit payment' : 'Almost there';
@@ -806,6 +866,7 @@
     /* The payment step keeps the full-page frame. Dropping straight back to the
        narrow 560px drawer forced ~1000px of scrolling on desktop while 600px of
        screen width sat unused. */
+    showStory('waiting');
     drawer.classList.remove('co-mode');
     drawer.classList.add('pay-mode');
     var rc = drawer.querySelector('.co-recap'); if (rc) rc.hidden = true;
@@ -829,6 +890,7 @@
     if (!sentOpen()) showCartView();
     drawer.classList.add('open');
     document.body.style.overflow = 'hidden';
+    armEmptyCart();
   }
   function closeDrawer() {
     if (!drawer) return;
@@ -1082,6 +1144,77 @@
     if (sortSel) sortSel.addEventListener('change', apply);
     apply();
   }
+})();
+
+/* Story scenes. Video stays unloaded until it is on screen.
+   Above-the-fold clips do not autoplay on a metered or slow connection. */
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  function metered() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return false;
+    if (c.saveData) return true;
+    if (c.type === "cellular") return true;
+    var eff = c.effectiveType || "";
+    return eff === "slow-2g" || eff === "2g" || eff === "3g";
+  }
+
+  function arm(scene) {
+    if (reduce || scene.dataset.armed || scene.hidden) return;
+    var top = scene.getBoundingClientRect().top;
+    if (metered()) {
+      if (top >= window.innerHeight - 8) return;
+      if (window.scrollY < 32 && top < window.innerHeight) return;
+    }
+    var video = scene.querySelector("video");
+    if (!video) return;
+    scene.dataset.armed = "1";
+    video.querySelectorAll("source").forEach(function (source) {
+      var src = source.getAttribute("data-src");
+      if (src && !source.getAttribute("src")) source.setAttribute("src", src);
+    });
+    video.hidden = false;
+    video.load();
+    video.addEventListener("playing", function () {
+      var still = scene.querySelector("img");
+      if (still) still.style.visibility = "hidden";
+    }, { once: true });
+    var pending = video.play();
+    if (pending && pending.catch) {
+      pending.catch(function () {
+        video.hidden = true;
+        scene.dataset.armed = "";
+      });
+    }
+  }
+
+  var io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) arm(entry.target);
+      });
+    }, { threshold: 0.35 });
+  }
+
+  window.sbWatchStories = function (root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll(".story-scene").forEach(function (scene) {
+      if (scene.dataset.watched) {
+        if (!scene.hidden) arm(scene);
+        return;
+      }
+      scene.dataset.watched = "1";
+      if (io) io.observe(scene);
+      else if (!scene.hidden) arm(scene);
+    });
+  };
+
+  function boot() { window.sbWatchStories(document); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
 
 /* Reviews — render only when real reviews exist. Add entries like:

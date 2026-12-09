@@ -2976,6 +2976,66 @@ body.nav-open .mobile-nav { display: flex; }
   margin: 0 auto 14px;
   border-radius: 20px;
 }
+.story-hero { padding-block: 78px 68px; }
+.story-hero > .container { position: relative; z-index: 1; }
+.story-scene--hero {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.story-scene--hero img,
+.story-scene--hero video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+.story-scene--hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 10, 18, 0.74) 0%, rgba(5, 10, 18, 0.62) 46%, rgba(5, 10, 18, 0.9) 100%);
+}
+.story-scene--band {
+  position: relative;
+  width: min(1180px, calc(100% - 48px));
+  margin: 8px auto 36px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.story-scene--band img,
+.story-scene--band video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.story-scene--band video,
+.story-scene--inline video {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.story-scene--inline {
+  position: relative;
+  margin: 0 0 14px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.story-scene--inline img,
+.story-scene--inline video {
+  display: block;
+  width: 100%;
+  height: 168px;
+  object-fit: cover;
+  object-position: center 32%;
+}
+.cart-sent .story-scene--inline:not([hidden]) ~ .cart-sent-ic { display: none; }
 
 .crew-scene--not-found .continue-loop,
 .crew-scene--not-found .continue-still {
@@ -2998,7 +3058,9 @@ body.nav-open .mobile-nav { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   .fighter-idle,
   .crew-scene--not-found .continue-loop,
-  .cart-empty video { display: none !important; }
+  .cart-empty video,
+  .story-scene video { display: none !important; }
+  .story-scene img { visibility: visible !important; }
   .crew-scene--not-found .continue-still,
   .cart-empty img { display: block !important; }
   .crew-art--playing .fighter-poster { visibility: visible; }
