@@ -111,6 +111,9 @@
 <script>(function(){var i=document.getElementById("coaSearch"),t=document.getElementById("coaTable"),e=document.getElementById("coaEmpty");if(!i)return;i.addEventListener("input",function(){var q=i.value.toLowerCase(),n=0,rows=t.tBodies[0].rows;for(var r=0;r<rows.length;r++){var m=rows[r].textContent.toLowerCase().indexOf(q)>-1;rows[r].hidden=!m;if(m)n++;}e.hidden=n>0;});})();</script>
 </main>
 
+<div class="crew-footer-peek" data-scene="footer-peek">
+  <img src="assets/crew/clips/tessa-stance-poster.webp" width="720" height="960" alt="Tessa Pressa" loading="lazy" decoding="async">
+</div>
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
@@ -164,7 +167,8 @@
       </div>
     </div>
     <div class="footer-legal">
-      <p><strong>Research Use Only.</strong> Not for human consumption. <a href="disclaimer.html">Full disclaimer</a>. Copyright &copy; 2026 Project Stacked, LLC. All Rights Reserved. &middot; www.stackedbiologics.com</p>
+      <p class="footer-ruo">Research use only. Not for human consumption.</p>
+      <p>Copyright &copy; 2026 Project Stacked, LLC. All Rights Reserved. &middot; www.stackedbiologics.com</p>
     </div>
   </div>
 </footer>

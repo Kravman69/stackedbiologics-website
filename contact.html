@@ -41,9 +41,15 @@
   <a href="disclaimer.html">Disclaimer</a>
 </nav>
 <main id="main">
-<section class="compound-hero mol-surface compound-hero--center">
+<section class="compound-hero mol-surface compound-hero--center story-hero">
+  <figure class="story-scene story-scene--hero" data-story="phonebooth-klowie" aria-hidden="true">
+    <img src="assets/crew/scenes/phonebooth-klowie.webp" width="1600" height="1000" alt="" decoding="async">
+    <video class="story-loop" muted playsinline loop preload="none" poster="assets/crew/scenes/phonebooth-klowie-poster.jpg" hidden>
+      <source data-src="assets/crew/scenes/phonebooth-klowie-loop.webm" type="video/webm">
+      <source data-src="assets/crew/scenes/phonebooth-klowie-loop.mp4" type="video/mp4">
+    </video>
+  </figure>
   <div class="container narrow">
-    <span class="badge-ruo">Research use only</span>
     <h1>Contact</h1>
     <p class="class-line">Text us. We are in Provo, Utah.</p>
     <a class="text-peptide" href="sms:+18019998192?&body=PEPTIDE"><span class="text-peptide-kicker">Text peptide to</span><span class="text-peptide-num">801-999-8192</span></a>
@@ -54,6 +60,9 @@
   </div>
 </section>
 </main>
+<div class="crew-footer-peek" data-scene="footer-peek">
+  <img src="assets/crew/clips/tessa-stance-poster.webp" width="720" height="960" alt="Tessa Pressa" loading="lazy" decoding="async">
+</div>
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
@@ -77,7 +86,7 @@
       </div>
     </div>
     <div class="footer-legal">
-      <p><strong>Research Use Only.</strong> Not for human consumption. <a href="disclaimer.html">Full disclaimer</a>.</p>
+      <p class="footer-ruo">Research use only. Not for human consumption.</p>
     </div>
   </div>
 </footer>
