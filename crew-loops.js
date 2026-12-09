@@ -238,8 +238,29 @@
       select(board.getAttribute("data-selected") || list[0], "init");
     }
 
+    function productHref(id) {
+      var node = board.querySelector('[data-fighter="' + id + '"][data-href]');
+      return node ? node.getAttribute("data-href") : "";
+    }
+
+    function goProduct(id) {
+      var href = productHref(id);
+      if (!href) return;
+      shoutFight();
+      window.clearTimeout(board._leave);
+      board._leave = window.setTimeout(function () {
+        window.location.href = href;
+      }, 600);
+    }
+
+    function cancelLeave() {
+      window.clearTimeout(board._leave);
+      board._leave = 0;
+    }
+
     board.querySelectorAll(".tape-nav").forEach(function (button) {
       button.addEventListener("click", function () {
+        cancelLeave();
         if (!keepCycling) board._held = true;
         step(button.classList.contains("tape-prev") ? -1 : 1, "user");
         arm();
@@ -247,13 +268,39 @@
     });
 
     board.addEventListener("click", function (event) {
+      if (event.target.closest(".order-btn, .tape-nav, .fighter-buy")) {
+        cancelLeave();
+        return;
+      }
       var tab = event.target.closest('.fighter-tile-hit[role="tab"]');
-      if (!tab || !board.contains(tab)) return;
+      if (tab && board.contains(tab)) {
+        var tile = tab.closest(".fighter-tile");
+        if (!tile) return;
+        if (!keepCycling) board._held = true;
+        var id = tile.getAttribute("data-fighter");
+        select(id, "user");
+        if (keepCycling) goProduct(id);
+        arm();
+        return;
+      }
+      if (!keepCycling) return;
+      var card = event.target.closest(".fighter-portrait, .fighter-bio");
+      if (!card || !board.contains(card)) return;
+      var detail = card.closest(".fighter-detail");
+      if (!detail) return;
+      goProduct(detail.getAttribute("data-fighter"));
+    });
+
+    board.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" || event.altKey || event.metaKey || event.ctrlKey) return;
+      var tab = event.target.closest && event.target.closest('.fighter-tile-hit[role="tab"]');
+      if (!tab || !board.contains(tab) || !keepCycling) return;
+      event.preventDefault();
       var tile = tab.closest(".fighter-tile");
       if (!tile) return;
-      if (!keepCycling) board._held = true;
-      select(tile.getAttribute("data-fighter"), "user");
-      if (keepCycling) shoutFight();
+      var id = tile.getAttribute("data-fighter");
+      select(id, "user");
+      goProduct(id);
       arm();
     });
 
