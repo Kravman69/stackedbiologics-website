@@ -2,7 +2,8 @@
    One entry per fighter. The card reads webm, mp4, and poster from that entry.
    still is the tile and the reduced-motion frame.
    The portrait bobs in CSS (fighter-bob, 8px, 1s). The stance clip plays on top.
-   Slugs: tan, tessa, nad, gd, selank, klow, wolv, dead, reta, semax. */
+   Slugs: tan, tessa, nad, gd, selank, klow, wolv, dead, reta, semax, enclo.
+   Enclo has a still only. The portrait still bobs in CSS. */
 (function () {
   "use strict";
 
@@ -66,6 +67,10 @@
       mp4: "assets/crew/clips/semax-stance.mp4",
       poster: "assets/crew/clips/semax-stance-poster.webp",
       still: "assets/crew/stills/semax-stance.webp"
+    },
+    "enclo": {
+      poster: "assets/crew/stills/enclo-stance.webp",
+      still: "assets/crew/stills/enclo-stance.webp"
     }
   };
 
@@ -110,7 +115,7 @@
     if (reduce) return;
     var clip = CLIPS[id];
     var video = board.querySelector('.fighter-detail[data-fighter="' + id + '"] .fighter-idle');
-    if (!clip || !video) return;
+    if (!clip || !video || !clip.webm || !clip.mp4) return;
     if (video.dataset.clipKey === id && !video.paused && video.currentTime > 0) return;
     stopAll(board);
     var webm = document.createElement("source");

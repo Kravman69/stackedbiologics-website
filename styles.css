@@ -2769,8 +2769,19 @@ body.nav-open .mobile-nav { display: flex; }
 .fighter-board[data-selected="tessa-pressa"] .fighter-detail[data-fighter="tessa-pressa"],
 .fighter-board[data-selected="klowie"] .fighter-detail[data-fighter="klowie"],
 .fighter-board[data-selected="selank"] .fighter-detail[data-fighter="selank"],
-.fighter-board[data-selected="semax"] .fighter-detail[data-fighter="semax"] {
+.fighter-board[data-selected="semax"] .fighter-detail[data-fighter="semax"],
+.fighter-board[data-selected="enclo"] .fighter-detail[data-fighter="enclo"] {
   display: grid;
+}
+.holy-hero {
+  max-width: 760px;
+  margin: 22px auto 0;
+}
+.holy-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
 }
 .fighter-portrait {
   position: relative;
