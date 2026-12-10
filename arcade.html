@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0a1421">
+<title>Stacked Sparring Demo</title>
+<meta name="description" content="Stacked Sparring is a demo with cartoon violence. Keyboard, touch, and gamepad. Ages 21+.">
+<link rel="canonical" href="https://www.stackedbiologics.com/arcade.html">
+<link rel="dns-prefetch" href="https://embed.tawk.to">
+<link rel="icon" type="image/png" href="sb-favicon.png">
+<link rel="stylesheet" href="styles.css?v=crew17">
+<script src="analytics.js?v=optout1" defer></script>
+<style>
+.arcade-page { padding-block: 36px 48px; }
+.arcade-page h1 { margin: 8px 0 10px; }
+.arcade-note { color: var(--muted); max-width: 42rem; margin: 0; }
+.arcade-stage {
+  position: relative;
+  width: min(1100px, 100%);
+  margin: 22px auto 0;
+  aspect-ratio: 16 / 9;
+  background: #060b1c;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.arcade-stage iframe { width: 100%; height: 100%; border: 0; display: block; background: #060b1c; }
+.arcade-gate[hidden],
+.arcade-stage iframe[hidden] { display: none; }
+.arcade-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(6, 11, 28, 0.94);
+}
+.arcade-gate-card {
+  width: min(440px, 100%);
+  background: var(--ink-850);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 14px;
+  padding: 22px 22px 18px;
+  text-align: center;
+}
+.arcade-gate-card h2 { margin: 6px 0 10px; font-size: 1.6rem; }
+.arcade-gate-card p { color: var(--muted); margin: 0 0 16px; }
+.arcade-gate-card .btn { min-width: 200px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-footer { display: none; }
+  .arcade-page { padding-block: 6px 8px; }
+  .arcade-page h1 { font-size: 1.15rem; line-height: 1.1; margin: 0 0 2px; }
+  .arcade-note { font-size: 0.78rem; line-height: 1.3; }
+  .arcade-stage {
+    width: 100%;
+    aspect-ratio: auto;
+    height: calc(100dvh - var(--nav-h) - 86px);
+    min-height: 170px;
+    margin-top: 6px;
+    border-radius: 8px;
+  }
+  .arcade-gate { padding: 8px; }
+  .arcade-gate-card { padding: 8px 12px 10px; }
+  .arcade-gate-card .eyebrow { margin-bottom: 0; }
+  .arcade-gate-card h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  .arcade-gate-card p { margin-bottom: 8px; font-size: 0.82rem; line-height: 1.3; }
+  .arcade-gate-card .btn { height: 38px; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="Stacked Biologics home">
+      <img class="brand-mark" src="sb-mark.webp" width="48" height="79" alt="Stacked Biologics">
+      <img width="361" height="96" class="brand-word" src="sb-wordmark.webp" alt="Stacked Biologics">
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Products</a>
+      <a href="stacks.html">Stacks</a>
+      <a href="delivery.html">Delivery &amp; Payment</a>
+      <a href="contact.html">Contact</a>
+      <a href="arcade.html" aria-current="page">Arcade</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+<nav class="mobile-nav" aria-label="Mobile">
+  <a href="index.html">Home</a>
+  <a href="catalog.html">Products</a>
+  <a href="stacks.html">Stacks</a>
+  <a href="delivery.html">Delivery &amp; Payment</a>
+  <a href="contact.html">Contact</a>
+  <a href="arcade.html">Arcade</a>
+  <a href="disclaimer.html">Disclaimer</a>
+</nav>
+<main id="main">
+<section class="section arcade-page">
+  <div class="container">
+    <p class="eyebrow">Demo</p>
+    <h1>Stacked Sparring</h1>
+    <p class="arcade-note">Keyboard, touch, and gamepad are supported. On a phone, turn sideways.</p>
+    <div class="arcade-stage">
+      <div class="arcade-gate" id="arcade-gate" role="dialog" aria-modal="true" aria-labelledby="arcade-gate-title">
+        <div class="arcade-gate-card">
+          <p class="eyebrow">Ages 21+</p>
+          <h2 id="arcade-gate-title">Confirm your age</h2>
+          <p>This demo has cartoon violence and is for ages 21 and older.</p>
+          <button class="btn btn-primary" type="button" id="arcade-enter">I am 21 or older</button>
+        </div>
+      </div>
+      <iframe id="arcade-frame" title="Stacked Sparring demo" hidden></iframe>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="brand-col">
+        <a class="footer-brand" href="index.html" aria-label="Stacked Biologics home">
+          <img src="sb-mark.webp" width="38" height="63" alt="Stacked Biologics">
+          <img width="361" height="96" class="footer-word" src="sb-wordmark.webp" alt="">
+        </a>
+        <p>Stacked Sparring is a demo. Cartoon violence. Ages 21+.</p>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <div class="foot-links">
+          <a href="index.html">Home</a>
+          <a href="arcade.html">Arcade</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <p class="foot-social" style="margin:0 0 10px"><a href="https://www.instagram.com/stackedsquad" target="_blank" rel="noopener">Instagram</a> · <a href="https://x.com/TeamStackedHQ" target="_blank" rel="noopener">X</a></p>
+      <p class="footer-ruo">Cartoon violence. Ages 21+.</p>
+    </div>
+  </div>
+</footer>
+<script>
+(function () {
+  var KEY = 'sb-arcade-21';
+  var gate = document.getElementById('arcade-gate');
+  var frame = document.getElementById('arcade-frame');
+  function openGame() {
+    gate.hidden = true;
+    frame.hidden = false;
+    if (!frame.getAttribute('src')) frame.src = 'arcade/game.html';
+  }
+  var remembered = false;
+  try { remembered = localStorage.getItem(KEY) === 'yes'; } catch (e) {}
+  if (remembered) { openGame(); return; }
+  document.getElementById('arcade-enter').addEventListener('click', function () {
+    try { localStorage.setItem(KEY, 'yes'); } catch (e) {}
+    openGame();
+  });
+})();
+</script>
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+var __sbTawkT0=Date.now();
+/* Never auto-open. Widget stays hidden until it is confirmed minimized, so the
+   expanded panel never paints; any self-fired maximize in the first seconds is
+   swatted. User clicks still open it normally. */
+Tawk_API.onBeforeLoad=function(){try{Tawk_API.hideWidget();}catch(e){}};
+Tawk_API.onLoad=function(){try{Tawk_API.minimize();setTimeout(function(){try{Tawk_API.minimize();Tawk_API.showWidget();}catch(e){}},80);}catch(e){}};
+Tawk_API.onChatMaximized=function(){
+  if (Date.now()-__sbTawkT0 < 8000){ try{Tawk_API.minimize();}catch(e){} }
+};
+Tawk_API.customStyle={visibility:{mobile:{position:'br',xOffset:12,yOffset:78}}};
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6a5fff0a642ea11d490f1d7b/1ju3fogko';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+</body>
+</html>
