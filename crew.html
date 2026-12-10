@@ -38,7 +38,7 @@
 <meta property="og:description" content="Meet the Crew, the sticker squad at Stacked Biologics.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.stackedbiologics.com/crew.html">
-<link rel="stylesheet" href="styles.css?v=crew16">
+<link rel="stylesheet" href="styles.css?v=crew17">
 <script src="age-gate.js" defer></script>
 <script src="analytics.js" defer></script>
 <script src="stock.js?v=20261209" defer></script>
@@ -84,7 +84,7 @@
       <span>Choose your fighters</span>
     </nav>
     <h1 id="crew-heading" class="lineup-label">Choose your fighters</h1>
-    <p class="class-line">10 fighters.</p>
+    <p class="class-line">11 fighters.</p>
   </div>
 </section>
 <section class="section crew-section" id="crew" aria-labelledby="crew-heading">
@@ -268,12 +268,29 @@
                 </div>
               </div>
             </div>
+            <div class="fighter-detail" data-fighter="enclo" data-href="enclomiphene.html">
+              <div class="crew-art fighter-portrait" data-clip="enclo">
+                <img class="fighter-poster" src="assets/crew/stills/enclo-stance.webp" width="720" height="960" alt="ENCLO, a mustached Enclomiphene bottle mid-strike, with wild hair and a blue uniform" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/stills/enclo-stance.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>ENCLO</h3>
+                <p class="crew-product"><a href="enclomiphene.html">Enclomiphene 750 mg</a></p>
+                <p class="crew-blurb">Pure, hairy, mustached testosterone. He steps in mid-swing and the squad makes room.</p>
+                <div class="fighter-buy">
+                  <span class="pc-price">$79</span>
+                  <button class="btn btn-primary fighter-add order-btn" type="button" data-id="enclomiphene" data-product="Enclomiphene" data-price="$79" data-unit="per bottle">Add to cart</button>
+                </div>
+              </div>
+            </div>
           </div>
           <button class="tape-nav tape-next" type="button" aria-label="Next fighter"><span aria-hidden="true">&#9654;</span></button>
         </div>
       </div>
-      <p class="crew-roster-count">All 10 fighters</p>
-      <ul class="fighter-grid" role="tablist" aria-label="All 10 fighters">
+      <p class="crew-roster-count">All 11 fighters</p>
+      <ul class="fighter-grid" role="tablist" aria-label="All 11 fighters">
         <li class="fighter-tile" data-fighter="reta-shredda" role="none">
           <button class="fighter-tile-hit" type="button" role="tab" id="reta-shredda" aria-controls="fight-card" aria-selected="true">
             <img class="fighter-thumb" src="assets/crew/stills/reta-stance.webp" width="864" height="1152" alt="Reta Shredda, a fighter in blue and gold armor and a face mask" decoding="async">
@@ -332,6 +349,12 @@
           <button class="fighter-tile-hit" type="button" role="tab" id="semax" aria-controls="fight-card" aria-selected="false" tabindex="-1">
             <img class="fighter-thumb" src="assets/crew/stills/semax-stance.webp" width="720" height="960" alt="Semax, a fighter typing at a keyboard in front of several monitors" decoding="async">
             <span class="fighter-tile-name">Semax</span>
+          </button>
+        </li>
+        <li class="fighter-tile" data-fighter="enclo" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="enclo" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/crew/stills/enclo-stance.webp" width="720" height="960" alt="ENCLO, a mustached Enclomiphene bottle mid-strike, with wild hair and a blue uniform" decoding="async">
+            <span class="fighter-tile-name">ENCLO</span>
           </button>
         </li>
       </ul>
@@ -402,7 +425,7 @@
   </div>
 </footer>
 
-<script src="crew-loops.js?v=crew9" defer></script>
+<script src="crew-loops.js?v=crew10" defer></script>
 <script src="app.js?v=20261209b" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
