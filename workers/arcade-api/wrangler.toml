@@ -1,0 +1,23 @@
+name = "stacked-arcade-api"
+main = "src/index.js"
+compatibility_date = "2026-12-11"
+compatibility_flags = ["nodejs_compat"]
+
+# Same-origin route the site calls: https://stackedbiologics.com/api/arcade/*
+# Uncomment after this account owns the stackedbiologics.com zone.
+# routes = [
+#   { pattern = "stackedbiologics.com/api/arcade/*", zone_name = "stackedbiologics.com" },
+#   { pattern = "www.stackedbiologics.com/api/arcade/*", zone_name = "stackedbiologics.com" }
+# ]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+# Replace database_id after: npx wrangler d1 create stacked-arcade
+[[d1_databases]]
+binding = "DB"
+database_name = "stacked-arcade"
+database_id = "00000000-0000-4000-8000-000000000001"

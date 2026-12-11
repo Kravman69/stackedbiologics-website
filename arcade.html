@@ -20,6 +20,13 @@
 .arcade-page { padding-block: 36px 48px; }
 .arcade-page h1 { margin: 8px 0 10px; }
 .arcade-note { color: var(--muted); max-width: 42rem; margin: 0; }
+.arcade-board { margin: 28px auto 0; max-width: 720px; }
+.arcade-board h2 { margin: 0 0 6px; }
+.arcade-board-note { color: var(--muted); margin: 0 0 10px; }
+#arcadeBoardList { list-style: none; margin: 0; padding: 0; }
+#arcadeBoardList li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+#arcadeBoardList li.is-winner { color: #f2c14e; font-weight: 700; }
+.arcade-crown { margin-right: 8px; padding: 2px 8px; border-radius: 999px; background: #f2c14e; color: #0b1430; font-size: 0.75rem; }
 .arcade-stage {
   position: relative;
   width: min(1100px, 100%);
@@ -112,6 +119,12 @@ body.arcade-pseudo .arcade-stage {
     <div class="arcade-stage">
       <iframe id="arcade-frame" title="Stacked Sparring demo" src="arcade/game.html" allow="fullscreen" allowfullscreen></iframe>
     </div>
+    <section class="arcade-board" aria-labelledby="arcadeBoardTitle">
+      <h2 id="arcadeBoardTitle">Leaderboard</h2>
+      <p class="arcade-board-note">Highest score wins. The owner picks and verifies the winner. Email addresses are never shown.</p>
+      <ol id="arcadeBoardList"></ol>
+      <p id="arcadeBoardStatus"></p>
+    </section>
   </div>
 </section>
 </main>
@@ -139,7 +152,15 @@ body.arcade-pseudo .arcade-stage {
     </div>
   </div>
 </footer>
+<script src="arcade/arcade-net.js?v=story1"></script>
+<script src="arcade/board.js?v=story1"></script>
 <script>
+(function () {
+  var api = new URLSearchParams(location.search).get('api');
+  if (!api) return;
+  var frame = document.getElementById('arcade-frame');
+  if (frame) frame.src = 'arcade/game.html?api=' + encodeURIComponent(api);
+})();
 window.addEventListener('message', function (e) {
   if (!e.data || e.data.type !== 'sb-arcade-fs') return;
   document.body.classList.toggle('arcade-pseudo', !!e.data.on);
