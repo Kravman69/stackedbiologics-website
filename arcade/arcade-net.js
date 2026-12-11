@@ -28,6 +28,7 @@
       localStorage.setItem(TOKEN, p.token);
       localStorage.setItem(NAME, p.name);
       if (p.high_score != null) localStorage.setItem(HIGH, String(p.high_score));
+      if (p.email) localStorage.setItem("sb-arcade-email", p.email);
     } catch (e) {}
   }
 

@@ -48,13 +48,16 @@
   var style = document.createElement("style");
   style.textContent = [
     "#storyGate,#storyIntro,#storyCard{position:fixed;inset:0;z-index:120000;display:none;align-items:center;justify-content:center;padding:18px;background:#060b1c;color:#fff;font-family:Impact,'Arial Black',system-ui,sans-serif;text-align:center}",
+    "#storyGate{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}",
     "#storyGate.show,#storyIntro.show,#storyCard.show{display:flex}",
-    ".story-box{width:min(560px,100%);background:#0b1430;border:3px solid #f2c14e;border-radius:16px;padding:18px 16px 16px;box-shadow:0 0 0 4px #14224d}",
+    ".story-box{width:min(560px,100%);max-height:calc(100dvh - 16px);overflow:auto;touch-action:pan-y;background:#0b1430;border:3px solid #f2c14e;border-radius:16px;padding:18px 16px 16px;box-shadow:0 0 0 4px #14224d}",
     ".story-box h2{margin:0 0 6px;color:#f2c14e;letter-spacing:2px;font-size:clamp(26px,6vw,40px)}",
     ".story-box p{margin:0 0 10px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;color:#d5deea}",
     ".story-box label{display:block;text-align:left;font-family:system-ui,sans-serif;font-size:12px;letter-spacing:1px;color:#f2c14e;margin:8px 0 4px}",
     ".story-box input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:2px solid #2c3d7a;background:#060b1c;color:#fff;font:16px system-ui,sans-serif}",
     ".story-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}",
+    "@media (orientation:landscape) and (max-height:500px){#storyGate{align-items:flex-start;padding:6px}.story-box{padding:8px 10px 10px}.story-box h2{font-size:22px;margin:0 0 2px}.story-box p{font-size:12px;line-height:1.25;margin:0 0 4px}.story-box label{margin:4px 0 2px}.story-box input{padding:7px 8px}.story-actions{margin-top:6px}#storyGate .mbtn{padding:8px 14px}}",
+    "@media (orientation:portrait) and (max-width:500px){#storyGate{align-items:flex-start;padding:12px 12px 20px}}",
     ".story-note{font-family:system-ui,sans-serif;font-size:13px;color:#f2c14e;min-height:1.2em}",
     ".story-port{width:140px;height:160px;margin:8px auto;object-fit:contain;image-rendering:auto;background:#14224d;border-radius:12px;border:2px solid #f2c14e}",
     ".story-hype{font-size:clamp(16px,3vw,22px);color:#fff}",
@@ -108,23 +111,49 @@
 
   document.getElementById("storyForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var name = document.getElementById("storyName").value;
-    var email = document.getElementById("storyEmail").value;
+    var name = document.getElementById("storyName").value.trim();
+    var email = document.getElementById("storyEmail").value.trim();
     var note = document.getElementById("storyGateNote");
+    if (!name || !email) {
+      note.textContent = "Enter your name and email.";
+      return;
+    }
     note.textContent = "Saving your player card…";
     SBArcade.register(name, email).then(function (res) {
       if (!res.ok || !res.token) {
+        if (res.offline || res.status === 404) {
+          SBArcade.savePlayer({ token: "local-play", name: name.slice(0, 40), email: email.slice(0, 120), high_score: 0 });
+          enterAfterRegister("Local play is unlocked. The live leaderboard syncs once the server is connected.");
+          return;
+        }
         note.textContent = res.error || "Could not register.";
         return;
       }
       SBArcade.savePlayer(res);
-      gate.classList.remove("show");
-      paintPlayer();
-      var next = gate._after;
-      gate._after = null;
-      if (next) next();
+      enterAfterRegister("");
     });
   });
+
+  function enterAfterRegister(noteText) {
+    gate.classList.remove("show");
+    paintPlayer();
+    var next = gate._after;
+    gate._after = null;
+    var tries = 0;
+    function go() {
+      var g = game();
+      if ((!g || !g.ROSTER) && tries++ < 80) { setTimeout(go, 50); return; }
+      if (g && g.ROSTER) {
+        if (next) next();
+        else openStoryPicker();
+      }
+      if (noteText) {
+        var cardNote = document.getElementById("storyCardNote");
+        if (cardNote) cardNote.textContent = noteText;
+      }
+    }
+    go();
+  }
 
   function paintPlayer() {
     var who = signedIn();
@@ -272,8 +301,10 @@
     card.classList.add("show");
     var who = signedIn();
     var fighter = game().CHAR[story.player] ? game().CHAR[story.player].name : "";
-    if (!who) {
-      document.getElementById("storyCardNote").textContent = "Register to put this score on the board.";
+    if (!who || who.token === "local-play") {
+      document.getElementById("storyCardNote").textContent = who
+        ? "Saved on this device. The live leaderboard syncs once the server is connected."
+        : "Register to put this score on the board.";
       return;
     }
     SBArcade.submitScore(who.token, total, fighter, story.stagesCleared).then(function (res) {

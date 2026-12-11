@@ -372,12 +372,13 @@ body.nav-open .nav-toggle span::after { transform: rotate(-45deg); }
   inset: var(--nav-h) 0 0 0;
   background: rgba(5, 13, 22, 0.97);
   backdrop-filter: blur(12px);
-  z-index: 99;
+  z-index: 4200;
   padding: 24px;
   flex-direction: column;
   gap: 8px;
 }
 body.nav-open .mobile-nav { display: flex; }
+body.nav-open .site-header { z-index: 4400; }
 .mobile-nav a {
   padding: 14px 16px;
   border-radius: var(--r);
@@ -611,6 +612,17 @@ body.nav-open .mobile-nav { display: flex; }
   border-radius: var(--r-lg) var(--r-lg) 0 0;
 }
 .card:has(.card-scene) { overflow: hidden; padding-top: 0; }
+.card:has(.ht-card-art) { overflow: hidden; padding-top: 0; }
+.ht-card-art {
+  display: block;
+  width: calc(100% + 56px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin: 0 -28px 16px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
 .card p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
 .card-nav {
   position: relative;
@@ -716,6 +728,13 @@ body.nav-open .mobile-nav { display: flex; }
   transform: scale(1.14);
   -webkit-mask-image: radial-gradient(ellipse 78% 80% at 50% 50%, #000 52%, rgba(0,0,0,0.72) 76%, rgba(0,0,0,0) 100%);
   mask-image: radial-gradient(ellipse 78% 80% at 50% 50%, #000 52%, rgba(0,0,0,0.72) 76%, rgba(0,0,0,0) 100%);
+}
+.bundle-photo--scene { height: auto; aspect-ratio: 16 / 9; background: #05080d; }
+.bundle-photo--scene img {
+  object-fit: cover;
+  transform: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 /* stack photos are 3:2 — give their frame the same ratio so the whole shot fits
    with no crop, no zoom and no edge fade */
@@ -3376,6 +3395,21 @@ video { max-width: 100%; }
     aspect-ratio: 16 / 10;
   }
   .story-hero { padding-block: 0 28px; }
+  .story-scene--hero[data-story="delivery-nad-moto"] {
+    aspect-ratio: 16 / 9;
+    max-height: none;
+    height: auto;
+  }
+}
+/* NAD+ Max delivery still is 16:9. Show the whole frame, including the cap and wheels. */
+.story-scene--hero[data-story="delivery-nad-moto"] {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+  height: auto;
+}
+.story-scene--hero[data-story="delivery-nad-moto"] img {
+  object-fit: contain;
+  object-position: center center;
 }
 @media (max-width: 640px) {
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
