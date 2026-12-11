@@ -29,7 +29,8 @@
     "mito":       ["ss31-40", "motsc-40"],
     "deadpool":   ["klow", "cartalax-20"],
     "sunrise":    ["mt1-10", "klow"],
-    "holy-trinity": ["glp3-rt30", "cjc-1295-ipamorelin", "enclomiphene"]
+    "holy-trinity": ["glp3-rt30", "tesamorelin-20", "enclomiphene"],
+    "holy-trinity-cjc": ["glp3-rt30", "cjc-1295-ipamorelin", "enclomiphene"]
   };
   /* Owner stock, applied after the Google Sheet. Standalone GHK-Cu stays out.
      Wolverine has no product button. Every other sellable id stays orderable
@@ -41,7 +42,7 @@
     "semax-10", "selank-10", "motsc-40", "motsc-10", "ss31-40", "ss31-10",
     "bac-water", "bundle-deadpool", "bundle-sunrise", "bundle-sunset",
     "bundle-mito", "bundle-nootropic", "bundle-basic", "bundle-ultimate",
-    "bundle-deluxe", "bundle-holy-trinity"
+    "bundle-deluxe", "bundle-holy-trinity", "bundle-holy-trinity-cjc"
   ];
   function applyOwnerStock(map) {
     var out = map || {};
