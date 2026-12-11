@@ -3173,27 +3173,41 @@ body.nav-open .mobile-nav { display: flex; }
 }
 .story-hero { padding-block: 0 48px; }
 .story-hero > .container { position: relative; z-index: 1; padding-top: 28px; }
+/* Top scene art. Laptop height is 240px (under 40vh), down from the old
+   520px cap. Phones use a shorter cap so the headline and the first
+   product stay on screen. The box keeps the artwork's own ratio. */
 .story-scene--hero,
 .scene-banner {
+  --banner-h: min(40vh, 240px, 31.25vw);
   position: relative;
   display: block;
-  width: 100%;
+  width: calc(var(--banner-h) * 16 / 10);
   max-width: 100%;
+  height: var(--banner-h);
+  max-height: var(--banner-h);
+  min-height: 0;
   aspect-ratio: 16 / 10;
-  max-height: 520px;
-  margin: 0;
+  margin: 0 auto;
   overflow: hidden;
+  border-radius: 8px;
   z-index: 0;
 }
 .scene-banner--lineup {
+  --banner-h: min(40vh, 240px, 20.625vw);
   aspect-ratio: 2400 / 900;
-  max-height: none;
+  width: calc(var(--banner-h) * 2400 / 900);
+  height: var(--banner-h);
+  max-height: var(--banner-h);
 }
 .scene-banner--inset {
+  --banner-h: 460px;
   width: min(1180px, calc(100% - 32px));
+  height: auto;
   margin: 8px auto 28px;
   border-radius: 8px;
   max-height: 460px;
+  min-height: 0;
+  aspect-ratio: 16 / 10;
 }
 .story-scene--hero img,
 .story-scene--hero video,
@@ -3208,8 +3222,8 @@ body.nav-open .mobile-nav { display: flex; }
   object-position: center center;
 }
 .story-scene--hero::after { content: none; }
-/* New scene stills (scenes3): shift the desktop crop up so the caps and the
-   "1 2 3" order sign stay in frame inside the 520px-tall banner. */
+/* These stills are framed a little high so caps and the order sign stay
+   in view if a short window ever crops the banner. */
 @media (min-width: 721px) {
   .story-scene--hero[data-story="how-to-order-deadpool"] img,
   .story-scene--hero[data-story="guard-wolverine"] img,
@@ -3263,7 +3277,17 @@ body.nav-open .mobile-nav { display: flex; }
   object-fit: cover;
   border-radius: 8px;
 }
-.crew-scene--not-found { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+.crew-scene--not-found {
+  --banner-h: min(40vh, 240px, 31.25vw);
+  position: relative;
+  width: min(100%, calc(var(--banner-h) * 16 / 10));
+  height: auto;
+  max-height: var(--banner-h);
+  min-height: 0;
+  aspect-ratio: 16 / 10;
+  margin-inline: auto;
+  overflow: hidden;
+}
 .crew-scene--not-found .continue-still,
 .crew-scene--not-found .continue-loop {
   position: absolute;
@@ -3322,23 +3346,34 @@ video { max-width: 100%; }
 }
 @media (max-width: 720px) {
   .story-scene--hero,
-  .scene-banner,
-  .story-scene--band {
+  .scene-banner:not(.scene-banner--inset),
+  .crew-scene--not-found {
+    --banner-h: min(24vh, 21vw);
+    width: calc(var(--banner-h) * 16 / 10);
+    height: var(--banner-h);
+    max-height: var(--banner-h);
+    min-height: 0;
+    margin-inline: auto;
+  }
+  .scene-banner.scene-banner--lineup {
+    --banner-h: min(24vh, 24vw);
+    aspect-ratio: 2400 / 900;
+    width: calc(var(--banner-h) * 2400 / 900);
+    height: var(--banner-h);
+    max-height: var(--banner-h);
+    min-height: 0;
+  }
+  .story-scene--band,
+  .scene-banner--inset {
     width: 100%;
     max-width: 100%;
+    height: auto;
     margin-inline: 0;
     border-radius: 0;
     max-height: none;
     min-height: 56vw;
     aspect-ratio: 16 / 10;
   }
-  .scene-banner--lineup {
-    aspect-ratio: auto;
-    height: 50vw;
-    min-height: 50vw;
-    max-height: none;
-  }
-  .scene-banner--inset { width: 100%; max-height: none; }
   .story-hero { padding-block: 0 28px; }
 }
 @media (max-width: 640px) {
