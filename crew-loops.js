@@ -69,8 +69,8 @@
       still: "assets/crew/stills/semax-stance.webp"
     },
     "enclo": {
-      poster: "assets/crew/stills/enclo-stance.webp",
-      still: "assets/crew/stills/enclo-stance.webp"
+      poster: "assets/crew/stills/enclo-stance.webp?v=hair1",
+      still: "assets/crew/stills/enclo-stance.webp?v=hair1"
     }
   };
 
