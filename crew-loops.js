@@ -2,8 +2,8 @@
    One entry per fighter. The card reads webm, mp4, and poster from that entry.
    still is the tile and the reduced-motion frame.
    The portrait bobs in CSS (fighter-bob, 8px, 1s). The stance clip plays on top.
-   Slugs: tan, tessa, nad, gd, selank, klow, wolv, dead, reta, semax, enclo.
-   Enclo has a still only. The portrait still bobs in CSS. */
+   Slugs: tan, tessa, nad, gd, selank, klow, wolv, dead, reta, semax, enclo, ghk-cu.
+   Enclo and GHK-Cu have a still only. The portrait still bobs in CSS. */
 (function () {
   "use strict";
 
@@ -71,6 +71,10 @@
     "enclo": {
       poster: "assets/crew/stills/enclo-stance.webp?v=hair1",
       still: "assets/crew/stills/enclo-stance.webp?v=hair1"
+    },
+    "ghk-cu": {
+      poster: "assets/ghk/ghk-cu-base.webp",
+      still: "assets/ghk/ghk-cu-base.webp"
     }
   };
 
