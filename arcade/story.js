@@ -58,7 +58,7 @@
     ".story-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}",
     "@media (orientation:landscape) and (max-height:500px){#storyGate{align-items:flex-start;padding:6px}.story-box{padding:8px 10px 10px}.story-box h2{font-size:22px;margin:0 0 2px}.story-box p{font-size:12px;line-height:1.25;margin:0 0 4px}.story-box label{margin:4px 0 2px}.story-box input{padding:7px 8px}.story-actions{margin-top:6px}#storyGate .mbtn{padding:8px 14px}}",
     "@media (orientation:portrait) and (max-width:500px){#storyGate{align-items:flex-start;padding:12px 12px 20px}}",
-    ".story-note{font-family:system-ui,sans-serif;font-size:13px;color:#f2c14e;min-height:1.2em}",
+    ".story-note{position:relative;z-index:2;margin-top:0;padding-top:12px;background:#0b1430;font-family:system-ui,sans-serif;font-size:13px;line-height:1.35;color:#f2c14e;min-height:1.2em}",
     ".story-port{width:140px;height:160px;margin:8px auto;object-fit:contain;image-rendering:auto;background:#14224d;border-radius:12px;border:2px solid #f2c14e}",
     ".story-hype{font-size:clamp(16px,3vw,22px);color:#fff}",
     "#storyHud{display:none;position:fixed;top:8px;left:8px;z-index:30;padding:6px 10px;border-radius:10px;border:2px solid #f2c14e;background:rgba(6,11,28,.88);color:#f2c14e;font:14px system-ui,sans-serif}",
@@ -121,7 +121,7 @@
     note.textContent = "Saving your player card…";
     SBArcade.register(name, email).then(function (res) {
       if (!res.ok || !res.token) {
-        if (res.offline || res.status === 404) {
+        if (res.offline || res.status === 404 || res.status === 502 || res.status === 503) {
           SBArcade.savePlayer({ token: "local-play", name: name.slice(0, 40), email: email.slice(0, 120), high_score: 0 });
           enterAfterRegister("Local play is unlocked. The live leaderboard syncs once the server is connected.");
           return;
@@ -301,22 +301,43 @@
     card.classList.add("show");
     var who = signedIn();
     var fighter = game().CHAR[story.player] ? game().CHAR[story.player].name : "";
-    if (!who || who.token === "local-play") {
-      document.getElementById("storyCardNote").textContent = who
-        ? "Saved on this device. The live leaderboard syncs once the server is connected."
-        : "Register to put this score on the board.";
+    if (!who) {
+      document.getElementById("storyCardNote").textContent = "Register to put this score on the board.";
       return;
     }
-    SBArcade.submitScore(who.token, total, fighter, story.stagesCleared).then(function (res) {
+    function showScore(res, token, name, email) {
+      var note = document.getElementById("storyCardNote");
       if (!res.ok) {
-        document.getElementById("storyCardNote").textContent = res.error;
+        note.textContent = res.offline
+          ? "Saved on this device. The live leaderboard syncs once the server is connected."
+          : (res.error || "Saved on this device. The live leaderboard syncs once the server is connected.");
         loadBoard(document.getElementById("storyBoard"));
         return;
       }
-      SBArcade.savePlayer({ token: who.token, name: who.name, high_score: res.high_score });
-      document.getElementById("storyCardNote").textContent = res.improved ? "New high score. Rank #" + res.rank + "." : "Best score stays " + Number(res.high_score).toLocaleString() + ". Rank #" + res.rank + ".";
+      SBArcade.savePlayer({ token: token, name: name, email: email, high_score: res.high_score });
+      note.textContent = res.improved ? "New high score. Rank #" + res.rank + "." : "Best score stays " + Number(res.high_score).toLocaleString() + ". Rank #" + res.rank + ".";
       loadBoard(document.getElementById("storyBoard"));
-    });
+    }
+    function postScore(token, name, email) {
+      SBArcade.submitScore(token, total, fighter, story.stagesCleared).then(function (res) {
+        showScore(res, token, name, email);
+      });
+    }
+    // A local card still tries the Worker. A 200 replaces it with the server
+    // token and posts the score. A 404 keeps the score on this device.
+    if (who.token === "local-play") {
+      SBArcade.register(who.name, who.email || "").then(function (reg) {
+        if (reg.ok && reg.token) {
+          SBArcade.savePlayer(reg);
+          postScore(reg.token, reg.name || who.name, reg.email || who.email || "");
+          return;
+        }
+        document.getElementById("storyCardNote").textContent = "Saved on this device. The live leaderboard syncs once the server is connected.";
+        loadBoard(document.getElementById("storyBoard"));
+      });
+      return;
+    }
+    postScore(who.token, who.name, who.email || "");
   }
 
   function loadBoard(list) {
@@ -324,7 +345,9 @@
     SBArcade.leaderboard().then(function (data) {
       if (!data.ok) {
         var li = document.createElement("li");
-        li.textContent = data.error;
+        li.textContent = data.offline || !data.error
+          ? "The live leaderboard syncs once the server is connected."
+          : data.error;
         list.appendChild(li);
         return;
       }

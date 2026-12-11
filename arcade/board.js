@@ -28,7 +28,9 @@
 
   SBArcade.leaderboard().then(function (data) {
     if (!data.ok) {
-      status.textContent = data.error || "The leaderboard is not connected yet.";
+      status.textContent = data.offline || !data.error
+        ? "The live leaderboard syncs once the server is connected. You can still play."
+        : data.error;
       return;
     }
     draw(data.players || []);
