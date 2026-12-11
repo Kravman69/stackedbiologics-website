@@ -26,7 +26,7 @@
 <link rel="dns-prefetch" href="https://embed.tawk.to">
 <link rel="dns-prefetch" href="https://api.web3forms.com">
 <link rel="preload" as="font" type="font/woff2" href="Inter-roman.var.woff2" crossorigin>
-<link rel="preload" as="image" href="assets/crew/scenes/hero-lineup.webp?v=crew3" imagesrcset="assets/crew/scenes/hero-lineup-1200.webp?v=crew3 1200w, assets/crew/scenes/hero-lineup.webp?v=crew3 2400w" imagesizes="(max-width: 1240px) 100vw, 1180px" fetchpriority="high">
+<link rel="preload" as="image" href="assets/video/sparring-reel-poster.jpg">
 <link rel="preload" as="image" href="sb-mark.webp">
 <link rel="preload" as="image" href="sb-wordmark.webp">
 <link rel="preload" as="image" href="bg-molecular.webp">
@@ -39,7 +39,7 @@
 <meta property="og:description" content="Laboratory research compounds and peptides with documented identity data.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.stackedbiologics.com/">
-<link rel="stylesheet" href="styles.css?v=crew18">
+<link rel="stylesheet" href="styles.css?v=crew23">
 <script src="age-gate.js" defer></script>
 <script src="analytics.js?v=optout1" defer></script>
 <script src="stock.js?v=20261210" defer></script>
@@ -47,6 +47,33 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+
+<section class="tourney-top" aria-label="Stack Sparring Tournament">
+  <div class="tourney-promo">
+    <div class="container tourney-promo-inner">
+      <div class="tourney-copy">
+        <p class="tourney-title">Stack Sparring Tournament</p>
+        <p class="tourney-line">Top 3 finishers win free Stacked prize packs.</p>
+        <p class="tourney-soon">Dates and how winners are picked: coming soon.</p>
+      </div>
+      <a class="btn btn-primary tourney-play" href="/arcade.html">Play now</a>
+    </div>
+  </div>
+  <div class="tourney-reel">
+    <video autoplay muted loop playsinline preload="metadata" poster="assets/video/sparring-reel-poster.jpg">
+      <source src="assets/video/sparring-reel.webm" type="video/webm">
+      <source src="assets/video/sparring-reel.mp4" type="video/mp4">
+    </video>
+    <button class="tourney-sound" type="button" aria-label="Turn sound on/off" aria-pressed="false">
+      <svg class="tourney-sound-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path fill="currentColor" d="M4 9h3.2L11 5.6v12.8L7.2 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zm13.2.8 1.4 1.4-1.8 1.8 1.8 1.8-1.4 1.4-1.8-1.8-1.8 1.8-1.4-1.4 1.8-1.8-1.8-1.8 1.4-1.4 1.8 1.8 1.8-1.8z"/>
+      </svg>
+      <svg class="tourney-sound-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" hidden>
+        <path fill="currentColor" d="M4 9h3.2L11 5.6v12.8L7.2 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zm9.5 1.2a4.2 4.2 0 0 1 0 5.6l-1.2-1a2.6 2.6 0 0 0 0-3.6l1.2-1zm2.6-2.2a7.2 7.2 0 0 1 0 10l-1.2-1a5.6 5.6 0 0 0 0-8l1.2-1z"/>
+      </svg>
+    </button>
+  </div>
+</section>
 
 <header class="site-header">
   <div class="container">
@@ -80,9 +107,6 @@
 
 <main id="main">
 <section class="hero">
-  <figure class="scene-banner scene-banner--lineup">
-    <img class="crew-hero" data-scene="hero-banner" src="assets/crew/scenes/hero-lineup.webp?v=crew3" srcset="assets/crew/scenes/hero-lineup-1200.webp?v=crew3 1200w, assets/crew/scenes/hero-lineup.webp?v=crew3 2400w" sizes="100vw" width="2400" height="900" alt="Ten fighters lined up on a neon city street: The Tan Man, Tessa Pressa, NAD+ Max, Growth Duo, Selank, KLOWIE, Wolverine, The Deadpool Blend, Reta Shredda, and Semax." fetchpriority="high" decoding="async">
-  </figure>
   <div class="container hero-layout hero-centered">
     <div class="hero-copy">
       <h1>Premium <span class="grad">Research-Grade</span> Peptides</h1>
@@ -321,6 +345,24 @@
                 </div>
               </div>
             </div>
+            <div class="fighter-detail" data-fighter="ghk-cu" data-href="ghk-cu-50.html">
+              <div class="crew-art fighter-portrait" data-clip="ghk-cu">
+                <img class="fighter-poster" src="assets/ghk/ghk-cu-base.webp" width="900" height="1200" alt="GHK-Cu, a vial-headed fighter in an orange gi and blue belt" decoding="async">
+                <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/ghk/ghk-cu-base.webp" hidden></video>
+              </div>
+              <div class="fighter-bio">
+                <p class="tape-title">Tale of the tape</p>
+                <p class="tape-kicker">In this corner</p>
+                <h3>GHK-Cu</h3>
+                <p class="crew-product"><a href="ghk-cu-50.html">GHK-Cu 50 mg</a></p>
+                <button class="tape-nav tape-next name-next" type="button">Next fighter</button>
+                <p class="crew-blurb">Orange gi, blue belt, copper in the vial. He leads with the left and lets the label do the talking.</p>
+                <div class="fighter-buy">
+                  <span class="pc-price">$29</span>
+                  <button class="btn btn-primary fighter-add order-btn" type="button" data-id="ghk-cu-50" data-product="GHK-Cu — 50 mg" data-price="$29" data-unit="50 mg vial">Add to cart</button>
+                </div>
+              </div>
+            </div>
           </div>
           <button class="tape-nav tape-next" type="button" aria-label="Next fighter"><span aria-hidden="true">&#9654;</span></button>
         </div>
@@ -392,6 +434,12 @@
             <span class="fighter-tile-name">ENCLO</span>
           </button>
         </li>
+        <li class="fighter-tile" data-fighter="ghk-cu" data-href="ghk-cu-50.html" role="none">
+          <button class="fighter-tile-hit" type="button" role="tab" id="ghk-cu" aria-controls="fight-card" aria-selected="false" tabindex="-1">
+            <img class="fighter-thumb" src="assets/ghk/ghk-cu-base.webp" width="900" height="1200" alt="GHK-Cu, a vial-headed fighter in an orange gi and blue belt" decoding="async">
+            <span class="fighter-tile-name">GHK-Cu</span>
+          </button>
+        </li>
       </ul>
 
     </div>
@@ -461,8 +509,38 @@
   </div>
 </footer>
 
-<script src="crew-loops.js?v=crew10" defer></script>
+<script src="crew-loops.js?v=crew11" defer></script>
 <script src="app.js?v=20261209b" defer></script>
+<script>
+/* Keep the phone menu under the sticky nav when the sparring strip sits above it. */
+document.addEventListener("DOMContentLoaded", function () {
+  var reel = document.querySelector(".tourney-reel video");
+  var sound = document.querySelector(".tourney-sound");
+  if (reel && sound) {
+    var offIcon = sound.querySelector(".tourney-sound-off");
+    var onIcon = sound.querySelector(".tourney-sound-on");
+    sound.addEventListener("click", function () {
+      reel.muted = !reel.muted;
+      var on = !reel.muted;
+      sound.setAttribute("aria-pressed", on ? "true" : "false");
+      offIcon.hidden = on;
+      onIcon.hidden = !on;
+    });
+  }
+  var header = document.querySelector(".site-header");
+  var menu = document.querySelector(".mobile-nav");
+  var toggle = document.querySelector(".nav-toggle");
+  if (!header || !menu || !toggle) return;
+  function place() {
+    menu.style.top = Math.max(0, Math.round(header.getBoundingClientRect().bottom)) + "px";
+  }
+  toggle.addEventListener("click", function () { requestAnimationFrame(place); });
+  window.addEventListener("resize", place);
+  window.addEventListener("scroll", function () {
+    if (document.body.classList.contains("nav-open")) place();
+  }, { passive: true });
+});
+</script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
