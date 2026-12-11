@@ -15,7 +15,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:#060b1c;color:#fff;font-family:Impact,"Arial Black",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
   #wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  #stage{position:relative;line-height:0}
+  #stage{position:relative;line-height:0;container-type:size;container-name:stage}
   canvas{display:block;background:#0b1430;image-rendering:auto}
   #touch{display:none;width:100%;padding:10px 12px calc(10px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;gap:8px}
   body.touch #touch{display:flex}
@@ -28,10 +28,11 @@
   /* landscape phones: overlay the controls on the canvas */
   body.touch.land #touch{position:fixed;left:0;right:0;bottom:0;pointer-events:none}
   body.touch.land #touch .pad,body.touch.land #touch .acts{pointer-events:auto;opacity:.72}
-  #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at center,rgba(11,20,48,.55),rgba(6,11,28,.92));line-height:1.1}
+  #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,2.4cqh,14px);padding:clamp(30px,11cqh,40px) clamp(8px,3cqw,18px) clamp(22px,8cqh,30px);background:radial-gradient(ellipse at center,rgba(11,20,48,.55),rgba(6,11,28,.92));line-height:1.1;overflow:hidden}
   #overlay.hide{display:none}
-  #overlay h1{margin:0;font-size:clamp(30px,7vw,72px);color:var(--gold);letter-spacing:3px;text-shadow:0 4px 0 #000,0 0 24px rgba(242,193,78,.5)}
-  #overlay p{margin:0;font-family:system-ui,sans-serif;font-size:clamp(11px,1.6vw,15px);color:#c9d3f0;text-align:center;max-width:90%}
+  #overlay h1{margin:0;font-size:clamp(13px,10cqh,64px);color:var(--gold);letter-spacing:clamp(0px,0.4cqw,3px);text-shadow:0 3px 0 #000,0 0 18px rgba(242,193,78,.45);text-align:center;max-width:100%}
+  #overlay p{margin:0;font-family:system-ui,sans-serif;font-size:clamp(8px,3.6cqh,14px);color:#c9d3f0;text-align:center;max-width:96%;line-height:1.25}
+  #overlay .mbtn{font-size:clamp(11px,5.5cqh,22px);padding:clamp(3px,1.1cqh,10px) clamp(8px,2.4cqw,18px)}
   .mbtn{font-family:inherit;font-size:clamp(16px,2.6vw,24px);padding:10px 22px;border-radius:12px;border:2px solid var(--gold);background:var(--navy2);color:var(--gold);cursor:pointer;letter-spacing:2px}
   .mbtn:hover,.mbtn:focus{background:var(--gold);color:var(--navy);outline:none}
   .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -44,7 +45,7 @@
   body.touch:not(.land) .pad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,60px);gap:6px}
   body.touch:not(.land) .acts{grid-template-columns:repeat(2,70px);grid-template-rows:repeat(2,60px);gap:6px}
   body.touch:not(.land) #touch{padding-top:6px}
-  body.touch:not(.land) #sysbar{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));}
+  body.touch:not(.land) #sysbar{position:absolute;bottom:3px;z-index:7}
   #noscript{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:#060b1c;color:#f2c14e;font-family:system-ui,sans-serif;font-size:18px;text-align:center;line-height:1.5}
   #errbox{position:fixed;left:8px;right:8px;bottom:8px;z-index:98;display:none;padding:8px 10px;border-radius:8px;background:rgba(90,10,20,.92);color:#fff;font:13px system-ui,sans-serif}
   #hint{display:none;font-family:system-ui,sans-serif;font-size:12px;color:#8e9cc8;padding:8px 0 0;text-align:center;line-height:1.3}
@@ -142,9 +143,9 @@
   body.touch.land .btn{font-size:16px;border-radius:11px}
   body.touch.land #touch .pad,body.touch.land #touch .acts{opacity:.55}
   body.touch.land #sysbar{bottom:2px}
-  #fsBtn{position:absolute;top:8px;right:8px;z-index:6;width:40px;height:40px;padding:0;border-radius:10px;border:2px solid var(--gold);background:rgba(11,20,48,.82);color:var(--gold);display:flex;align-items:center;justify-content:center}
+  #fsBtn{position:absolute;top:4px;right:4px;z-index:8;width:clamp(28px,9cqh,36px);height:clamp(28px,9cqh,36px);padding:0;border-radius:10px;border:2px solid var(--gold);background:rgba(11,20,48,.92);color:var(--gold);display:flex;align-items:center;justify-content:center}
   #fsBtn.is-on{background:var(--gold);color:var(--navy)}
-  #rotateHint{display:none;position:fixed;inset:0;z-index:35;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(4,8,22,.72);text-align:center}
+  #rotateHint{display:none;position:fixed;inset:0;z-index:35;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#060b1c;text-align:center}
   #rotateHint p{margin:0;font-family:system-ui,sans-serif;font-size:18px;line-height:1.35;color:#f2c14e;max-width:16em}
   #rotateHint svg{width:72px;height:72px;color:#f2c14e}
   #rotateHint button{font-family:system-ui,sans-serif;font-size:16px;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:#14224d;color:var(--gold)}
@@ -357,11 +358,18 @@ function fitMenus(){
     }
   });
 }
+function fitOverlay(){
+  const ov=document.getElementById('overlay');
+  if(!ov) return;
+  if(ov.classList.contains('hide')){ if(ov.style.transform) ov.style.transform=''; return; }
+  const need=ov.scrollHeight, avail=ov.clientHeight;
+  const s=Math.min(1, Math.max(0, avail-2)/Math.max(need,1));
+  const t=s<0.985 ? 'scale('+Math.max(0.42, Math.round(s*1000)/1000)+')' : '';
+  if(ov.style.transform!==t){ ov.style.transformOrigin='center center'; ov.style.transform=t; }
+}
 function layout(){
   const {vw,vh}=viewSize();
-  const land=vw>vh;
-  document.body.classList.toggle('land', land);
-  if(typeof syncOrientFs==='function') syncOrientFs(land);
+  const land=document.body.classList.contains('land');
   if(cv.width!==W){ cv.width=W; cv.height=H; }
   VW=W;
   let ctrlH=0;
@@ -373,32 +381,30 @@ function layout(){
   const availW=vw, availH=Math.max(100, vh-ctrlH);
   let w=availW, h=w*H/W;
   if(h>availH){ h=availH; w=h*W/H; }
-  cv.style.width=Math.floor(w)+'px';
-  cv.style.height=Math.floor(h)+'px';
+  const pw=Math.floor(w), ph=Math.floor(h);
+  stage.style.width=pw+'px'; stage.style.height=ph+'px';
+  cv.style.width=pw+'px'; cv.style.height=ph+'px';
+  fitOverlay();
   fitMenus();
   try{ if(typeof v4dLayout==='function') v4dLayout(); }catch(e){}
   if(typeof render==='function' && window.__ready) render();
 }
 function scheduleLayout(){
-  layout();
-  requestAnimationFrame(layout);
-  clearTimeout(scheduleLayout.t);
-  scheduleLayout.t=setTimeout(layout, 80);
+  if(scheduleLayout.q) return;
+  scheduleLayout.q=true;
+  requestAnimationFrame(function(){ scheduleLayout.q=false; layout(); });
 }
 addEventListener('resize', scheduleLayout);
-addEventListener('orientationchange', scheduleLayout);
-if(window.visualViewport){
-  visualViewport.addEventListener('resize', scheduleLayout);
-  visualViewport.addEventListener('scroll', scheduleLayout);
-}
+if(window.visualViewport) visualViewport.addEventListener('resize', scheduleLayout);
 layout();
 
 /* Phone fullscreen. Select screens live outside #wrap, so native fullscreen is the document.
-   Landscape on a touch device fills the page immediately; the next tap asks for real fullscreen. */
+   Auto fill follows a real orientation change, never a resize. Portrait never fills itself. */
 (function(){
   const btn=document.getElementById('fsBtn');
   const root=document.documentElement;
-  let pushed=false, pinned=false, autoPseudo=false, armNative=false, sawLand=null;
+  let pushed=false, pinned=false, autoPseudo=false, armNative=false;
+  try{ if(sessionStorage.getItem('ss-upright')==='1') document.body.classList.add('upright-ok'); }catch(e){}
   function nativeOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
   function pseudoOn(){ return document.body.classList.contains('pseudo-fs'); }
   function lockLandscape(){
@@ -437,23 +443,41 @@ layout();
     document.body.classList.remove('pseudo-fs');
     tellParent(false); syncFsBtn(); scheduleLayout();
   }
-  function enterNative(){
+  function enterNative(fromButton){
     const req=root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen;
-    if(!req){ if(!pseudoOn()) enterPseudo(false); return; }
+    const fail=function(){
+      if(!fromButton || nativeOn()) return;
+      if(!pseudoOn()) enterPseudo(false);
+      else { pinned=true; autoPseudo=false; syncFsBtn(); }
+    };
+    if(!req){ fail(); return; }
     let ret;
-    try{ ret=req.call(root); }catch(e){ if(!pseudoOn()) enterPseudo(false); return; }
-    const giveUp=function(){ if(!nativeOn()&&!pseudoOn()) enterPseudo(false); };
-    if(ret&&typeof ret.then==='function') ret.then(function(){ autoPseudo=false; lockLandscape(); syncFsBtn(); scheduleLayout(); }).catch(giveUp);
-    setTimeout(function(){ if(nativeOn()){ autoPseudo=false; lockLandscape(); syncFsBtn(); scheduleLayout(); } else giveUp(); }, 400);
+    try{ ret=req.call(root); }catch(e){ fail(); return; }
+    const ok=function(){ autoPseudo=false; lockLandscape(); syncFsBtn(); scheduleLayout(); if(typeof kickAudio==='function') kickAudio(); };
+    if(ret&&typeof ret.then==='function') ret.then(ok).catch(fail);
+    setTimeout(function(){ if(nativeOn()) ok(); else fail(); }, 400);
   }
-  window.syncOrientFs=function(land){
+  function deviceLandscape(){
+    try{
+      if(screen.orientation && screen.orientation.type)
+        return screen.orientation.type.indexOf('landscape')===0;
+    }catch(e){}
+    return matchMedia('(orientation: landscape)').matches;
+  }
+  function paintOrient(){
+    const land=deviceLandscape();
+    if(document.body.classList.contains('land')!==land) document.body.classList.toggle('land', land);
+    const hud=(isTouch && land) || Q.get('hudtop')==='1';
+    if(document.body.classList.contains('hudtop')!==hud) document.body.classList.toggle('hudtop', hud);
+    return land;
+  }
+  function onOrientChange(){
+    const land=paintOrient();
+    scheduleLayout();
     if(!isTouch) return;
-    if(sawLand===null){ sawLand=land; if(land){ enterPseudo(true); armNative=true; } return; }
-    if(sawLand===land) return;
-    sawLand=land;
-    if(land){ if(!nativeOn()&&!pinned){ enterPseudo(true); armNative=true; } }
-    else { armNative=false; if(!pinned && pseudoOn()) exitPseudo(); }
-  };
+    if(!land){ armNative=false; if(!pinned && pseudoOn()) exitPseudo(); return; }
+    if(!nativeOn() && !pinned){ enterPseudo(true); armNative=true; }
+  }
   btn.addEventListener('click',function(e){
     if(typeof kickAudio==='function') kickAudio();
     e.preventDefault();
@@ -471,7 +495,7 @@ layout();
       return;
     }
     pinned=true; autoPseudo=false; armNative=false;
-    enterNative();
+    enterNative(true);
   });
   addEventListener('pointerdown',function(e){
     // Unlock audio before requestFullscreen. Android spends the user gesture on
@@ -480,10 +504,11 @@ layout();
     if(!armNative||nativeOn()) return;
     if(e.target&&e.target.closest&&e.target.closest('#fsBtn')) return;
     armNative=false;
-    enterNative();
+    enterNative(false);
   }, true);
   document.getElementById('playUpright').addEventListener('click',function(){
     if(typeof kickAudio==='function') kickAudio();
+    try{ sessionStorage.setItem('ss-upright','1'); }catch(e){}
     document.body.classList.add('upright-ok');
     scheduleLayout();
   });
@@ -500,8 +525,11 @@ layout();
     if(e.code==='Escape'&&pseudoOn()&&!nativeOn()){ e.preventDefault(); e.stopImmediatePropagation(); pinned=false; exitPseudo(); }
   }, true);
   addEventListener('popstate',function(){ pushed=false; if(pseudoOn()&&!nativeOn()){ pinned=false; exitPseudo(); } });
-  const {vw,vh}=viewSize();
-  syncOrientFs(vw>vh);
+  paintOrient();
+  const orientMq=matchMedia('(orientation: landscape)');
+  if(orientMq.addEventListener) orientMq.addEventListener('change', onOrientChange);
+  if(screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', onOrientChange);
+  scheduleLayout();
 })();
 
 /* ================= audio: original chiptune music, SFX and announcer (audio/audio-data.js) ================= */
@@ -1963,7 +1991,7 @@ function animPick(f,s,key,o){
 const ARENA={l:90, r:W-90};
 let HUD_TOP=false;
 function v4dLayout(){
-  const vs=viewSize(), land = vs.vw>vs.vh, overlayTouch = isTouch && land;
+  const land = document.body.classList.contains('land'), overlayTouch = isTouch && land;
   HUD_TOP = overlayTouch || Q.get('hudtop')==='1';
   ARENA.l=90; ARENA.r=W-90;
   if(overlayTouch){
@@ -1972,9 +2000,8 @@ function v4dLayout(){
       const coverL=Math.max(0,(pr.right-cr.left)*sc), coverR=Math.max(0,(cr.right-ar.left)*sc);
       ARENA.l=Math.round(clamp(coverL+105, 90, 470)); ARENA.r=Math.round(clamp(W-coverR-105, W-470, W-90)); }
   }
-  document.body.classList.toggle('hudtop', HUD_TOP);
 }
-addEventListener('resize',()=>setTimeout(v4dLayout,30)); setTimeout(v4dLayout,0);
+setTimeout(v4dLayout,0);
 
 /* ---- separate music / effects volume (0-10), persisted; master level (M / speaker button) unchanged ---- */
 const MIX={mus:10, sfx:10};
