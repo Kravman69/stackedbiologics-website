@@ -93,6 +93,19 @@
     gate._after = then;
   }
 
+  function openRegisterGate() {
+    if (signedIn()) return;
+    document.getElementById("storyGateNote").textContent = "";
+    gate.classList.add("show");
+    var name = document.getElementById("storyName");
+    if (name) name.focus();
+  }
+  window.addEventListener("message", function (e) {
+    if (!e.data || e.data.type !== "sb-arcade-register") return;
+    openRegisterGate();
+  });
+  if (location.hash === "#register") openRegisterGate();
+
   document.getElementById("storyForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var name = document.getElementById("storyName").value;

@@ -28,6 +28,7 @@
 #arcadeBoardList li.is-winner { color: #f2c14e; font-weight: 700; }
 .arcade-crown { margin-right: 8px; padding: 2px 8px; border-radius: 999px; background: #f2c14e; color: #0b1430; font-size: 0.75rem; }
 .arcade-stage {
+  scroll-margin-top: 72px;
   position: relative;
   width: min(1100px, 100%);
   margin: 22px auto 0;
@@ -116,7 +117,7 @@ body.arcade-pseudo .arcade-stage {
     <p class="eyebrow">Demo</p>
     <h1>Stacked Sparring</h1>
     <p class="arcade-note">Keyboard, touch, and gamepad are supported. On a phone, turn sideways.</p>
-    <div class="arcade-stage">
+    <div class="arcade-stage" id="register">
       <iframe id="arcade-frame" title="Stacked Sparring demo" src="arcade/game.html" allow="fullscreen" allowfullscreen></iframe>
     </div>
     <section class="arcade-board" aria-labelledby="arcadeBoardTitle">
@@ -156,10 +157,18 @@ body.arcade-pseudo .arcade-stage {
 <script src="arcade/board.js?v=story1"></script>
 <script>
 (function () {
-  var api = new URLSearchParams(location.search).get('api');
-  if (!api) return;
   var frame = document.getElementById('arcade-frame');
-  if (frame) frame.src = 'arcade/game.html?api=' + encodeURIComponent(api);
+  var api = new URLSearchParams(location.search).get('api');
+  if (api && frame) frame.src = 'arcade/game.html?api=' + encodeURIComponent(api);
+  function focusRegister() {
+    if (location.hash !== '#register') return;
+    var target = document.getElementById('register');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: 'sb-arcade-register' }, '*');
+  }
+  if (frame) frame.addEventListener('load', focusRegister);
+  window.addEventListener('hashchange', focusRegister);
+  window.addEventListener('load', focusRegister);
 })();
 window.addEventListener('message', function (e) {
   if (!e.data || e.data.type !== 'sb-arcade-fs') return;
