@@ -5,6 +5,10 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAClUlEQVR42u2XS0hUYRTHf/fO3BznhZmMb0vLB1kr6YEYbgItrKxWbdQWLgrblBBtqlWLVpEIPQhyZUJhTJDMRnIjlYuEcEqsZMYotBp1nIczd+beVtrMNJni9Qbh2Z3vO3z///c453x/gRTzDx1X2UCz1zuFRF/UEzwdhpA6kX/au6EEvj4pSToJUU/wRIwlTEFP8HQnIfKPbZOAcU05bBE522jlcE0m5YUSVrPIYlQlEFaYXVDwTMfwTsfo6vfzbS6uLYGKIom+aw7ysg1J4xaTgMVkIHergaoSCYC+F0FtCYgC3OvMWQb3+RU67/h46V4kHFEpyzdy9KCZtkYb2+yi9ldQU5FBZbG07Hf1+xl4FVr23R4Zt2ee7qd+Lp/JQlFUbQnsKpSS/EBYSRsXjqhcfzirfRYoavKOOk7a2VeZoV8WjH6IJvnbc404b+QyNRNjZDzC6ESUYXeEscnoxhAYn5J5NhziWK05abzYYaTYYeTUIQsAH7/I3Oydxzkc0r4QXbj9gwfPF4itkF07CyTuXsqhvcm2agJrbkaOLANHDmRSu8fE/qqM3+oCQHBRZXfbZ6Ky+tdmZFzrnc3MxelxBehxBQCoLt1CR7Od5jpzUnEqL5JW9SbW3QvGJqOcv/Udz3SMtD8dLQjU7TVxtSULuzl9uKpCPOFtxOLgTSG0riyQjHDuhJ2WBhuPh4K4RkK8/SQzH1TIyzbQ3mSjrODXUq6REP6Qon03tJgEWhustDZY/xjz3itz5f6stnXgzUSUi90+qkslqndsIS/bgN0sYrMIqAr4FhTeeWQGXod4NBhEjmncC+YCCr2Dgc0v2X9KYEmhLJVGPTWBvd4piIkySQ8SqdJM0FucpipkcSXprIc8/wl1ef8HbJdVwwAAAABJRU5ErkJggg==">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
 <title>Stacked Sparring</title>
 <style>
   :root{--navy:#0b1430;--navy2:#14224d;--gold:#f2c14e;--gold2:#c8902a}
@@ -138,6 +142,17 @@
   body.touch.land .btn{font-size:16px;border-radius:11px}
   body.touch.land #touch .pad,body.touch.land #touch .acts{opacity:.55}
   body.touch.land #sysbar{bottom:2px}
+  #fsBtn{position:absolute;top:8px;right:8px;z-index:6;width:40px;height:40px;padding:0;border-radius:10px;border:2px solid var(--gold);background:rgba(11,20,48,.82);color:var(--gold);display:flex;align-items:center;justify-content:center}
+  #fsBtn.is-on{background:var(--gold);color:var(--navy)}
+  #rotateHint{display:none;position:fixed;inset:0;z-index:35;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(4,8,22,.82);text-align:center;pointer-events:none}
+  #rotateHint p{margin:0;font-family:system-ui,sans-serif;font-size:18px;line-height:1.35;color:#f2c14e;max-width:16em}
+  #rotateHint svg{width:72px;height:72px;color:#f2c14e}
+  body.touch:not(.land) #rotateHint{display:flex}
+  html.pseudo-fs,body.pseudo-fs{overflow:hidden}
+  body.pseudo-fs{position:fixed;inset:0;width:100%;height:100%}
+  body.pseudo-fs #wrap{position:fixed;inset:0;width:100dvw;height:100dvh;z-index:10000;background:#060b1c;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  body.pseudo-fs #fsBtn{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+  body.pseudo-fs.touch.land #touch{z-index:20}
 </style>
 </head>
 <body>
@@ -146,6 +161,10 @@
 <div id="wrap">
   <div id="stage">
     <canvas id="c" width="1280" height="720"></canvas>
+    <button id="fsBtn" type="button" aria-label="Full screen" aria-pressed="false">
+      <svg class="fs-expand" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+      <svg class="fs-compress" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5"/></svg>
+    </button>
     <div id="overlay">
       <h1>STACKED SPARRING</h1>
       <p>13 fighters. Pick yours, then best of 3. Fill your meter, grab the gold dumbbell, and finish it.</p>
@@ -169,6 +188,10 @@
       <div class="btn" data-k="block">BLK</div><div class="btn sp" data-k="special">SP</div>
     </div>
   </div>
+</div>
+<div id="rotateHint" role="status">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 46a16 16 0 0 0 28 6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M44 44l4 10-10-2" fill="currentColor"/></svg>
+  <p>Turn your phone sideways to play</p>
 </div>
 <div id="select" class="hide">
   <div id="selTitle">CHOOSE YOUR FIGHTER</div>
@@ -318,6 +341,73 @@ function layout(){
   if(typeof render==='function' && window.__ready) render();
 }
 addEventListener('resize',layout); layout();
+
+/* Phone fullscreen: native when the browser allows it, CSS fallback for iPhone. */
+(function(){
+  const btn=document.getElementById('fsBtn');
+  const wrap=document.getElementById('wrap');
+  let pushed=false;
+  function nativeOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+  function pseudoOn(){ return document.body.classList.contains('pseudo-fs'); }
+  function lockLandscape(){
+    try{
+      if(screen.orientation&&screen.orientation.lock){
+        const p=screen.orientation.lock('landscape');
+        if(p&&p.catch) p.catch(function(){});
+      }
+    }catch(e){}
+  }
+  function tellParent(on){
+    try{ if(parent&&parent!==window) parent.postMessage({type:'sb-arcade-fs',on:!!on},'*'); }catch(e){}
+  }
+  function syncFsBtn(){
+    const on=nativeOn()||pseudoOn();
+    btn.setAttribute('aria-pressed', on?'true':'false');
+    btn.classList.toggle('is-on', on);
+    btn.querySelector('.fs-expand').hidden=on;
+    btn.querySelector('.fs-compress').hidden=!on;
+  }
+  function enterPseudo(){
+    if(pseudoOn()) return;
+    document.documentElement.classList.add('pseudo-fs');
+    document.body.classList.add('pseudo-fs');
+    try{ history.pushState({sbFs:1},''); pushed=true; }catch(e){}
+    tellParent(true); syncFsBtn(); layout();
+    if(typeof v4dLayout==='function') v4dLayout();
+  }
+  function exitPseudo(){
+    if(!pseudoOn()) return;
+    document.documentElement.classList.remove('pseudo-fs');
+    document.body.classList.remove('pseudo-fs');
+    tellParent(false); syncFsBtn(); layout();
+    if(typeof v4dLayout==='function') v4dLayout();
+  }
+  function enterNative(){
+    const req=wrap.requestFullscreen||wrap.webkitRequestFullscreen||wrap.webkitRequestFullScreen;
+    if(!req){ enterPseudo(); return; }
+    let ret;
+    try{ ret=req.call(wrap); }catch(e){ enterPseudo(); return; }
+    const giveUp=function(){ if(!nativeOn()&&!pseudoOn()) enterPseudo(); };
+    if(ret&&typeof ret.then==='function') ret.then(function(){ lockLandscape(); }).catch(giveUp);
+    setTimeout(function(){ if(nativeOn()) lockLandscape(); else giveUp(); }, 400);
+  }
+  btn.addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    if(nativeOn()){
+      const exit=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen;
+      if(exit) exit.call(document);
+    } else if(pseudoOn()){
+      exitPseudo();
+      if(pushed){ pushed=false; try{ history.back(); }catch(err){} }
+    } else enterNative();
+  });
+  document.addEventListener('fullscreenchange',function(){ syncFsBtn(); layout(); if(nativeOn()) lockLandscape(); });
+  document.addEventListener('webkitfullscreenchange',function(){ syncFsBtn(); layout(); if(nativeOn()) lockLandscape(); });
+  addEventListener('keydown',function(e){
+    if(e.code==='Escape'&&pseudoOn()){ e.preventDefault(); e.stopImmediatePropagation(); exitPseudo(); }
+  }, true);
+  addEventListener('popstate',function(){ pushed=false; if(pseudoOn()) exitPseudo(); });
+})();
 
 /* ================= audio: original chiptune music, SFX and announcer (audio/audio-data.js) ================= */
 // Every play request is also logged to window.__audioLog (with the game frame) so the test harness can rebuild the soundtrack.
