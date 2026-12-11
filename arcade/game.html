@@ -32,14 +32,14 @@
   #overlay.hide{display:none}
   #overlay h1{margin:0;font-size:clamp(13px,10cqh,64px);color:var(--gold);letter-spacing:clamp(0px,0.4cqw,3px);text-shadow:0 3px 0 #000,0 0 18px rgba(242,193,78,.45);text-align:center;max-width:100%}
   #overlay p{margin:0;font-family:system-ui,sans-serif;font-size:clamp(8px,3.6cqh,14px);color:#c9d3f0;text-align:center;max-width:96%;line-height:1.25}
-  #overlay .mbtn{font-size:clamp(11px,5.5cqh,22px);padding:clamp(3px,1.1cqh,10px) clamp(8px,2.4cqw,18px)}
-  .mbtn{font-family:inherit;font-size:clamp(16px,2.6vw,24px);padding:10px 22px;border-radius:12px;border:2px solid var(--gold);background:var(--navy2);color:var(--gold);cursor:pointer;letter-spacing:2px}
+  #overlay .mbtn{font-size:17px;font-weight:700;min-height:48px;padding:12px 18px}
+  .mbtn{font-family:inherit;font-size:18px;font-weight:700;min-height:48px;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);background:var(--navy2);color:var(--gold);cursor:pointer;letter-spacing:1px;box-sizing:border-box}
   .mbtn:hover,.mbtn:focus{background:var(--gold);color:var(--navy);outline:none}
   .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
   #endBtns{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:none;gap:12px;line-height:1.1}
   #endBtns.show{display:flex}
   #sysbar{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:6px;line-height:1}
-  #sysbar .mbtn{font-size:11px;padding:3px 8px;border-radius:8px;opacity:.72;font-family:system-ui,sans-serif;letter-spacing:0}
+  #sysbar .mbtn{font-size:11px;min-height:0;padding:3px 8px;border-radius:8px;opacity:.72;font-family:system-ui,sans-serif;letter-spacing:0;font-weight:600}
   #volBtn{min-width:34px}
   body.touch:not(.land) #wrap{justify-content:center}
   body.touch:not(.land) .pad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,60px);gap:6px}
@@ -143,12 +143,12 @@
   body.touch.land .btn{font-size:16px;border-radius:11px}
   body.touch.land #touch .pad,body.touch.land #touch .acts{opacity:.55}
   body.touch.land #sysbar{bottom:2px}
-  #fsBtn{position:absolute;top:4px;right:4px;z-index:8;width:clamp(28px,9cqh,36px);height:clamp(28px,9cqh,36px);padding:0;border-radius:10px;border:2px solid var(--gold);background:rgba(11,20,48,.92);color:var(--gold);display:flex;align-items:center;justify-content:center}
+  #fsBtn{position:absolute;top:4px;right:4px;z-index:8;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border-radius:12px;border:2px solid var(--gold);background:rgba(11,20,48,.92);color:var(--gold);display:flex;align-items:center;justify-content:center}
   #fsBtn.is-on{background:var(--gold);color:var(--navy)}
   #rotateHint{display:none;position:fixed;inset:0;z-index:35;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#060b1c;text-align:center}
   #rotateHint p{margin:0;font-family:system-ui,sans-serif;font-size:18px;line-height:1.35;color:#f2c14e;max-width:16em}
   #rotateHint svg{width:72px;height:72px;color:#f2c14e}
-  #rotateHint button{font-family:system-ui,sans-serif;font-size:16px;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:#14224d;color:var(--gold)}
+  #rotateHint button{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;min-height:48px;padding:12px 18px;border-radius:12px;border:2px solid var(--gold);background:#14224d;color:var(--gold);box-sizing:border-box}
   body.touch:not(.land):not(.upright-ok) #rotateHint{display:flex}
   body.touch:not(.land) #select,body.touch:not(.land) #stageSel,body.touch:not(.land) #pause,body.touch:not(.land) #ctrlScreen{overflow:auto}
   html.pseudo-fs,body.pseudo-fs{overflow:hidden}
@@ -157,6 +157,11 @@
   body.pseudo-fs #select,body.pseudo-fs #stageSel,body.pseudo-fs #pause,body.pseudo-fs #ctrlScreen,body.pseudo-fs #rotateHint{z-index:10050}
   body.pseudo-fs #fsBtn{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:10060}
   body.pseudo-fs.touch.land #touch{z-index:10020}
+  @media (pointer: coarse) {
+    #help { display: none; }
+    #overlay { padding: 8px 8px 10px; gap: 8px; }
+    #overlay h1 { font-size: 26px; }
+  }
 </style>
 </head>
 <body>
@@ -361,7 +366,7 @@ function fitMenus(){
 function fitOverlay(){
   const ov=document.getElementById('overlay');
   if(!ov) return;
-  if(ov.classList.contains('hide')){ if(ov.style.transform) ov.style.transform=''; return; }
+  if(ov.classList.contains('hide') || document.body.classList.contains('touch')){ if(ov.style.transform) ov.style.transform=''; return; }
   const need=ov.scrollHeight, avail=ov.clientHeight;
   const s=Math.min(1, Math.max(0, avail-2)/Math.max(need,1));
   const t=s<0.985 ? 'scale('+Math.max(0.42, Math.round(s*1000)/1000)+')' : '';
@@ -2191,7 +2196,7 @@ document.addEventListener('fullscreenchange',function(){ kickAudio(); });
 document.addEventListener('webkitfullscreenchange',function(){ kickAudio(); });
 addEventListener('orientationchange',function(){ kickAudio(); });
 </script>
-<script src="arcade-net.js?v=story1"></script>
-<script src="story.js?v=story1"></script>
+<script src="arcade-net.js?v=audit4"></script>
+<script src="story.js?v=audit4"></script>
 </body>
 </html>

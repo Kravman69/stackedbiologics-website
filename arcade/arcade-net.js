@@ -19,7 +19,12 @@
       var token = localStorage.getItem(TOKEN);
       var name = localStorage.getItem(NAME);
       if (!token || !name) return null;
-      return { token: token, name: name, high_score: Number(localStorage.getItem(HIGH) || 0) };
+      return {
+        token: token,
+        name: name,
+        email: localStorage.getItem("sb-arcade-email") || "",
+        high_score: Number(localStorage.getItem(HIGH) || 0),
+      };
     } catch (e) { return null; }
   }
 
@@ -28,6 +33,7 @@
       localStorage.setItem(TOKEN, p.token);
       localStorage.setItem(NAME, p.name);
       if (p.high_score != null) localStorage.setItem(HIGH, String(p.high_score));
+      if (p.email) localStorage.setItem("sb-arcade-email", p.email);
     } catch (e) {}
   }
 
@@ -36,6 +42,7 @@
       localStorage.removeItem(TOKEN);
       localStorage.removeItem(NAME);
       localStorage.removeItem(HIGH);
+      localStorage.removeItem("sb-arcade-email");
     } catch (e) {}
   }
 
@@ -52,9 +59,16 @@
         body: body ? JSON.stringify(body) : undefined,
       });
       var data = {};
-      try { data = await res.json(); } catch (e) { data = {}; }
+      var parsed = false;
+      try {
+        var json = await res.json();
+        if (json && typeof json === "object") { data = json; parsed = true; }
+      } catch (e) { data = {}; }
       if (!res.ok || data.ok === false) {
-        return { ok: false, error: data.error || "The arcade board could not do that.", status: res.status };
+        if (res.status === 404 || res.status === 502 || res.status === 503 || !parsed || !data.error) {
+          return offline();
+        }
+        return { ok: false, error: data.error, status: res.status };
       }
       return data;
     } catch (e) {
