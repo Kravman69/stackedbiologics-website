@@ -3174,18 +3174,16 @@ body.nav-open .mobile-nav { display: flex; }
 }
 .story-hero { padding-block: 0 48px; }
 .story-hero > .container { position: relative; z-index: 1; padding-top: 28px; }
-/* Top scene art. Laptop height is 240px (under 40vh), down from the old
-   520px cap. Phones use a shorter cap so the headline and the first
-   product stay on screen. The box keeps the artwork's own ratio. */
+/* Top scene art. Wide enough to read the scene, capped so it does not
+   fill the screen. Phones go edge to edge. */
 .story-scene--hero,
 .scene-banner {
-  --banner-h: min(40vh, 240px, 31.25vw);
   position: relative;
   display: block;
-  width: calc(var(--banner-h) * 16 / 10);
+  width: min(1040px, calc(100% - 32px));
   max-width: 100%;
-  height: var(--banner-h);
-  max-height: var(--banner-h);
+  height: auto;
+  max-height: 440px;
   min-height: 0;
   aspect-ratio: 16 / 10;
   margin: 0 auto;
@@ -3194,11 +3192,10 @@ body.nav-open .mobile-nav { display: flex; }
   z-index: 0;
 }
 .scene-banner--lineup {
-  --banner-h: min(40vh, 240px, 20.625vw);
   aspect-ratio: 2400 / 900;
-  width: calc(var(--banner-h) * 2400 / 900);
-  height: var(--banner-h);
-  max-height: var(--banner-h);
+  width: min(1140px, calc(100% - 32px));
+  height: auto;
+  max-height: 360px;
 }
 .scene-banner--inset {
   --banner-h: 460px;
@@ -3279,15 +3276,16 @@ body.nav-open .mobile-nav { display: flex; }
   border-radius: 8px;
 }
 .crew-scene--not-found {
-  --banner-h: min(40vh, 240px, 31.25vw);
   position: relative;
-  width: min(100%, calc(var(--banner-h) * 16 / 10));
+  width: min(1040px, calc(100% - 32px));
+  max-width: 100%;
   height: auto;
-  max-height: var(--banner-h);
+  max-height: 440px;
   min-height: 0;
   aspect-ratio: 16 / 10;
-  margin-inline: auto;
+  margin: 0 auto;
   overflow: hidden;
+  border-radius: 8px;
 }
 .crew-scene--not-found .continue-still,
 .crew-scene--not-found .continue-loop {
@@ -3349,19 +3347,21 @@ video { max-width: 100%; }
   .story-scene--hero,
   .scene-banner:not(.scene-banner--inset),
   .crew-scene--not-found {
-    --banner-h: min(24vh, 21vw);
-    width: calc(var(--banner-h) * 16 / 10);
-    height: var(--banner-h);
-    max-height: var(--banner-h);
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    max-height: 280px;
     min-height: 0;
-    margin-inline: auto;
+    margin-inline: 0;
+    border-radius: 0;
   }
   .scene-banner.scene-banner--lineup {
-    --banner-h: min(24vh, 24vw);
+    width: 100%;
+    max-width: 100%;
     aspect-ratio: 2400 / 900;
-    width: calc(var(--banner-h) * 2400 / 900);
-    height: var(--banner-h);
-    max-height: var(--banner-h);
+    height: auto;
+    max-height: 220px;
     min-height: 0;
   }
   .story-scene--band,
