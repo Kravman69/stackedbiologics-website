@@ -144,15 +144,18 @@
   body.touch.land #sysbar{bottom:2px}
   #fsBtn{position:absolute;top:8px;right:8px;z-index:6;width:40px;height:40px;padding:0;border-radius:10px;border:2px solid var(--gold);background:rgba(11,20,48,.82);color:var(--gold);display:flex;align-items:center;justify-content:center}
   #fsBtn.is-on{background:var(--gold);color:var(--navy)}
-  #rotateHint{display:none;position:fixed;inset:0;z-index:35;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(4,8,22,.82);text-align:center;pointer-events:none}
+  #rotateHint{display:none;position:fixed;inset:0;z-index:35;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(4,8,22,.72);text-align:center}
   #rotateHint p{margin:0;font-family:system-ui,sans-serif;font-size:18px;line-height:1.35;color:#f2c14e;max-width:16em}
   #rotateHint svg{width:72px;height:72px;color:#f2c14e}
-  body.touch:not(.land) #rotateHint{display:flex}
+  #rotateHint button{font-family:system-ui,sans-serif;font-size:16px;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:#14224d;color:var(--gold)}
+  body.touch:not(.land):not(.upright-ok) #rotateHint{display:flex}
+  body.touch:not(.land) #select,body.touch:not(.land) #stageSel,body.touch:not(.land) #pause,body.touch:not(.land) #ctrlScreen{overflow:auto}
   html.pseudo-fs,body.pseudo-fs{overflow:hidden}
   body.pseudo-fs{position:fixed;inset:0;width:100%;height:100%}
   body.pseudo-fs #wrap{position:fixed;inset:0;width:100dvw;height:100dvh;z-index:10000;background:#060b1c;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-  body.pseudo-fs #fsBtn{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
-  body.pseudo-fs.touch.land #touch{z-index:20}
+  body.pseudo-fs #select,body.pseudo-fs #stageSel,body.pseudo-fs #pause,body.pseudo-fs #ctrlScreen,body.pseudo-fs #rotateHint{z-index:10050}
+  body.pseudo-fs #fsBtn{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:10060}
+  body.pseudo-fs.touch.land #touch{z-index:10020}
 </style>
 </head>
 <body>
@@ -192,6 +195,7 @@
 <div id="rotateHint" role="status">
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 46a16 16 0 0 0 28 6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M44 44l4 10-10-2" fill="currentColor"/></svg>
   <p>Turn your phone sideways to play</p>
+  <button type="button" id="playUpright">Play upright anyway</button>
 </div>
 <div id="select" class="hide">
   <div id="selTitle">CHOOSE YOUR FIGHTER</div>
@@ -327,26 +331,74 @@ const stage=document.getElementById('stage');
 const isTouch = Q.get('touch')==='1' || (Q.get('touch')!=='0' && (('ontouchstart' in window) || matchMedia('(pointer:coarse)').matches));
 if(isTouch) document.body.classList.add('touch');
 if(isTouch) document.getElementById('help').innerHTML='Touch: ◀ ▶ move · ▲ jump · ▼ crouch · P punch · K kick · BLK block · SP special<br><b>NEW: double-tap the ▶ arrow toward the foe = RUN</b> · <b>double-tap ◀ away = BACKDASH</b><br><b>While running: ▲ = FLYING KICK · ▼ = SLIDE</b>';
-let VW=W; // visible world width (camera); narrower in phone portrait so the fighters are bigger
+let VW=W; // visible world width (camera). Portrait used to crop this; the whole arena now letterboxes instead.
+function viewSize(){
+  const vv=window.visualViewport;
+  const w=vv&&vv.width?vv.width:innerWidth;
+  const h=vv&&vv.height?vv.height:innerHeight;
+  return {vw:Math.max(1,Math.round(w)), vh:Math.max(1,Math.round(h))};
+}
+function fitMenus(){
+  const {vw,vh}=viewSize();
+  ['select','stageSel','pause','ctrlScreen'].forEach(function(id){
+    const el=document.getElementById(id);
+    if(!el) return;
+    if(el.classList.contains('hide')){ el.style.transform=''; return; }
+    // scroll size ignores transform, so this does not oscillate. Scale the paint
+    // (not CSS zoom) so the whole menu stays inside the viewport and still receives taps.
+    const needH=Math.max(el.scrollHeight, el.offsetHeight);
+    const needW=Math.max(el.scrollWidth, el.offsetWidth);
+    const s=Math.min(1, (vh-4)/Math.max(needH,1), (vw-4)/Math.max(needW,1));
+    const t = s<0.985 ? 'scale('+Math.max(0.55, Math.round(s*1000)/1000)+')' : '';
+    if(el.style.transform!==t){
+      el.style.transformOrigin='center center';
+      el.style.transform=t;
+      el.style.overflow = t ? 'visible' : '';
+    }
+  });
+}
 function layout(){
-  const vw=innerWidth, vh=innerHeight;
-  const land = vw>vh;
+  const {vw,vh}=viewSize();
+  const land=vw>vh;
   document.body.classList.toggle('land', land);
-  const portrait = isTouch && !land;
-  VW = portrait ? 720 : W;
-  if(cv.width!==VW){ cv.width=VW; cv.height=H; }
-  const ctrlH = portrait ? 200 : 0;
-  let w=Math.min(vw, (vh-ctrlH)*VW/H); let h=w*H/VW;
-  cv.style.width=w+'px'; cv.style.height=h+'px';
+  if(typeof syncOrientFs==='function') syncOrientFs(land);
+  if(cv.width!==W){ cv.width=W; cv.height=H; }
+  VW=W;
+  let ctrlH=0;
+  const tEl=document.getElementById('touch');
+  if(isTouch && !land && tEl && getComputedStyle(tEl).display!=='none'){
+    ctrlH=Math.ceil(tEl.offsetHeight)||0;
+    if(ctrlH<48) ctrlH=156;
+  }
+  const availW=vw, availH=Math.max(100, vh-ctrlH);
+  let w=availW, h=w*H/W;
+  if(h>availH){ h=availH; w=h*W/H; }
+  cv.style.width=Math.floor(w)+'px';
+  cv.style.height=Math.floor(h)+'px';
+  fitMenus();
+  try{ if(typeof v4dLayout==='function') v4dLayout(); }catch(e){}
   if(typeof render==='function' && window.__ready) render();
 }
-addEventListener('resize',layout); layout();
+function scheduleLayout(){
+  layout();
+  requestAnimationFrame(layout);
+  clearTimeout(scheduleLayout.t);
+  scheduleLayout.t=setTimeout(layout, 80);
+}
+addEventListener('resize', scheduleLayout);
+addEventListener('orientationchange', scheduleLayout);
+if(window.visualViewport){
+  visualViewport.addEventListener('resize', scheduleLayout);
+  visualViewport.addEventListener('scroll', scheduleLayout);
+}
+layout();
 
-/* Phone fullscreen: native when the browser allows it, CSS fallback for iPhone. */
+/* Phone fullscreen. Select screens live outside #wrap, so native fullscreen is the document.
+   Landscape on a touch device fills the page immediately; the next tap asks for real fullscreen. */
 (function(){
   const btn=document.getElementById('fsBtn');
-  const wrap=document.getElementById('wrap');
-  let pushed=false;
+  const root=document.documentElement;
+  let pushed=false, pinned=false, autoPseudo=false, armNative=false, sawLand=null;
   function nativeOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
   function pseudoOn(){ return document.body.classList.contains('pseudo-fs'); }
   function lockLandscape(){
@@ -367,46 +419,89 @@ addEventListener('resize',layout); layout();
     btn.querySelector('.fs-expand').hidden=on;
     btn.querySelector('.fs-compress').hidden=!on;
   }
-  function enterPseudo(){
-    if(pseudoOn()) return;
-    document.documentElement.classList.add('pseudo-fs');
-    document.body.classList.add('pseudo-fs');
-    try{ history.pushState({sbFs:1},''); pushed=true; }catch(e){}
-    tellParent(true); syncFsBtn(); layout();
-    if(typeof v4dLayout==='function') v4dLayout();
+  function enterPseudo(auto){
+    autoPseudo=!!auto;
+    if(!auto) pinned=true;
+    if(!pseudoOn()){
+      document.documentElement.classList.add('pseudo-fs');
+      document.body.classList.add('pseudo-fs');
+      if(!auto){ try{ history.pushState({sbFs:1},''); pushed=true; }catch(e){} }
+      tellParent(true);
+    }
+    syncFsBtn(); scheduleLayout();
   }
   function exitPseudo(){
     if(!pseudoOn()) return;
+    autoPseudo=false;
     document.documentElement.classList.remove('pseudo-fs');
     document.body.classList.remove('pseudo-fs');
-    tellParent(false); syncFsBtn(); layout();
-    if(typeof v4dLayout==='function') v4dLayout();
+    tellParent(false); syncFsBtn(); scheduleLayout();
   }
   function enterNative(){
-    const req=wrap.requestFullscreen||wrap.webkitRequestFullscreen||wrap.webkitRequestFullScreen;
-    if(!req){ enterPseudo(); return; }
+    const req=root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen;
+    if(!req){ if(!pseudoOn()) enterPseudo(false); return; }
     let ret;
-    try{ ret=req.call(wrap); }catch(e){ enterPseudo(); return; }
-    const giveUp=function(){ if(!nativeOn()&&!pseudoOn()) enterPseudo(); };
-    if(ret&&typeof ret.then==='function') ret.then(function(){ lockLandscape(); }).catch(giveUp);
-    setTimeout(function(){ if(nativeOn()) lockLandscape(); else giveUp(); }, 400);
+    try{ ret=req.call(root); }catch(e){ if(!pseudoOn()) enterPseudo(false); return; }
+    const giveUp=function(){ if(!nativeOn()&&!pseudoOn()) enterPseudo(false); };
+    if(ret&&typeof ret.then==='function') ret.then(function(){ autoPseudo=false; lockLandscape(); syncFsBtn(); scheduleLayout(); }).catch(giveUp);
+    setTimeout(function(){ if(nativeOn()){ autoPseudo=false; lockLandscape(); syncFsBtn(); scheduleLayout(); } else giveUp(); }, 400);
   }
+  window.syncOrientFs=function(land){
+    if(!isTouch) return;
+    if(sawLand===null){ sawLand=land; if(land){ enterPseudo(true); armNative=true; } return; }
+    if(sawLand===land) return;
+    sawLand=land;
+    if(land){ if(!nativeOn()&&!pinned){ enterPseudo(true); armNative=true; } }
+    else { armNative=false; if(!pinned && pseudoOn()) exitPseudo(); }
+  };
   btn.addEventListener('click',function(e){
-    e.preventDefault(); e.stopPropagation();
+    if(typeof kickAudio==='function') kickAudio();
+    e.preventDefault();
     if(nativeOn()){
+      pinned=false; autoPseudo=false; armNative=false;
       const exit=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen;
       if(exit) exit.call(document);
-    } else if(pseudoOn()){
+      exitPseudo();
+      return;
+    }
+    if(pseudoOn()&&pinned){
+      pinned=false; autoPseudo=false;
       exitPseudo();
       if(pushed){ pushed=false; try{ history.back(); }catch(err){} }
-    } else enterNative();
+      return;
+    }
+    pinned=true; autoPseudo=false; armNative=false;
+    enterNative();
   });
-  document.addEventListener('fullscreenchange',function(){ syncFsBtn(); layout(); if(nativeOn()) lockLandscape(); });
-  document.addEventListener('webkitfullscreenchange',function(){ syncFsBtn(); layout(); if(nativeOn()) lockLandscape(); });
-  addEventListener('keydown',function(e){
-    if(e.code==='Escape'&&pseudoOn()){ e.preventDefault(); e.stopImmediatePropagation(); exitPseudo(); }
+  addEventListener('pointerdown',function(e){
+    // Unlock audio before requestFullscreen. Android spends the user gesture on
+    // fullscreen and then suspends the context, so resume has to happen first.
+    if(typeof firstGesture==='function') firstGesture();
+    if(!armNative||nativeOn()) return;
+    if(e.target&&e.target.closest&&e.target.closest('#fsBtn')) return;
+    armNative=false;
+    enterNative();
   }, true);
-  addEventListener('popstate',function(){ pushed=false; if(pseudoOn()) exitPseudo(); });
+  document.getElementById('playUpright').addEventListener('click',function(){
+    if(typeof kickAudio==='function') kickAudio();
+    document.body.classList.add('upright-ok');
+    scheduleLayout();
+  });
+  function onFsChange(){
+    if(nativeOn()) autoPseudo=false;
+    syncFsBtn(); scheduleLayout();
+    if(nativeOn()) lockLandscape();
+    if(typeof kickAudio==='function') kickAudio();
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  addEventListener('orientationchange', function(){ if(typeof kickAudio==='function') kickAudio(); });
+  addEventListener('keydown',function(e){
+    if(e.code==='Escape'&&pseudoOn()&&!nativeOn()){ e.preventDefault(); e.stopImmediatePropagation(); pinned=false; exitPseudo(); }
+  }, true);
+  addEventListener('popstate',function(){ pushed=false; if(pseudoOn()&&!nativeOn()){ pinned=false; exitPseudo(); } });
+  const {vw,vh}=viewSize();
+  syncOrientFs(vw>vh);
 })();
 
 /* ================= audio: original chiptune music, SFX and announcer (audio/audio-data.js) ================= */
@@ -435,6 +530,16 @@ function audioInit(){
     }))).then(()=>{ AUD.ready=true; if(AUD.want){ const n=AUD.want; AUD.musicName=null; startMusicNode(n); AUD.musicName=n; } });
     if(ac.state==='suspended') ac.resume().catch(()=>{});
   }catch(e){ AUD.ctx=null; }
+}
+function kickAudio(){
+  try{ audioInit(); }catch(e){}
+  if(!AUD.ctx) return;
+  const wake=function(){
+    if(!AUD.ctx || AUD.ctx.state!=='running' || !AUD.ready || !AUD.want || AUD.music) return;
+    const n=AUD.want; AUD.musicName=null; startMusicNode(n); AUD.musicName=n;
+  };
+  if(AUD.ctx.state==='running') wake();
+  else { const p=AUD.ctx.resume(); if(p&&p.then) p.then(wake).catch(function(){}); }
 }
 function sfx(name, vol, rate){
   vol=vol===undefined?1:vol; rate=rate||1;
@@ -1858,7 +1963,7 @@ function animPick(f,s,key,o){
 const ARENA={l:90, r:W-90};
 let HUD_TOP=false;
 function v4dLayout(){
-  const land = innerWidth>innerHeight, overlayTouch = isTouch && land;
+  const vs=viewSize(), land = vs.vw>vs.vh, overlayTouch = isTouch && land;
   HUD_TOP = overlayTouch || Q.get('hudtop')==='1';
   ARENA.l=90; ARENA.r=W-90;
   if(overlayTouch){
@@ -2016,6 +2121,7 @@ function syncBodyFlags(){
   document.body.classList.toggle('nofight', nofight);
   document.body.classList.toggle('paused', PAUSE.open);
   const pb=document.getElementById('pauseBtn'); if(pb) pb.style.display = canPause()||PAUSE.open ? '' : 'none';
+  if(typeof fitMenus==='function') fitMenus();
 }
 { const _sp=setPhase; setPhase=function(p){ const r=_sp(p); syncBodyFlags(); return r; }; }
 setInterval(syncBodyFlags, 250); syncBodyFlags();
@@ -2053,7 +2159,10 @@ buildGrid();
 })();
 function showErr(msg){ const b=document.getElementById('errbox'); if(b){ b.style.display='block'; b.textContent=msg; } }
 if(!window.CanvasRenderingContext2D || !document.getElementById('c').getContext('2d')) showErr('This browser cannot draw the game canvas. Open the file in Chrome, Safari, Edge or Firefox.');
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden && AUD.ctx && AUD.ctx.state==='suspended') AUD.ctx.resume().catch(()=>{}); });
+document.addEventListener('visibilitychange',function(){ kickAudio(); });
+document.addEventListener('fullscreenchange',function(){ kickAudio(); });
+document.addEventListener('webkitfullscreenchange',function(){ kickAudio(); });
+addEventListener('orientationchange',function(){ kickAudio(); });
 </script>
 </body>
 </html>
