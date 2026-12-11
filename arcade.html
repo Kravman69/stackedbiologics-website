@@ -50,6 +50,13 @@ body.arcade-pseudo .arcade-stage {
   border-radius: 0;
   aspect-ratio: auto;
 }
+@media (orientation: portrait) {
+  .arcade-stage {
+    aspect-ratio: auto;
+    height: min(72dvh, 640px);
+    min-height: 320px;
+  }
+}
 @media (orientation: landscape) and (max-height: 520px) {
   .site-footer { display: none; }
   .arcade-page { padding-block: 6px 8px; }
