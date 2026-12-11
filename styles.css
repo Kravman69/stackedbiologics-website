@@ -3431,6 +3431,34 @@ video { max-width: 100%; }
   color: var(--muted);
   background: #070b14;
 }
+.tourney-register {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 16px;
+  text-align: center;
+  background: #070b14;
+}
+.tourney-register-btn {
+  height: auto;
+  min-height: 58px;
+  width: min(760px, 100%);
+  padding: 14px 28px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-weight: 750;
+  box-shadow: 0 0 0 3px var(--brand-glow), var(--shadow-brand);
+}
+.tourney-register-note {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--brand-200);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
 .tourney-reel {
   position: relative;
   z-index: 1;
