@@ -1,4 +1,5 @@
-/* Stacked Sparring next-gen pass: chiptune suite, second specials, unique fatalities.
+/* Stacked Sparring next-gen pass: second specials, unique fatalities, and one fatality stinger.
+   Menus, fighter select, fights, hits, and victories keep the original v1 music and SFX.
    Loaded before the fight engine. The engine calls into window.NG. */
 (function (global) {
   "use strict";
@@ -52,105 +53,20 @@
     return { buf: buf, dur: len / sr };
   }
 
-  function arp(scale, from, step, count, dur, wave, gain) {
-    var out = [];
-    for (var i = 0; i < count; i++) {
-      out.push([from + i * step, dur, midi(scale[i % scale.length]), wave, gain, i % 2 ? 0.35 : -0.35]);
-    }
-    return out;
-  }
-  function bassline(root, beats, every, wave, gain) {
-    var out = [];
-    for (var i = 0; i < beats; i += every) out.push([i, every * 0.85, midi(root), wave, gain, 0]);
-    return out;
-  }
-  function hats(beats, gain) {
-    var out = [];
-    for (var i = 0; i < beats; i++) out.push([i + 0.5, 0.07, 900 + (i % 3) * 400, "noise", gain, 0]);
-    return out;
-  }
   function join(parts) {
     var out = [];
     parts.forEach(function (p) { out = out.concat(p); });
     return out;
   }
 
+  // Only the 3-round-streak Fatality gets a new cue. Everything else is the v1 soundtrack.
   var TRACKS = [
-    { name: "mus_stage_turf", title: "Turf Box", bpm: 136, beats: 16, decay: 2.6, notes: join([
-      bassline(45, 16, 2, "square", 0.2),
-      arp([57, 60, 64, 67, 72, 67, 64, 60], 0, 0.5, 32, 0.42, "square", 0.11),
-      hats(16, 0.05)
-    ])},
-    { name: "mus_stage_court", title: "Court House", bpm: 124, beats: 16, decay: 2.1, notes: join([
-      bassline(50, 16, 2, "tri", 0.22),
-      arp([62, 65, 69, 74, 77, 74, 69, 65], 0, 0.5, 32, 0.46, "tri", 0.12),
-      hats(16, 0.04)
-    ])},
-    { name: "mus_stage_olympia", title: "Olympia Stage", bpm: 150, beats: 16, decay: 1.8, notes: join([
-      bassline(52, 16, 1, "saw", 0.16),
-      arp([64, 67, 71, 76, 79, 76, 71, 67], 0, 0.5, 32, 0.4, "saw", 0.1),
-      hats(16, 0.045)
-    ])},
-    { name: "mus_stage_club", title: "The Club", bpm: 114, beats: 16, decay: 2.8, notes: join([
-      bassline(43, 16, 2, "square", 0.22),
-      arp([55, 58, 62, 65, 70, 65, 62, 58], 0, 0.5, 32, 0.48, "square", 0.1),
-      hats(16, 0.06)
-    ])},
-    { name: "mus_stage_strip", title: "Neon Strip", bpm: 128, beats: 16, decay: 2.3, notes: join([
-      bassline(46, 16, 2, "square", 0.2),
-      arp([58, 61, 65, 68, 73, 68, 65, 61], 0, 0.5, 32, 0.4, "square", 0.11),
-      hats(16, 0.05)
-    ])},
-    { name: "mus_stage_iron", title: "Iron Yard", bpm: 146, beats: 16, decay: 2.0, notes: join([
-      bassline(40, 16, 2, "saw", 0.2),
-      arp([52, 53, 57, 59, 64, 59, 57, 53], 0, 0.5, 32, 0.42, "saw", 0.1),
-      hats(16, 0.05)
-    ])},
-    { name: "mus_stage_night", title: "Night Ring", bpm: 104, beats: 16, decay: 1.6, notes: join([
-      bassline(41, 16, 4, "tri", 0.2),
-      arp([53, 56, 60, 65, 68, 65, 60, 56], 0, 1, 16, 0.9, "tri", 0.12),
-      hats(16, 0.035)
-    ])},
-    { name: "mus_stage_redline", title: "Redline Pit", bpm: 164, beats: 16, decay: 2.5, notes: join([
-      bassline(40, 16, 1, "square", 0.16),
-      arp([52, 55, 59, 64, 67, 64, 59, 55], 0, 0.5, 32, 0.36, "square", 0.1),
-      hats(16, 0.05)
-    ])},
-    { name: "mus_yard", title: "Home Gym", bpm: 132, beats: 16, decay: 2.2, notes: join([
-      bassline(48, 16, 2, "square", 0.18),
-      arp([60, 63, 67, 70, 75, 70, 67, 63], 0, 0.5, 32, 0.42, "square", 0.11),
-      hats(16, 0.045)
-    ])},
-    { name: "mus_select", title: "Fighter Select", bpm: 118, beats: 16, decay: 1.7, notes: join([
-      bassline(48, 16, 2, "tri", 0.16),
-      arp([60, 64, 67, 72, 76, 72, 67, 64], 0, 0.5, 32, 0.44, "tri", 0.12)
-    ])},
-    { name: "mus_boss", title: "Boss Ladder", bpm: 170, beats: 16, decay: 2.2, notes: join([
-      bassline(38, 16, 1, "saw", 0.18),
-      arp([50, 51, 55, 57, 62, 57, 55, 51], 0, 0.5, 32, 0.38, "saw", 0.11),
-      hats(16, 0.06)
-    ])},
-    { name: "mus_ladder", title: "Story Ladder", bpm: 98, beats: 16, decay: 1.5, notes: join([
-      bassline(45, 16, 4, "tri", 0.18),
-      arp([57, 60, 64, 69, 72, 69, 64, 60], 0, 1, 16, 0.85, "tri", 0.11)
-    ])},
     { name: "mus_fatality", title: "Fatality", bpm: 72, beats: 8, decay: 0.85, notes: join([
       [[0, 8, midi(36), "saw", 0.2, 0], [0, 8, midi(43), "square", 0.06, 0]],
       [[0, 0.2, 90, "noise", 0.22, 0], [2, 0.12, 70, "noise", 0.16, 0], [4, 0.2, 90, "noise", 0.22, 0], [6, 0.12, 70, "noise", 0.16, 0]],
       [[1, 0.35, midi(48), "square", 0.1, -0.4], [3, 0.25, midi(42), "square", 0.12, 0.4], [5, 0.35, midi(49), "saw", 0.1, -0.2], [7, 0.5, midi(41), "saw", 0.14, 0.2]]
     ])}
   ];
-
-  var STAGE_TRACK = {
-    turf: "mus_stage_turf",
-    court: "mus_stage_court",
-    olympia: "mus_stage_olympia",
-    club: "mus_stage_club",
-    strip: "mus_stage_strip",
-    iron: "mus_stage_iron",
-    night: "mus_stage_night",
-    redline: "mus_stage_redline"
-  };
 
   function hooks() { return global.__ngHooks || {}; }
 
@@ -168,10 +84,7 @@
   };
 
   NG.fightTrack = function () {
-    if (global.__sbBoss) return "mus_boss";
-    var h = hooks();
-    var id = h.stageId ? h.stageId() : "";
-    return STAGE_TRACK[id] || "mus_yard";
+    return "mus_fight";
   };
 
   NG.variantSrc = function (k, kind) {
