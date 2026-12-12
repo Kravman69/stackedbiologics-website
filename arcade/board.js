@@ -13,16 +13,22 @@
     status.textContent = "The owner picks and verifies the winner. Email addresses are not shown.";
     players.forEach(function (row) {
       var li = document.createElement("li");
-      if (row.is_current_winner) li.className = "is-winner";
-      var badge = row.is_current_winner ? '<span class="arcade-crown">Current Winner</span>' : "";
-      li.innerHTML = badge + '<b>#' + row.rank + " " + escapeHtml(row.name) + "</b> <span>" + Number(row.high_score).toLocaleString() + "</span>";
+      if (row.is_current_winner) {
+        li.className = "is-winner";
+        var badge = document.createElement("span");
+        badge.className = "arcade-crown";
+        badge.textContent = "Current Winner";
+        li.appendChild(badge);
+      }
+      var name = document.createElement("b");
+      var rank = Number(row.rank);
+      name.textContent = "#" + (Number.isFinite(rank) ? String(rank) : "") + " " + (row.name == null ? "" : String(row.name));
+      var score = document.createElement("span");
+      var points = Number(row.high_score);
+      score.textContent = Number.isFinite(points) ? points.toLocaleString() : "";
+      li.appendChild(name);
+      li.appendChild(score);
       list.appendChild(li);
-    });
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
 
@@ -30,7 +36,7 @@
     if (!data.ok) {
       status.textContent = data.offline || !data.error
         ? "The live leaderboard syncs once the server is connected. You can still play."
-        : data.error;
+        : String(data.error);
       return;
     }
     draw(data.players || []);

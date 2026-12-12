@@ -1,16 +1,11 @@
-/* Shared arcade board client. Same-origin /api/arcade, or ?api= for a local Worker. */
+/* Shared arcade board client. Scores stay on this site: /api/arcade only. */
 (function (global) {
   var TOKEN = "sb-arcade-token";
   var NAME = "sb-arcade-name";
   var HIGH = "sb-arcade-high";
 
   function apiBase() {
-    try {
-      var q = new URLSearchParams(location.search).get("api");
-      if (q) return q.replace(/\/$/, "");
-      var saved = localStorage.getItem("sb-arcade-api");
-      if (saved) return saved.replace(/\/$/, "");
-    } catch (e) {}
+    try { localStorage.removeItem("sb-arcade-api"); } catch (e) {}
     return "/api/arcade";
   }
 
