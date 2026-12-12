@@ -39,11 +39,6 @@
     t.innerHTML = html.trim();
     return t.content.firstChild;
   }
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
 
   var style = document.createElement("style");
   style.textContent = [
@@ -107,6 +102,7 @@
     if (name) name.focus();
   }
   window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin) return;
     if (!e.data || e.data.type !== "sb-arcade-register") return;
     openRegisterGate();
   });
@@ -352,15 +348,27 @@
         var li = document.createElement("li");
         li.textContent = data.offline || !data.error
           ? "The live leaderboard syncs once the server is connected."
-          : data.error;
+          : String(data.error);
         list.appendChild(li);
         return;
       }
       (data.players || []).forEach(function (row) {
         var item = document.createElement("li");
-        if (row.is_current_winner) item.className = "is-winner";
-        item.innerHTML = (row.is_current_winner ? '<span class="arcade-crown">Current Winner</span>' : "") +
-          "<b>#" + row.rank + " " + esc(row.name) + "</b><span>" + Number(row.high_score).toLocaleString() + "</span>";
+        if (row.is_current_winner) {
+          item.className = "is-winner";
+          var badge = document.createElement("span");
+          badge.className = "arcade-crown";
+          badge.textContent = "Current Winner";
+          item.appendChild(badge);
+        }
+        var name = document.createElement("b");
+        var rank = Number(row.rank);
+        name.textContent = "#" + (Number.isFinite(rank) ? String(rank) : "") + " " + (row.name == null ? "" : String(row.name));
+        var score = document.createElement("span");
+        var points = Number(row.high_score);
+        score.textContent = Number.isFinite(points) ? points.toLocaleString() : "";
+        item.appendChild(name);
+        item.appendChild(score);
         list.appendChild(item);
       });
       if (!(data.players || []).length) {

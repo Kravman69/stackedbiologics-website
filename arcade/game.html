@@ -425,7 +425,7 @@ layout();
     }catch(e){}
   }
   function tellParent(on){
-    try{ if(parent&&parent!==window) parent.postMessage({type:'sb-arcade-fs',on:!!on},'*'); }catch(e){}
+    try{ if(parent&&parent!==window) parent.postMessage({type:'sb-arcade-fs',on:!!on}, location.origin); }catch(e){}
   }
   function syncFsBtn(){
     const on=nativeOn()||pseudoOn();
@@ -2243,7 +2243,7 @@ document.addEventListener('fullscreenchange',function(){ kickAudio(); });
 document.addEventListener('webkitfullscreenchange',function(){ kickAudio(); });
 addEventListener('orientationchange',function(){ kickAudio(); });
 </script>
-<script src="arcade-net.js?v=audit4"></script>
-<script src="story.js?v=ng1"></script>
+<script src="arcade-net.js?v=ng2"></script>
+<script src="story.js?v=ng2"></script>
 </body>
 </html>
