@@ -182,6 +182,7 @@
     var g = game();
     var opp = story.queue[0];
     var c = g.CHAR[opp];
+    if (g.playMusic) g.playMusic("mus_ladder");
     beginMatch.started = false;
     document.getElementById("storyStage").textContent = "STAGE " + (story.stage + 1) + " / " + (story.stage + story.queue.length);
     document.getElementById("storyIntroTitle").textContent = c.name;
@@ -208,6 +209,7 @@
       g.loadFighter(opp),
     ]).then(function () {
       if (stageId) g.setStage(stageId);
+      window.__sbBoss = story.queue.length <= 1;
       g.start(true, story.player, opp);
       hud.classList.add("show");
       paintHud();
