@@ -55,9 +55,13 @@
     ".story-box p{margin:0 0 10px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;color:#d5deea}",
     ".story-box label{display:block;text-align:left;font-family:system-ui,sans-serif;font-size:12px;letter-spacing:1px;color:#f2c14e;margin:8px 0 4px}",
     ".story-box input{width:100%;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;border:2px solid #2c3d7a;background:#060b1c;color:#fff;font:16px/1.2 system-ui,sans-serif}",
+    ".story-box label.story-consent{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;letter-spacing:0;text-transform:none;color:#d5deea;font-size:13px;line-height:1.35;font-weight:400}",
+    ".story-box label.story-consent input{width:22px;height:22px;min-height:22px;margin:1px 0 0;padding:0;flex:none;accent-color:#f2c14e}",
+    ".story-legal{margin:8px 0 0;font-family:system-ui,sans-serif;font-size:12px;line-height:1.35;color:#9fdcff}",
+    ".story-legal a{color:#f2c14e}",
     ".story-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}",
     ".story-actions .mbtn,.board-list .mbtn{min-height:48px;padding:12px 18px;font-size:17px;font-weight:700;box-sizing:border-box}",
-    "@media (orientation:landscape) and (max-height:500px){#storyGate,#storyIntro,#storyCard{align-items:flex-start;padding:6px}.story-box{padding:8px 10px 10px}.story-box h2{font-size:20px;margin:0 0 2px}.story-box p{font-size:12px;line-height:1.25;margin:0 0 4px}.story-box label{margin:4px 0 2px}.story-box input{min-height:48px;padding:10px 12px}.story-actions{margin-top:6px}.story-actions .mbtn,.board-list .mbtn{min-height:48px;padding:10px 16px;font-size:16px}}",
+    "@media (orientation:landscape) and (max-height:500px){#storyGate,#storyIntro,#storyCard{align-items:flex-start;padding:6px}.story-box{padding:8px 10px 10px}.story-box h2{font-size:20px;margin:0 0 2px}.story-box p{font-size:12px;line-height:1.25;margin:0 0 4px}.story-box label{margin:4px 0 2px}.story-box label.story-consent{margin-top:6px}.story-box input{min-height:48px;padding:10px 12px}.story-box label.story-consent input{min-height:22px;padding:0}.story-legal{margin-top:4px}.story-actions{margin-top:6px}.story-actions .mbtn,.board-list .mbtn{min-height:48px;padding:10px 16px;font-size:16px}}",
     "@media (orientation:portrait) and (max-width:500px){#storyGate{align-items:flex-start;padding:12px 12px 20px}}",
     ".story-note{position:relative;z-index:2;margin-top:0;padding-top:6px;background:#0b1430;font-family:system-ui,sans-serif;font-size:13px;line-height:1.35;color:#f2c14e;min-height:1.2em}",
     ".story-port{width:140px;height:160px;margin:8px auto;object-fit:contain;image-rendering:auto;background:#14224d;border-radius:12px;border:2px solid #f2c14e}",
@@ -75,7 +79,7 @@
   ].join("");
   document.head.appendChild(style);
 
-  var gate = el('<div id="storyGate" role="dialog" aria-labelledby="storyGateTitle"><form class="story-box" id="storyForm"><h2 id="storyGateTitle">PLAYER REGISTER</h2><p>Enter your name and email to play. The public board shows your name and best score only.</p><label for="storyName">Name</label><input id="storyName" name="name" autocomplete="name" maxlength="40" required><label for="storyEmail">Email</label><input id="storyEmail" name="email" type="email" autocomplete="email" maxlength="120" required><p class="story-note" id="storyGateNote"></p><div class="story-actions"><button class="mbtn" type="submit">ENTER</button></div></form></div>');
+  var gate = el('<div id="storyGate" role="dialog" aria-labelledby="storyGateTitle"><form class="story-box" id="storyForm"><h2 id="storyGateTitle">PLAYER CHECK-IN</h2><p>Enter your email. First time, pick a username — that name is tied to your email and shown on the leaderboard.</p><label for="storyEmail">Email</label><input id="storyEmail" name="email" type="email" autocomplete="email" maxlength="120" required><label for="storyName">Username</label><input id="storyName" name="name" autocomplete="nickname" maxlength="40" placeholder="First time only"><label class="story-consent" for="storyPromo"><input id="storyPromo" name="promo" type="checkbox"><span>Send me Stacked Biologics updates, drops, and promos (unsubscribe anytime)</span></label><p class="story-legal">By playing, you agree to the <a id="storyRules" href="../arcade.html#rules" target="_top">Official Rules</a>.</p><p class="story-note" id="storyGateNote"></p><div class="story-actions"><button class="mbtn" type="submit">ENTER</button></div></form></div>');
   var intro = el('<div id="storyIntro" role="dialog" aria-labelledby="storyIntroTitle"><div class="story-box"><p id="storyStage"></p><h2 id="storyIntroTitle">VS</h2><img class="story-port" id="storyPort" alt=""><p class="story-hype" id="storyHype"></p><div class="story-actions"><button class="mbtn" type="button" id="storyFight">FIGHT</button></div></div></div>');
   var card = el('<div id="storyCard" role="dialog" aria-labelledby="storyCardTitle"><div class="story-box"><h2 id="storyCardTitle">STORY</h2><p id="storyCardBody"></p><ol class="board-list" id="storyBoard"></ol><p class="story-note" id="storyCardNote"></p><div class="story-actions"><button class="mbtn" type="button" id="storyNext">NEXT</button><button class="mbtn" type="button" id="storyMenu">TITLE</button></div></div></div>');
   var hud = el('<div id="storyHud"></div>');
@@ -89,22 +93,48 @@
     note.textContent = msg;
   }
 
+  var checkedIn = false;
+  var promoTouched = false;
+
   function signedIn() { return window.SBArcade && SBArcade.player(); }
 
+  function prefillGate() {
+    var who = signedIn();
+    if (!who) return;
+    var email = document.getElementById("storyEmail");
+    var name = document.getElementById("storyName");
+    var promo = document.getElementById("storyPromo");
+    if (email && !email.value) email.value = who.email || "";
+    if (name && !name.value) name.value = who.name || "";
+    if (promo && !promoTouched && who.email) promo.checked = !!who.marketing_opt_in;
+  }
+
+  function resetGate() {
+    var email = document.getElementById("storyEmail");
+    var name = document.getElementById("storyName");
+    var promo = document.getElementById("storyPromo");
+    if (email) email.value = "";
+    if (name) name.value = "";
+    if (promo) promo.checked = false;
+    promoTouched = false;
+  }
+
   function requirePlayer(then) {
-    if (signedIn()) { then(); return; }
+    if (checkedIn && signedIn()) { then(); return; }
+    prefillGate();
     document.getElementById("storyGateNote").textContent = "";
     gate.classList.add("show");
-    document.getElementById("storyName").focus();
+    var email = document.getElementById("storyEmail");
+    if (email) email.focus();
     gate._after = then;
   }
 
   function openRegisterGate() {
-    if (signedIn()) return;
+    prefillGate();
     document.getElementById("storyGateNote").textContent = "";
     gate.classList.add("show");
-    var name = document.getElementById("storyName");
-    if (name) name.focus();
+    var email = document.getElementById("storyEmail");
+    if (email) email.focus();
   }
   window.addEventListener("message", function (e) {
     if (!e.data || e.data.type !== "sb-arcade-register") return;
@@ -112,32 +142,95 @@
   });
   if (location.hash === "#register") openRegisterGate();
 
+  document.getElementById("storyPromo").addEventListener("change", function () { promoTouched = true; });
+  document.getElementById("storyEmail").addEventListener("change", function () {
+    var who = signedIn();
+    if (!who || !SBArcade.sameEmail(who.email, this.value)) return;
+    var name = document.getElementById("storyName");
+    if (name && !name.value) name.value = who.name || "";
+    if (!promoTouched) document.getElementById("storyPromo").checked = !!who.marketing_opt_in;
+  });
+  document.getElementById("storyRules").addEventListener("click", function (e) {
+    try {
+      if (window.parent && window.parent !== window) {
+        e.preventDefault();
+        window.parent.postMessage({ type: "sb-arcade-rules" }, "*");
+      }
+    } catch (err) {}
+  });
+
   document.getElementById("storyForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var name = document.getElementById("storyName").value.trim();
-    var email = document.getElementById("storyEmail").value.trim();
+    var nameInput = document.getElementById("storyName");
+    var emailInput = document.getElementById("storyEmail");
+    var promo = document.getElementById("storyPromo");
+    var name = nameInput.value.trim();
+    var email = emailInput.value.trim();
     var note = document.getElementById("storyGateNote");
-    if (!name || !email) {
-      note.textContent = "Enter your name and email.";
+    var button = e.target.querySelector("button[type=submit]");
+    if (!email) {
+      note.textContent = "Enter your email.";
+      emailInput.focus();
       return;
     }
-    note.textContent = "Saving your player card…";
-    SBArcade.register(name, email).then(function (res) {
-      if (!res.ok || !res.token) {
-        if (res.offline || res.status === 404 || res.status === 502 || res.status === 503) {
-          SBArcade.savePlayer({ token: "local-play", name: name.slice(0, 40), email: email.slice(0, 120), high_score: 0 });
-          enterAfterRegister("Local play is unlocked. The live leaderboard syncs once the server is connected.");
-          return;
-        }
-        note.textContent = res.error || "Could not register.";
+    var local = signedIn();
+    var knownLocal = !!(local && SBArcade.sameEmail(local.email, email));
+    var extra = {};
+    var sendChoice = promoTouched || knownLocal;
+    if (sendChoice) extra.marketing_opt_in = !!promo.checked;
+    note.textContent = "Checking you in…";
+    if (button) button.disabled = true;
+    SBArcade.register(name, email, extra).then(function (res) {
+      if (res && res.needs_username) {
+        note.textContent = "Pick a username for the leaderboard. It stays tied to this email.";
+        nameInput.focus();
+        if (button) button.disabled = false;
         return;
       }
-      SBArcade.savePlayer(res);
+      if (!res.ok || !res.token) {
+        if (res.offline || res.status === 404 || res.status === 502 || res.status === 503) {
+          var offlineName = (name || (knownLocal ? local.name : "") || SBArcade.usernameFromEmail(email)).slice(0, 40);
+          var offlineHigh = knownLocal ? local.high_score : 0;
+          SBArcade.savePlayer({
+            token: "local-play",
+            name: offlineName,
+            email: email.slice(0, 120),
+            high_score: offlineHigh,
+            marketing_opt_in: !!promo.checked,
+          });
+          SBArcade.notifyRegistration(offlineName, email, promo.checked ? "yes" : "no");
+          if (button) button.disabled = false;
+          var offlineNote = "Local play is unlocked. The live leaderboard syncs once the server is connected.";
+          if (!name && !knownLocal) offlineNote = "Username started from your email. Switch player if you want a different one. " + offlineNote;
+          enterAfterRegister(offlineNote);
+          return;
+        }
+        note.textContent = res.error || "Could not check in.";
+        if (button) button.disabled = false;
+        return;
+      }
+      var username = res.name || name || (knownLocal ? local.name : "") || SBArcade.usernameFromEmail(email);
+      var opted = sendChoice ? !!promo.checked : !!res.marketing_opt_in;
+      SBArcade.savePlayer({
+        token: res.token,
+        name: username,
+        email: email,
+        high_score: res.high_score != null ? res.high_score : (knownLocal ? local.high_score : 0),
+        marketing_opt_in: opted,
+      });
+      var optLabel = !sendChoice && res.returning ? "unchanged" : (opted ? "yes" : "no");
+      SBArcade.notifyRegistration(username, email, optLabel);
+      if (nameInput && !nameInput.value) nameInput.value = username;
+      if (button) button.disabled = false;
       enterAfterRegister("");
+    }).catch(function () {
+      note.textContent = "Could not check in. Try again.";
+      if (button) button.disabled = false;
     });
   });
 
   function enterAfterRegister(noteText) {
+    checkedIn = true;
     gate.classList.remove("show");
     paintPlayer();
     var next = gate._after;
@@ -292,6 +385,28 @@
     card.classList.add("show");
   }
 
+  function rememberLocalScore(who, total) {
+    var high = Math.max(Number(who.high_score) || 0, total);
+    SBArcade.savePlayer({
+      token: who.token,
+      name: who.name,
+      email: who.email || "",
+      high_score: high,
+      marketing_opt_in: !!who.marketing_opt_in,
+    });
+  }
+
+  function mailOfflineScore(who, total, fighter) {
+    SBArcade.notifyScore({
+      name: who.name,
+      email: who.email || "",
+      score: total,
+      fighter: fighter,
+      stages: story.stagesCleared,
+      runId: story.runId || "",
+    });
+  }
+
   function finishRun(cleared, lines, lastGain) {
     hud.classList.remove("show");
     story.on = false;
@@ -305,42 +420,44 @@
     var who = signedIn();
     var fighter = game().CHAR[story.player] ? game().CHAR[story.player].name : "";
     if (!who) {
-      document.getElementById("storyCardNote").textContent = "Register to put this score on the board.";
+      document.getElementById("storyCardNote").textContent = "Check in with your email to put this score on the board.";
       return;
     }
     function showScore(res, token, name, email) {
       var note = document.getElementById("storyCardNote");
       if (!res.ok) {
-        note.textContent = res.offline
+        var dropped = res.offline || res.status === 404 || res.status === 502 || res.status === 503;
+        note.textContent = dropped
           ? "Saved on this device. The live leaderboard syncs once the server is connected."
-          : (res.error || "Saved on this device. The live leaderboard syncs once the server is connected.");
+          : (res.error || "That score could not be saved.");
         loadBoard(document.getElementById("storyBoard"));
         return;
       }
-      SBArcade.savePlayer({ token: token, name: name, email: email, high_score: res.high_score });
+      SBArcade.savePlayer({ token: token, name: name, email: email, high_score: res.high_score, marketing_opt_in: !!who.marketing_opt_in });
       note.textContent = res.improved ? "New high score. Rank #" + res.rank + "." : "Best score stays " + Number(res.high_score).toLocaleString() + ". Rank #" + res.rank + ".";
       loadBoard(document.getElementById("storyBoard"));
     }
-    function postScore(token, name, email) {
-      SBArcade.submitScore(token, total, fighter, story.stagesCleared).then(function (res) {
-        showScore(res, token, name, email);
-      });
-    }
-    // A local card still tries the Worker. A 200 replaces it with the server
-    // token and posts the score. A 404 keeps the score on this device.
-    if (who.token === "local-play") {
-      SBArcade.register(who.name, who.email || "").then(function (reg) {
-        if (reg.ok && reg.token) {
-          SBArcade.savePlayer(reg);
-          postScore(reg.token, reg.name || who.name, reg.email || who.email || "");
-          return;
-        }
+    function postScore() {
+      var localRun = story.runLocal || !story.runId || String(story.runId).indexOf("local-") === 0 || who.token === "local-play";
+      if (localRun) {
+        rememberLocalScore(who, total);
+        mailOfflineScore(who, total, fighter);
         document.getElementById("storyCardNote").textContent = "Saved on this device. The live leaderboard syncs once the server is connected.";
         loadBoard(document.getElementById("storyBoard"));
+        return;
+      }
+      SBArcade.submitScore(who.token, total, fighter, story.stagesCleared, story.runId).then(function (res) {
+        var dropped = !res.ok && (res.offline || res.status === 404 || res.status === 502 || res.status === 503);
+        if (dropped) {
+          rememberLocalScore(who, total);
+          mailOfflineScore(who, total, fighter);
+        }
+        showScore(res, who.token, who.name, who.email || "");
       });
-      return;
     }
-    postScore(who.token, who.name, who.email || "");
+    var pending = story.runPromise || Promise.resolve();
+    var timed = new Promise(function (resolve) { setTimeout(resolve, 8000); });
+    Promise.race([pending, timed]).then(postScore);
   }
 
   function loadBoard(list) {
@@ -408,6 +525,20 @@
     });
   }
 
+  function beginRun() {
+    story.runId = "local-" + Date.now().toString(36) + Math.random().toString(16).slice(2);
+    story.runLocal = true;
+    story.runPromise = null;
+    var who = signedIn();
+    if (!who || !who.token || who.token === "local-play" || !SBArcade.startRun) return;
+    story.runPromise = SBArcade.startRun(who.token).then(function (res) {
+      if (res && res.ok && res.run_id) {
+        story.runId = res.run_id;
+        story.runLocal = false;
+      }
+    });
+  }
+
   function startStory(key) {
     card.classList.remove("show");
     story.on = true;
@@ -421,6 +552,7 @@
     story.stagesCleared = 0;
     story.awaiting = false;
     beginMatch.started = false;
+    beginRun();
     showIntro();
   }
 
@@ -485,9 +617,15 @@
     if (row) row.parentElement.appendChild(line);
     line.addEventListener("click", function () {
       SBArcade.clearPlayer();
+      checkedIn = false;
+      resetGate();
       paintPlayer();
+      var tag = document.getElementById("storyPlayerLine");
+      if (tag) tag.textContent = "";
       gate.classList.add("show");
-      document.getElementById("storyGateNote").textContent = "Register the next player.";
+      document.getElementById("storyGateNote").textContent = "Enter the next player's email.";
+      var email = document.getElementById("storyEmail");
+      if (email) email.focus();
     });
     var who = signedIn();
     if (who) {

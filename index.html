@@ -39,7 +39,7 @@
 <meta property="og:description" content="Laboratory research compounds and peptides with documented identity data.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.stackedbiologics.com/">
-<link rel="stylesheet" href="styles.css?v=audit1">
+<link rel="stylesheet" href="styles.css?v=board1">
 <script src="age-gate.js" defer></script>
 <script src="analytics.js?v=optout1" defer></script>
 <script src="stock.js?v=20261210" defer></script>
@@ -52,11 +52,20 @@
   <a class="tourney-banner" href="/arcade.html">
     <img src="assets/video/stack-sparring-tournament-banner.webp" width="1280" height="720" alt="Stack Sparring Tournament: top 3 fighters win. Play now.">
   </a>
-  <p class="tourney-rules">Rules and restrictions TBA.</p>
+  <p class="tourney-rules"><a href="arcade.html#rules">Official Giveaway Rules</a></p>
   <div class="tourney-register">
     <a class="btn btn-primary tourney-register-btn" href="arcade.html#register">Take part in our stacked tournament to win free merchandise</a>
     <p class="tourney-register-note">Enter the Stack Sparring Tournament — register to play Story Mode &amp; climb the leaderboard.</p>
   </div>
+  <section class="tourney-board" aria-labelledby="tourneyBoardTitle">
+    <h2 id="tourneyBoardTitle">Current Leaderboard — Top 10</h2>
+    <ol id="homeBoardList" data-arcade-board data-limit="10"></ol>
+    <p class="tourney-board-status" data-arcade-status data-empty="No scores yet. Register and set the first score." data-offline="The live leaderboard syncs once the server is connected. You can still register and play." data-ready="Top 10 by score. The owner verifies the winner. Email addresses are not shown."></p>
+    <p class="tourney-board-cta" data-arcade-cta hidden>
+      <a class="btn btn-primary" href="arcade.html#register">Register and set the first score</a>
+    </p>
+    <p class="tourney-board-rules"><a href="arcade.html#rules">Official Giveaway Rules</a></p>
+  </section>
   <div class="tourney-reel">
     <video autoplay muted loop playsinline preload="metadata" poster="assets/video/sparring-reel-poster.jpg">
       <source src="assets/video/sparring-reel.webm" type="video/webm">
@@ -509,6 +518,8 @@
 </footer>
 
 <script src="crew-loops.js?v=crew11" defer></script>
+<script src="arcade/arcade-net.js?v=checkin1" defer></script>
+<script src="arcade/board.js?v=checkin1" defer></script>
 <script src="app.js?v=20261209b" defer></script>
 <script>
 /* Keep the phone menu under the sticky nav when the sparring strip sits above it. */

@@ -3465,6 +3465,7 @@ video { max-width: 100%; }
   color: var(--muted);
   background: #070b14;
 }
+.tourney-rules a { color: var(--brand-200); }
 .tourney-register {
   display: flex;
   flex-direction: column;
@@ -3527,4 +3528,66 @@ video { max-width: 100%; }
 .tourney-sound:hover { background: rgba(10, 20, 33, 0.92); }
 @media (max-width: 640px) {
   .tourney-reel { height: min(220px, 56vw); }
+}
+.tourney-board {
+  background: #070b14;
+  color: #e7eef8;
+  padding: 2px 16px 18px;
+  text-align: center;
+}
+.tourney-board h2 {
+  margin: 0 0 10px;
+  font-family: "Press Start 2P", Impact, system-ui, sans-serif;
+  font-size: clamp(0.72rem, 2.1vw, 0.95rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+  color: var(--brand-200);
+}
+.tourney-board ol {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  width: min(640px, 100%);
+  text-align: left;
+}
+.tourney-board li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.95rem;
+}
+.tourney-board li.is-winner { color: #f2c14e; font-weight: 700; }
+.tourney-board li b { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.tourney-board .board-score { margin-left: auto; font-variant-numeric: tabular-nums; }
+.tourney-board .arcade-crown {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f2c14e;
+  color: #0b1430;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.tourney-board-status,
+.tourney-board-rules {
+  margin: 10px auto 0;
+  max-width: 36rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.tourney-board-rules a { color: var(--brand-200); }
+.tourney-board-cta { margin: 12px 0 0; }
+.tourney-board-cta .btn {
+  width: min(420px, 100%);
+  min-height: 48px;
+  white-space: normal;
 }

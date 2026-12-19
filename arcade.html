@@ -27,6 +27,31 @@
 #arcadeBoardList li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 #arcadeBoardList li.is-winner { color: #f2c14e; font-weight: 700; }
 .arcade-crown { margin-right: 8px; padding: 2px 8px; border-radius: 999px; background: #f2c14e; color: #0b1430; font-size: 0.75rem; }
+#rules { scroll-margin-top: 84px; }
+.giveaway-rules { margin: 28px auto 0; max-width: 42rem; }
+.giveaway-rules h2 { margin: 0 0 8px; }
+.giveaway-rules h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--brand-200); }
+.giveaway-rules p { margin: 0 0 8px; }
+.giveaway-rules a { color: var(--brand-200); }
+.giveaway-config { margin: 0 0 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 0.85rem; }
+body.show-rules .arcade-stage {
+  position: relative !important;
+  inset: auto !important;
+  width: min(1100px, 100%) !important;
+  height: min(52dvh, 480px) !important;
+  max-width: 1100px !important;
+  margin: 22px auto 0 !important;
+  z-index: 1 !important;
+  aspect-ratio: auto !important;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body.show-rules .site-header,
+  body.show-rules .arcade-page .eyebrow,
+  body.show-rules .arcade-page h1,
+  body.show-rules .arcade-note,
+  body.show-rules .arcade-board,
+  body.show-rules .giveaway-rules { display: block !important; }
+}
 .arcade-stage {
   scroll-margin-top: 72px;
   position: relative;
@@ -142,9 +167,38 @@ body.arcade-pseudo .arcade-stage {
     </div>
     <section class="arcade-board" aria-labelledby="arcadeBoardTitle">
       <h2 id="arcadeBoardTitle">Leaderboard</h2>
-      <p class="arcade-board-note">Highest score wins. The owner picks and verifies the winner. Email addresses are never shown.</p>
-      <ol id="arcadeBoardList"></ol>
-      <p id="arcadeBoardStatus"></p>
+      <p class="arcade-board-note">Highest score wins. The owner picks and verifies the winner. Email addresses are never shown. <a href="#rules">Official Giveaway Rules</a></p>
+      <ol id="arcadeBoardList" data-arcade-board></ol>
+      <p id="arcadeBoardStatus" data-arcade-status data-empty="No scores yet. Register in the game and clear a story run." data-offline="The live leaderboard syncs once the server is connected. You can still play." data-ready="The owner picks and verifies the winner. Email addresses are not shown."></p>
+    </section>
+    <section id="rules" class="giveaway-rules" aria-labelledby="rulesTitle">
+      <h2 id="rulesTitle">Official Giveaway Rules</h2>
+      <p><a href="#register">Back to the game</a></p>
+      <!-- Edit start, end (Mountain Time), and claimWindow. The lines below repeat those values for visitors without JavaScript. -->
+      <script type="application/json" id="giveaway-config">
+      {
+        "start": "TBA",
+        "end": "TBA",
+        "claimWindow": "7 days"
+      }
+      </script>
+      <p class="giveaway-config">Times are Mountain Time. Sponsor's server clock is the official timekeeper.</p>
+      <h3>No Purchase Necessary</h3>
+      <p>No purchase or payment is required to enter or win. A purchase does not increase your chances of winning.</p>
+      <h3>Eligibility</h3>
+      <p>Open to legal U.S. residents age 18 or older at the time of entry. Void where prohibited by law. Employees, contractors, and immediate family or household members of Stacked Biologics are not eligible.</p>
+      <h3>Contest Period</h3>
+      <p>The contest starts <strong data-giveaway="start">TBA</strong> and ends <strong data-giveaway="end">TBA</strong>, Mountain Time. Sponsor's server clock is the official timekeeper.</p>
+      <h3>How to Enter</h3>
+      <p>Register on stackedbiologics.com with a valid email address and unique username, then play Stacked Sparring during the Contest Period. Limit one (1) account per person.</p>
+      <h3>Prize</h3>
+      <p>Free Stacked Biologics merchandise (free U.S. shipping; no cash alternative; winner responsible for any applicable taxes).</p>
+      <h3>Winner Selection &amp; Verification</h3>
+      <p>Highest verified leaderboard score at the end of the Contest Period wins. Tie-breaker: earliest player to post that score wins. All scores and eligibility are verified by Sponsor in its sole discretion. Winner is emailed at their registered address and must reply with a valid U.S. shipping address within <strong data-giveaway="claimWindow">7 days</strong> or the prize rolls to the next highest verified eligible player.</p>
+      <h3>Fair Play &amp; Disqualification</h3>
+      <p>One account per person. Bots, scripts, exploits, score tampering, multiple accounts, or any form of cheating are prohibited. Sponsor may audit scores, remove suspicious entries, and disqualify violators.</p>
+      <h3>Privacy</h3>
+      <p>Email is used to administer the giveaway and, if opted in, to send promotional emails from Stacked Biologics (unsubscribe anytime).</p>
     </section>
   </div>
 </section>
@@ -173,26 +227,59 @@ body.arcade-pseudo .arcade-stage {
     </div>
   </div>
 </footer>
-<script src="arcade/arcade-net.js?v=audit3"></script>
-<script src="arcade/board.js?v=audit3"></script>
+<script src="arcade/arcade-net.js?v=checkin1"></script>
+<script src="arcade/board.js?v=checkin1"></script>
 <script>
 (function () {
   var frame = document.getElementById('arcade-frame');
   var api = new URLSearchParams(location.search).get('api');
   if (api && frame) frame.src = 'arcade/game.html?api=' + encodeURIComponent(api);
+  var configNode = document.getElementById('giveaway-config');
+  if (configNode) {
+    try {
+      var config = JSON.parse(configNode.textContent);
+      Object.keys(config).forEach(function (key) {
+        document.querySelectorAll('[data-giveaway="' + key + '"]').forEach(function (node) {
+          if (config[key]) node.textContent = config[key];
+        });
+      });
+    } catch (e) {}
+  }
   function focusRegister() {
     if (location.hash !== '#register') return;
     var target = document.getElementById('register');
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: 'sb-arcade-register' }, '*');
   }
+  function syncHash() {
+    var rulesOn = location.hash === '#rules';
+    document.body.classList.toggle('show-rules', rulesOn);
+    if (rulesOn) document.body.classList.remove('arcade-pseudo');
+    focusRegister();
+    if (rulesOn) {
+      var rules = document.getElementById('rules');
+      if (rules) rules.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
   if (frame) frame.addEventListener('load', focusRegister);
-  window.addEventListener('hashchange', focusRegister);
-  window.addEventListener('load', focusRegister);
+  window.addEventListener('hashchange', syncHash);
+  window.addEventListener('load', syncHash);
 })();
 window.addEventListener('message', function (e) {
-  if (!e.data || e.data.type !== 'sb-arcade-fs') return;
-  document.body.classList.toggle('arcade-pseudo', !!e.data.on);
+  if (!e.data || !e.data.type) return;
+  if (e.data.type === 'sb-arcade-fs') {
+    document.body.classList.toggle('arcade-pseudo', !!e.data.on);
+    return;
+  }
+  if (e.data.type === 'sb-arcade-rules') {
+    document.body.classList.remove('arcade-pseudo');
+    if (location.hash !== '#rules') location.hash = 'rules';
+    else {
+      document.body.classList.add('show-rules');
+      var rules = document.getElementById('rules');
+      if (rules) rules.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 });
 </script>
 <!--Start of Tawk.to Script-->
