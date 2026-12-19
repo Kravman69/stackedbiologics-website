@@ -38,7 +38,7 @@
   var FORCE_OUT = { "ghk-cu-powder": true, "ghk-cu": true };
   var ALWAYS_IN = [
     "glp3-rt30", "glp3-rt10", "klow", "cartalax-20", "nad-1000",
-    "cjc-1295-ipamorelin", "tesamorelin-20", "enclomiphene", "mt1-10",
+    "cjc-1295-ipamorelin", "cjc-1295-ipamorelin-10", "tesamorelin-20", "enclomiphene", "mt1-10",
     "semax-10", "selank-10", "motsc-40", "motsc-10", "ss31-40", "ss31-10",
     "bac-water", "bundle-deadpool", "bundle-sunrise", "bundle-sunset",
     "bundle-mito", "bundle-nootropic", "bundle-basic", "bundle-ultimate",
