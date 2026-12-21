@@ -69,12 +69,38 @@
   try { localStorage.removeItem('sb-promo'); localStorage.removeItem('sb-unlocked'); } catch (e) {}
 
   /* A cart persisted before a price change would otherwise keep charging the
-     old price — refresh stored lines from whatever product data is on the page. */
+     old price — refresh stored lines from whatever product data is on the page.
+     CJC sizes keep their own studio renders. The unsuffixed filename is the
+     10 mg label too, so an old bookmark cannot bring back the previous art. */
+  var VIAL_IMG = {
+    'cjc-1295-ipamorelin-10': 'cjc-1295-ipamorelin-10mg-vial.webp?v=20261221v',
+    'cjc-1295-ipamorelin': 'cjc-1295-ipamorelin-20mg-vial.webp?v=20261221v'
+  };
+  function vialImg(id, hinted) { return VIAL_IMG[id] || hinted || ''; }
+  (function stampVials() {
+    var changed = false;
+    cart.forEach(function (it) {
+      var img = vialImg(it && it.id);
+      if (img && it.img !== img) { it.img = img; changed = true; }
+    });
+    if (changed) save();
+    if (document.getElementById('sb-cart-thumb-style')) return;
+    var css = document.createElement('style');
+    css.id = 'sb-cart-thumb-style';
+    css.textContent = '.cart-line.has-thumb{grid-template-columns:72px minmax(0,1fr) auto auto auto;align-items:center}' +
+      '.cl-thumb-wrap{width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid rgba(201,162,39,.35);background:#070b12}' +
+      '.cl-thumb{width:72px;height:72px;object-fit:cover;object-position:center 62%;transform:scale(2.15);transform-origin:center 62%;display:block}' +
+      '@media (max-width:480px){.cart-line.has-thumb{grid-template-columns:64px minmax(0,1fr) auto auto auto;gap:8px}.cl-thumb-wrap,.cl-thumb{width:64px;height:64px}}';
+    document.head.appendChild(css);
+  })();
+
   function refreshPrices() {
     var btns = document.querySelectorAll('.order-btn[data-id], .size-opt[data-id]'), touched = false;
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i], it = find(b.getAttribute('data-id'));
       if (!it) continue;
+      var img = vialImg(it.id, b.getAttribute('data-img') || '');
+      if (img && it.img !== img) { it.img = img; touched = true; }
       var p = parseFloat(String(b.getAttribute('data-price') || '').replace(/[^0-9.]/g, ''));
       if (!p || p === it.price) continue;
       it.price = p;
@@ -111,14 +137,16 @@
     }
   });
   if (klowRenamed) save();
-  function add(id, name, price, unit, qty, lyo) {
+  function add(id, name, price, unit, qty, lyo, img) {
     name = cartName(id, name);
+    img = vialImg(id, img);
     var it = find(id);
     if (it) {
       it.qty += (qty || 1);
       it.name = name; it.price = price; it.unit = unit || ''; it.lyo = lyo || 0;
+      if (img) it.img = img;
     }
-    else cart.push({ id: id, name: name, price: price, unit: unit || '', qty: qty || 1, lyo: lyo || 0 });
+    else cart.push({ id: id, name: name, price: price, unit: unit || '', qty: qty || 1, lyo: lyo || 0, img: img || '' });
     track('add_to_cart', { item_id: id, item_name: name });
     save(); showCartView(); render(); openDrawer();
     confirmAdd();
@@ -323,7 +351,11 @@
 
   function lineHTML(it) {
     var bundle = '';
-    return '<div class="cart-line" data-id="' + esc(it.id) + '">' +
+    var thumb = it.img
+      ? '<span class="cl-thumb-wrap"><img class="cl-thumb" src="' + esc(it.img) + '" alt="" width="1536" height="1024"></span>'
+      : '';
+    return '<div class="cart-line' + (thumb ? ' has-thumb' : '') + '" data-id="' + esc(it.id) + '">' +
+      thumb +
       '<div class="cl-info"><span class="cl-name">' + esc(it.name) + '</span>' +
       '<span class="cl-unit">' + money(it.price) + (it.unit ? ' \u00b7 ' + esc(it.unit) : '') + '</span>' + bundle + '</div>' +
       '<div class="cl-qty"><button type="button" data-dec aria-label="Decrease quantity">\u2212</button>' +
@@ -1155,7 +1187,13 @@
     var priceStr = b.getAttribute('data-price') || '';
     var m = priceStr.match(/[\d.]+/);
     var price = m ? parseFloat(m[0]) : 0;
-    add(id, name, price, b.getAttribute('data-unit') || '', 1, parseInt(b.getAttribute('data-lyo'), 10) || 0);
+    var img = b.getAttribute('data-img') || '';
+    if (!img) {
+      var host = b.closest('.compound-hero, .product-card, .fighter-detail');
+      var opt = host && host.querySelector('.size-opt[data-id="' + id + '"]');
+      if (opt) img = opt.getAttribute('data-img') || '';
+    }
+    add(id, name, price, b.getAttribute('data-unit') || '', 1, parseInt(b.getAttribute('data-lyo'), 10) || 0, img);
   });
   document.addEventListener('click', function (e) {
     var card = e.target.closest && e.target.closest('.bundle-card[data-stack]');
