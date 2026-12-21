@@ -41,8 +41,8 @@
 <link rel="stylesheet" href="styles.css?v=sizes1">
 <script src="age-gate.js" defer></script>
 <script src="analytics.js?v=optout1" defer></script>
-<script src="stock.js?v=20261221" defer></script>
-<script src="variants.js?v=20261221" defer></script>
+<script src="stock.js?v=20261221c" defer></script>
+<script src="variants.js?v=20261221c" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Stacked Biologics","url":"https://www.stackedbiologics.com/","logo":"https://www.stackedbiologics.com/sb-mark.webp","email":"info@stackedbiologics.com","address":{"@type":"PostalAddress","addressRegion":"UT","addressCountry":"US"},"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"info@stackedbiologics.com","telephone":"+18019998192","areaServed":"US","hoursAvailable":"Mo-Sa 09:00-20:00"}}</script>
 </head>
 <body>
@@ -162,12 +162,26 @@
                 <p class="tape-title">Tale of the tape</p>
                 <p class="tape-kicker">In this corner</p>
                 <h3>Growth Duo</h3>
-                <p class="crew-product"><a href="cjc-1295-ipamorelin.html">CJC-1295 + Ipamorelin 20 mg</a></p>
+                <p class="crew-product"><a href="cjc-1295-ipamorelin.html?size=10" data-size-link data-size-base="cjc-1295-ipamorelin.html">CJC-1295 + Ipamorelin 10 mg</a></p>
                 <p class="crew-blurb">Two best buds who finish each other's sentences... and each other's snacks.</p>
                 <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> they've never agreed on who's the "taller" one.</p>
-                <div class="fighter-buy">
-                  <span class="pc-price">$50</span>
-                  <button class="btn btn-primary fighter-add order-btn" type="button" data-id="cjc-1295-ipamorelin" data-product="CJC-1295 (-DAC) + Ipamorelin — 20 MG" data-price="$50" data-unit="20 mg vial">Add to cart</button>
+                <div class="fighter-buy fighter-buy--sizes">
+                  <div class="price-tiers size-picker" role="radiogroup" aria-label="CJC-1295 + Ipamorelin vial size" style="--sizes:2">
+                    <button type="button" class="tier size-opt" role="radio" aria-checked="true" data-size-key="10" data-id="cjc-1295-ipamorelin-10" data-product="CJC-1295 (-DAC) + Ipamorelin — 10 MG" data-price="$50" data-unit="10 mg vial" data-link-label="CJC-1295 + Ipamorelin 10 mg">
+                      <span class="tier-size">10 mg</span>
+                      <b>$50</b>
+                      <span class="tier-unit">per vial</span>
+                    </button>
+                    <button type="button" class="tier size-opt" role="radio" aria-checked="false" tabindex="-1" data-size-key="20" data-id="cjc-1295-ipamorelin" data-product="CJC-1295 (-DAC) + Ipamorelin — 20 MG" data-price="$75" data-unit="20 mg vial" data-link-label="CJC-1295 + Ipamorelin 20 mg">
+                      <span class="tier-size">20 mg</span>
+                      <b>$75</b>
+                      <span class="tier-unit">per vial</span>
+                    </button>
+                  </div>
+                  <div class="fighter-buy-row">
+                    <span class="pc-price" data-size-price>$50</span>
+                    <button class="btn btn-primary fighter-add order-btn" type="button" data-size-bound data-label="Add to cart" data-id="cjc-1295-ipamorelin-10" data-product="CJC-1295 (-DAC) + Ipamorelin — 10 MG" data-price="$50" data-unit="10 mg vial">Add to cart</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -404,7 +418,7 @@
         <div class="foot-links">
           <a href="glp3-rt.html">GLP3-RT</a>
           <a href="klow.html">KLOW 80mg</a>
-          <a href="cjc-1295-ipamorelin.html">CJC-1295 (-DAC) + Ipamorelin 20mg</a>
+          <a href="cjc-1295-ipamorelin.html">CJC-1295 + Ipamorelin</a>
         </div>
       </div>
       <div>
@@ -442,7 +456,7 @@
 </footer>
 
 <script src="crew-loops.js?v=crew10" defer></script>
-<script src="app.js?v=20261221" defer></script>
+<script src="app.js?v=20261221c" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();

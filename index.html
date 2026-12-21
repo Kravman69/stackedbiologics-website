@@ -42,8 +42,8 @@
 <link rel="stylesheet" href="styles.css?v=sizes1">
 <script src="age-gate.js" defer></script>
 <script src="analytics.js?v=optout1" defer></script>
-<script src="stock.js?v=20261221" defer></script>
-<script src="variants.js?v=20261221" defer></script>
+<script src="stock.js?v=20261221c" defer></script>
+<script src="variants.js?v=20261221c" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Stacked Biologics","url":"https://www.stackedbiologics.com/","logo":"https://www.stackedbiologics.com/sb-mark.webp","email":"info@stackedbiologics.com","address":{"@type":"PostalAddress","addressRegion":"UT","addressCountry":"US"},"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"info@stackedbiologics.com","telephone":"+18019998192","areaServed":"US","hoursAvailable":"Mo-Sa 09:00-20:00"}}</script>
 </head>
 <body>
@@ -136,7 +136,7 @@
       <p>GLP3-RT 30 mg, Tesamorelin 20 mg, and Enclomiphene 750 mg. BAC water included.</p>
       <p>Single-item total $284 ($125 + $80 + $79). Stack price $235. Save $49.</p>
       <p><button class="btn btn-primary order-btn" type="button" data-id="bundle-holy-trinity" data-product="Holy Trinity (GLP3-RT 30 mg + Tesamorelin 20 mg + Enclomiphene 750 mg)" data-price="$235" data-unit="3-item stack" data-lyo="0">Add to cart</button></p>
-      <p>Holy Trinity, CJC+Ipa version: $254 separately ($125 + $50 + $79). Stack price $205. Save $49.</p>
+      <p>Holy Trinity, CJC+Ipa version: $279 separately ($125 + $75 + $79). Stack price $205. Save $74.</p>
       <p><button class="btn btn-ghost order-btn" type="button" data-id="bundle-holy-trinity-cjc" data-product="Holy Trinity, CJC+Ipa version (GLP3-RT 30 mg + CJC-1295 no DAC + Ipamorelin 20 mg + Enclomiphene 750 mg)" data-price="$205" data-unit="3-item stack" data-lyo="0">Add CJC+Ipa version</button></p>
       <p><a class="link-arrow" href="stack-holy-trinity.html">Stack details</a></p>
     </article>
@@ -206,7 +206,7 @@
                 </div>
               </div>
             </div>
-            <div class="fighter-detail" data-fighter="growth-duo" data-href="cjc-1295-ipamorelin.html">
+            <div class="fighter-detail" data-fighter="growth-duo" data-href="cjc-1295-ipamorelin.html?size=10">
               <div class="crew-art fighter-portrait fighter-portrait--wide" data-clip="gd">
                 <img class="fighter-poster" src="assets/crew/stills/gd-stance.webp" width="960" height="720" alt="Growth Duo, two fighters in blue vests with their fists up" decoding="async">
                 <video class="fighter-idle" muted playsinline loop preload="none" poster="assets/crew/clips/gd-stance-poster.webp" hidden></video>
@@ -215,12 +215,26 @@
                 <p class="tape-title">Tale of the tape</p>
                 <p class="tape-kicker">In this corner</p>
                 <h3>Growth Duo</h3>
-                <p class="crew-product"><a href="cjc-1295-ipamorelin.html">CJC-1295 + Ipamorelin 20 mg</a></p>
+                <p class="crew-product"><a href="cjc-1295-ipamorelin.html?size=10" data-size-link data-size-base="cjc-1295-ipamorelin.html">CJC-1295 + Ipamorelin 10 mg</a></p>
                 <button class="tape-nav tape-next name-next" type="button">Next fighter</button>
                 <p class="crew-blurb">Two skinny but scrappy best friends who never skipped a day. They spot each other, cheer each other, and argue about who's taller.</p>
-                <div class="fighter-buy">
-                  <span class="pc-price">$50</span>
-                  <button class="btn btn-primary fighter-add order-btn" type="button" data-id="cjc-1295-ipamorelin" data-product="CJC-1295 (-DAC) + Ipamorelin — 20 MG" data-price="$50" data-unit="20 mg vial">Add to cart</button>
+                <div class="fighter-buy fighter-buy--sizes">
+                  <div class="price-tiers size-picker" role="radiogroup" aria-label="CJC-1295 + Ipamorelin vial size" style="--sizes:2" data-sync-href="growth-duo" data-size-base="cjc-1295-ipamorelin.html">
+                    <button type="button" class="tier size-opt" role="radio" aria-checked="true" data-size-key="10" data-id="cjc-1295-ipamorelin-10" data-product="CJC-1295 (-DAC) + Ipamorelin — 10 MG" data-price="$50" data-unit="10 mg vial" data-link-label="CJC-1295 + Ipamorelin 10 mg">
+                      <span class="tier-size">10 mg</span>
+                      <b>$50</b>
+                      <span class="tier-unit">per vial</span>
+                    </button>
+                    <button type="button" class="tier size-opt" role="radio" aria-checked="false" tabindex="-1" data-size-key="20" data-id="cjc-1295-ipamorelin" data-product="CJC-1295 (-DAC) + Ipamorelin — 20 MG" data-price="$75" data-unit="20 mg vial" data-link-label="CJC-1295 + Ipamorelin 20 mg">
+                      <span class="tier-size">20 mg</span>
+                      <b>$75</b>
+                      <span class="tier-unit">per vial</span>
+                    </button>
+                  </div>
+                  <div class="fighter-buy-row">
+                    <span class="pc-price" data-size-price>$50</span>
+                    <button class="btn btn-primary fighter-add order-btn" type="button" data-size-bound data-label="Add to cart" data-id="cjc-1295-ipamorelin-10" data-product="CJC-1295 (-DAC) + Ipamorelin — 10 MG" data-price="$50" data-unit="10 mg vial">Add to cart</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -406,7 +420,7 @@
             <span class="fighter-tile-name">KLOWIE</span>
           </button>
         </li>
-        <li class="fighter-tile" data-fighter="growth-duo" data-href="cjc-1295-ipamorelin.html" role="none">
+        <li class="fighter-tile" data-fighter="growth-duo" data-href="cjc-1295-ipamorelin.html?size=10" role="none">
           <button class="fighter-tile-hit" type="button" role="tab" id="growth-duo" aria-controls="fight-card" aria-selected="false" tabindex="-1">
             <img class="fighter-thumb fighter-thumb--fit" src="assets/crew/stills/gd-stance.webp" width="960" height="720" alt="Growth Duo, two fighters in blue vests with their fists up" decoding="async">
             <span class="fighter-tile-name">Growth Duo</span>
@@ -485,7 +499,7 @@
         <div class="foot-links">
           <a href="glp3-rt.html">GLP3-RT</a>
           <a href="klow.html">KLOW 80mg</a>
-          <a href="cjc-1295-ipamorelin.html">CJC-1295 (-DAC) + Ipamorelin 20mg</a>
+          <a href="cjc-1295-ipamorelin.html">CJC-1295 + Ipamorelin</a>
         </div>
       </div>
       <div>
@@ -523,7 +537,7 @@
 </footer>
 
 <script src="crew-loops.js?v=crew11" defer></script>
-<script src="app.js?v=20261221" defer></script>
+<script src="app.js?v=20261221c" defer></script>
 <script>
 /* Keep the phone menu under the sticky nav when the sparring strip sits above it. */
 document.addEventListener("DOMContentLoaded", function () {
