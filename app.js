@@ -71,13 +71,19 @@
   /* A cart persisted before a price change would otherwise keep charging the
      old price — refresh stored lines from whatever product data is on the page. */
   function refreshPrices() {
-    var btns = document.querySelectorAll('.order-btn[data-id]'), touched = false;
+    var btns = document.querySelectorAll('.order-btn[data-id], .size-opt[data-id]'), touched = false;
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i], it = find(b.getAttribute('data-id'));
       if (!it) continue;
       var p = parseFloat(String(b.getAttribute('data-price') || '').replace(/[^0-9.]/g, ''));
       if (!p || p === it.price) continue;
       it.price = p;
+      if (b.classList.contains('size-opt')) {
+        var nm = b.getAttribute('data-product');
+        var unit = b.getAttribute('data-unit');
+        if (nm) it.name = cartName(it.id, nm);
+        if (unit) it.unit = unit;
+      }
       touched = true;
     }
     return touched;
@@ -1142,7 +1148,7 @@
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.order-btn');
-    if (!b) return;
+    if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
     e.preventDefault();
     var name = b.getAttribute('data-product') || 'Research compound';
     var id = b.getAttribute('data-id') || name;
@@ -1235,20 +1241,25 @@
     function lookup(id) { return stock[norm(id)]; }
 
     document.querySelectorAll('.order-btn').forEach(function (b) {
+      if (b.hasAttribute('data-size-bound')) return;
       var s = lookup(b.getAttribute('data-id') || b.getAttribute('data-product'));
       if (!s) return;
       if (!s.ok || s.qty === 0) {
         b.disabled = true; b.classList.add('oos-btn'); b.textContent = 'Out of stock';
-      } else if (s.qty > 0 && s.qty <= 5 && !document.querySelector('.low-stock-note')) {
-        var n = document.createElement('p');
-        n.className = 'low-stock-note';
-        n.textContent = 'Low stock \u2014 only ' + s.qty + ' left';
-        var strip = document.querySelector('.price-tiers');
-        if (strip) strip.insertAdjacentElement('beforebegin', n);
+      } else if (s.qty > 0 && s.qty <= 5 && !b.closest('.low-stock-note')) {
+        var host = b.closest('.compound-hero, .product-card, .fighter-detail');
+        var strip = host && host.querySelector('.price-tiers:not(.size-picker)');
+        if (strip && !host.querySelector('.low-stock-note')) {
+          var n = document.createElement('p');
+          n.className = 'low-stock-note';
+          n.textContent = 'Low stock \u2014 only ' + s.qty + ' left';
+          strip.insertAdjacentElement('beforebegin', n);
+        }
       }
     });
 
     document.querySelectorAll('.product-card').forEach(function (card) {
+      if (card.querySelector('.size-picker')) return;
       var hrefEl = card.matches('a[href]') ? card : card.querySelector('a.pc-link[href], a[href]');
       var id = card.getAttribute('data-product-id') || ((hrefEl && hrefEl.getAttribute('href')) || '').replace('.html', '');
       var s = lookup(id);
