@@ -72,8 +72,8 @@
 
     var photo = root.querySelector("[data-size-photo]");
     var img = opt.getAttribute("data-img");
-    if (photo && img && photo.getAttribute("src") !== img) {
-      photo.setAttribute("src", img);
+    if (photo && img) {
+      if (photo.getAttribute("src") !== img) photo.setAttribute("src", img);
       if (opt.getAttribute("data-alt")) photo.setAttribute("alt", opt.getAttribute("data-alt"));
     }
 
