@@ -1751,6 +1751,25 @@ body.nav-open .site-header { z-index: 4400; }
   flex-direction: column;
   align-items: stretch;
 }
+.fighter-buy--sizes .fighter-buy-row {
+  justify-content: stretch;
+}
+.fighter-buy--sizes .fighter-add {
+  flex: 1 1 100%;
+  width: 100%;
+}
+.fighter-size-static .tier,
+.fighter-size-static .fighter-size-tile {
+  cursor: default;
+  border-color: rgba(201,162,39,0.95);
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px rgba(201,162,39,0.55);
+}
+.fighter-size-static .tier:hover,
+.fighter-size-static .fighter-size-tile:hover {
+  transform: none;
+  border-color: rgba(201,162,39,0.95);
+}
 .fighter-detail .tier-stock { display: none; }
 .fighter-detail .size-picker .tier { min-height: 84px; }
 @media (max-width: 380px) {
