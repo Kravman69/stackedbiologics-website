@@ -244,6 +244,82 @@ test("server mail is skipped when the browser already notified", async () => {
   }
 });
 
+const BLOCKED_ERROR = "That username isn't allowed. Pick a different one.";
+
+async function expectBlocked(box, body) {
+  const res = await call(box, "POST", "/api/arcade/register", body);
+  assert.equal(res.status, 400);
+  assert.equal(res.data.ok, false);
+  assert.equal(res.data.needs_username, true);
+  assert.equal(res.data.error, BLOCKED_ERROR);
+  return res;
+}
+
+test("username filter blocks slurs, dodges, and staff impersonation", async () => {
+  const e = env();
+  await expectBlocked(e, { name: "FuckFace", email: "block1@example.com" });
+  await expectBlocked(e, { name: "f u c k", email: "block2@example.com" });
+  await expectBlocked(e, { name: "sh1t", email: "block3@example.com" });
+  await expectBlocked(e, { name: "fück", email: "block4@example.com" });
+  await expectBlocked(e, { name: "fuuuck", email: "block5@example.com" });
+  await expectBlocked(e, { name: "nazi", email: "block6@example.com" });
+  await expectBlocked(e, { name: "admin", email: "block7@example.com" });
+  await expectBlocked(e, { name: "Official Stacked Biologics", email: "block8@example.com" });
+  await expectBlocked(e, { name: "kys", email: "block9@example.com" });
+  const zeroWidth = "f\u200buck";
+  await expectBlocked(e, { name: zeroWidth, email: "block10@example.com" });
+  const stored = e.raw.prepare("SELECT COUNT(*) AS n FROM players").get();
+  assert.equal(stored.n, 0);
+});
+
+test("username filter allows ordinary names, fighter names, and Decapaking69", async () => {
+  const e = env();
+  const allowed = [
+    "Scunthorpe", "Cassandra", "Dickson", "Hancock", "Essex", "Nigeria",
+    "Analyst", "Assassin", "Classic", "Shitake", "Decapaking69",
+    "RETA SHREDDA", "TESSA PRESSA", "CAPTAIN STACKED", "DEADPOOL", "GHK-CU",
+  ];
+  for (const [i, name] of allowed.entries()) {
+    const res = await call(e, "POST", "/api/arcade/register", { name, email: "allow" + i + "@example.com" }, { "x-forwarded-for": "203.0.113." + (i + 1) });
+    assert.equal(res.status, 200, name);
+    assert.equal(res.data.name, name);
+  }
+});
+
+test("returning player can check in without a new name, and a blocked rename is rejected", async () => {
+  const e = env();
+  const first = await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "ada-filter@example.com" });
+  assert.equal(first.status, 200);
+  const back = await call(e, "POST", "/api/arcade/register", { email: "ada-filter@example.com" });
+  assert.equal(back.status, 200);
+  assert.equal(back.data.returning, true);
+  assert.equal(back.data.name, "Ada");
+  assert.equal(back.data.token, first.data.token);
+
+  await expectBlocked(e, { name: "b!tch", email: "ada-filter@example.com" });
+  const still = await call(e, "POST", "/api/arcade/register", { email: "ada-filter@example.com" });
+  assert.equal(still.data.name, "Ada");
+
+  e.raw.prepare("UPDATE players SET name = ? WHERE email = ?").run("nazi", "ada-filter@example.com");
+  const oldName = await call(e, "POST", "/api/arcade/register", { email: "ada-filter@example.com" });
+  assert.equal(oldName.status, 200);
+  assert.equal(oldName.data.name, "nazi");
+});
+
+test("public leaderboard shows Player for a name that would fail the filter", async () => {
+  const e = env();
+  const player = await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "board-filter@example.com" });
+  const run = await armedRun(e, player.data.token, 20000);
+  const scored = await call(e, "POST", "/api/arcade/score", { token: player.data.token, run_id: run, score: 1200, fighter: "ENCLO", stages_cleared: 2 });
+  assert.equal(scored.status, 200);
+  e.raw.prepare("UPDATE players SET name = ? WHERE email = ?").run("f.u.c.k", "board-filter@example.com");
+  const board = await call(e, "GET", "/api/arcade/leaderboard?limit=10");
+  assert.equal(board.data.players.length, 1);
+  assert.equal(board.data.players[0].name, "Player");
+  const admin = await call(e, "GET", "/api/arcade/admin/players", null, { authorization: "Bearer owner-secret" });
+  assert.equal(admin.data.players[0].name, "f.u.c.k");
+});
+
 test("csv cells that look like formulas are quoted", async () => {
   const e = env();
   await call(e, "POST", "/api/arcade/register", { name: "=cmd", email: "formula@example.com" });
