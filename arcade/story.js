@@ -62,7 +62,8 @@
     ".story-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}",
     ".story-actions .mbtn,.board-list .mbtn{min-height:48px;padding:12px 18px;font-size:17px;font-weight:700;box-sizing:border-box}",
     "@media (orientation:landscape) and (max-height:500px){#storyGate,#storyIntro,#storyCard{align-items:flex-start;padding:6px}.story-box{padding:8px 10px 10px}.story-box h2{font-size:20px;margin:0 0 2px}.story-box p{font-size:12px;line-height:1.25;margin:0 0 4px}.story-box label{margin:4px 0 2px}.story-box label.story-consent{margin-top:6px}.story-box input{min-height:48px;padding:10px 12px}.story-box label.story-consent input{min-height:22px;padding:0}.story-legal{margin-top:4px}.story-actions{margin-top:6px}.story-actions .mbtn,.board-list .mbtn{min-height:48px;padding:10px 16px;font-size:16px}}",
-    "@media (orientation:portrait) and (max-width:500px){#storyGate{align-items:flex-start;padding:12px 12px 20px}}",
+    "@media (orientation:portrait) and (max-width:500px){#storyGate{align-items:flex-start;padding:8px 10px 12px}.story-box{max-height:calc(100% - 8px)}}",
+    "@media (orientation:portrait) and (max-height:560px){#storyGate{padding:8px}#storyGate .story-box{padding:10px 12px 12px}#storyGate .story-box h2{font-size:22px;margin:0 0 4px}#storyGate .story-box p{font-size:12px;line-height:1.3;margin:0 0 6px}#storyGate .story-box label{margin:6px 0 3px}#storyGate .story-box input{min-height:44px;padding:8px 12px}#storyGate .story-actions{margin-top:8px}}",
     ".story-note{position:relative;z-index:2;margin-top:0;padding-top:6px;background:#0b1430;font-family:system-ui,sans-serif;font-size:13px;line-height:1.35;color:#f2c14e;min-height:1.2em}",
     ".story-port{width:140px;height:160px;margin:8px auto;object-fit:contain;image-rendering:auto;background:#14224d;border-radius:12px;border:2px solid #f2c14e}",
     ".story-hype{font-size:clamp(16px,3vw,22px);color:#fff}",
@@ -97,6 +98,33 @@
   var promoTouched = false;
 
   function signedIn() { return window.SBArcade && SBArcade.player(); }
+
+  var OFFLINE_KEY = "sb-arcade-offline-players";
+  function offlinePlayers() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(OFFLINE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+  function findOfflinePlayer(email) {
+    var list = offlinePlayers();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && SBArcade.sameEmail(list[i].email, email)) return list[i];
+    }
+    return null;
+  }
+  function rememberOfflineEmail(email, name, high) {
+    var list = offlinePlayers().filter(function (row) {
+      return row && !SBArcade.sameEmail(row.email, email);
+    });
+    list.push({
+      email: String(email || "").trim().toLowerCase().slice(0, 120),
+      name: String(name || "").slice(0, 40),
+      high_score: Number(high || 0)
+    });
+    if (list.length > 40) list = list.slice(list.length - 40);
+    try { localStorage.setItem(OFFLINE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
 
   function prefillGate() {
     var who = signedIn();
@@ -174,7 +202,8 @@
       return;
     }
     var local = signedIn();
-    var knownLocal = !!(local && SBArcade.sameEmail(local.email, email));
+    var offlineKnown = findOfflinePlayer(email);
+    var knownLocal = !!(local && SBArcade.sameEmail(local.email, email)) || !!offlineKnown;
     var extra = {};
     var sendChoice = promoTouched || knownLocal;
     if (sendChoice) extra.marketing_opt_in = !!promo.checked;
@@ -189,8 +218,8 @@
       }
       if (!res.ok || !res.token) {
         if (res.offline || res.status === 404 || res.status === 502 || res.status === 503) {
-          var offlineName = (name || (knownLocal ? local.name : "") || SBArcade.usernameFromEmail(email)).slice(0, 40);
-          var offlineHigh = knownLocal ? local.high_score : 0;
+          var offlineName = (name || (local && SBArcade.sameEmail(local.email, email) ? local.name : "") || (offlineKnown && offlineKnown.name) || SBArcade.usernameFromEmail(email)).slice(0, 40);
+          var offlineHigh = (local && SBArcade.sameEmail(local.email, email) ? local.high_score : 0) || (offlineKnown && offlineKnown.high_score) || 0;
           SBArcade.savePlayer({
             token: "local-play",
             name: offlineName,
@@ -198,7 +227,8 @@
             high_score: offlineHigh,
             marketing_opt_in: !!promo.checked,
           });
-          SBArcade.notifyRegistration(offlineName, email, promo.checked ? "yes" : "no");
+          rememberOfflineEmail(email, offlineName, offlineHigh);
+          if (!knownLocal) SBArcade.notifyRegistration(offlineName, email, promo.checked ? "yes" : "no");
           if (button) button.disabled = false;
           var offlineNote = "Local play is unlocked. The live leaderboard syncs once the server is connected.";
           if (!name && !knownLocal) offlineNote = "Username started from your email. Switch player if you want a different one. " + offlineNote;
@@ -219,7 +249,7 @@
         marketing_opt_in: opted,
       });
       var optLabel = !sendChoice && res.returning ? "unchanged" : (opted ? "yes" : "no");
-      SBArcade.notifyRegistration(username, email, optLabel);
+      if (!res.returning) SBArcade.notifyRegistration(username, email, optLabel);
       if (nameInput && !nameInput.value) nameInput.value = username;
       if (button) button.disabled = false;
       enterAfterRegister("");
