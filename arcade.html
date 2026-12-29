@@ -174,7 +174,7 @@ body.arcade-pseudo .arcade-stage {
     <section id="rules" class="giveaway-rules" aria-labelledby="rulesTitle">
       <h2 id="rulesTitle">Giveaway status</h2>
       <p><a href="#register">Back to the game</a></p>
-      <!-- Set open to true only after start, end, prize, and mailingAddress are decided. Leave any undecided value as TBA. -->
+      <!-- Set open to true only after at least 25 players have registered and start, end, prize, and mailingAddress are decided. Leave any undecided value as TBA. -->
       <script type="application/json" id="giveaway-config">
       {
         "open": false,
@@ -185,19 +185,19 @@ body.arcade-pseudo .arcade-stage {
         "claimWindow": "TBA"
       }
       </script>
-      <p class="giveaway-config" id="giveawayStatus">The giveaway is not open for entry. Contest dates, the prize, and the mailing address are not set. You can still register, play Stacked Sparring, and appear on the leaderboard.</p>
+      <p class="giveaway-config" id="giveawayStatus">The giveaway is not open yet. It opens after at least 25 players have registered. It will then run for 30 days, with the exact start and end dates posted here. The winner is selected after it closes. The prize and full entry rules will be posted before it opens. You can still register, play Stacked Sparring, and appear on the leaderboard.</p>
       <h3>No Purchase Necessary</h3>
       <p>No purchase or payment is required to play. A purchase does not change a leaderboard score.</p>
       <h3>Eligibility</h3>
       <p>Giveaway eligibility is not in effect while the giveaway is closed. When it opens, it will be limited to legal U.S. residents age 18 or older. Void where prohibited by law.</p>
       <h3>Contest Period</h3>
-      <p>Start: <strong data-giveaway="start">TBA</strong>. End: <strong data-giveaway="end">TBA</strong>. Times will be Mountain Time. The giveaway is not open while these dates are unset.</p>
+      <p>Start: <strong data-giveaway="start">TBA</strong>. End: <strong data-giveaway="end">TBA</strong>. Times will be Mountain Time. After it opens, the giveaway runs for 30 days. The exact start and end dates will be posted here.</p>
       <h3>How to Enter</h3>
-      <p>Playing now registers a leaderboard name. It does not enter a giveaway while the giveaway is closed. Entry rules will be published before the giveaway opens.</p>
+      <p>Playing now registers a leaderboard name. Full entry rules will be posted before the giveaway opens.</p>
       <h3>Prize</h3>
-      <p>Prize: <strong data-giveaway="prize">TBA</strong>. No prize is offered while the giveaway is closed.</p>
+      <p>Prize: <strong data-giveaway="prize">TBA</strong>. The prize and full entry rules will be posted before it opens.</p>
       <h3>Winner Selection &amp; Verification</h3>
-      <p>The leaderboard shows current scores. It does not award a giveaway prize while the giveaway is closed. Mailing address for a future claim: <strong data-giveaway="mailingAddress">TBA</strong>. Claim window: <strong data-giveaway="claimWindow">TBA</strong>.</p>
+      <p>The winner is selected after the giveaway closes. The leaderboard shows current scores. Mailing address for a future claim: <strong data-giveaway="mailingAddress">TBA</strong>. Claim window: <strong data-giveaway="claimWindow">TBA</strong>.</p>
       <h3>Fair Play</h3>
       <p>One account per person. Bots, scripts, exploits, score tampering, multiple accounts, or any form of cheating can be removed from the leaderboard.</p>
       <h3>Privacy</h3>
@@ -246,6 +246,10 @@ body.arcade-pseudo .arcade-stage {
           if (config[key]) node.textContent = config[key];
         });
       });
+      var status = document.getElementById('giveawayStatus');
+      if (status && config.open) {
+        status.textContent = 'The giveaway is open. It runs for 30 days, from ' + config.start + ' to ' + config.end + '. The winner is selected after it closes. Prize: ' + config.prize + '.';
+      }
     } catch (e) {}
   }
   function focusRegister() {
