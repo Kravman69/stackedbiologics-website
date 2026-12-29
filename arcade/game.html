@@ -638,6 +638,7 @@ const KEYS={}, KLATCH={}, TLATCH={};
 addEventListener('keydown',e=>{ firstGesture(); if(e.code==='KeyM'&&!e.repeat){ setVolume(AUD.level===0?2:0); }
   if(STSEL.open){ if(e.code!=='KeyM'){ e.preventDefault(); if(!e.repeat) stgKey(e.code); } return; }
   if(SEL.open){ if(e.code!=='KeyM'){ e.preventDefault(); if(!e.repeat) selKey(e.code); } return; }
+  if(window.__storyPick && window.__storyPick.open){ if(e.code!=='KeyM'){ e.preventDefault(); if(!e.repeat) window.__storyPick.key(e.code); } return; }
   if(!e.repeat) KLATCH[e.code]=true; KEYS[e.code]=true; if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); if(e.code==='Enter'){ e.preventDefault(); if(G.phase==='done') rematch(); else if(G.phase==='menu') openSelect(!two); } });
 addEventListener('keyup',e=>{ KEYS[e.code]=false; });
 const TOUCH={};
@@ -2153,6 +2154,7 @@ function padMenu(n,ev){   // ev: 'up'|'down'|'left'|'right'|'a'|'b'|'start'|'bac
   if(PAUSE.open){ const m={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',a:'Enter',b:'Escape',start:'Escape'}; if(m[ev]) pauseKey(m[ev]); return; }
   if(STSEL.open){ if(ev==='start') ev='a'; const c=MENU_CODES[n][ev]; if(c) stgKey(c); return; }
   if(SEL.open){ if(ev==='start') ev='a'; const c=MENU_CODES[n][ev]; if(c) selKey(c); return; }
+  if(window.__storyPick && window.__storyPick.open){ window.__storyPick.pad(ev); return; }
   if(ev==='back'){ openControls(); return; }
   const nb=navButtons();
   if(nb.length){ if(ev==='left'||ev==='up') navMove(-1); else if(ev==='right'||ev==='down') navMove(1); else if(ev==='a'||ev==='start') navPress(); return; }
@@ -2162,7 +2164,7 @@ function pollPads(){
   const list=padList(); GPAD.connected=list.length;
   for(let n=0;n<2;n++){
     const p=list[n], s=p?readPad(p):{}, pv=GPAD.prev[n];
-    const inMenu = CTRLS.open || PAUSE.open || SEL.open || STSEL.open || navButtons().length>0;
+    const inMenu = CTRLS.open || PAUSE.open || SEL.open || STSEL.open || (window.__storyPick && window.__storyPick.open) || navButtons().length>0;
     // fight inputs (virtual keys); cleared while a menu is up so nothing leaks into the next round
     for(const b of BTN){ const code='Pad'+n+b, on=!!s[b] && !inMenu; if(on && !KEYS[code]) KLATCH[code]=true; KEYS[code]=on; }
     // menu edges with key-repeat on directions
@@ -2227,7 +2229,7 @@ document.addEventListener('fullscreenchange',function(){ kickAudio(); });
 document.addEventListener('webkitfullscreenchange',function(){ kickAudio(); });
 addEventListener('orientationchange',function(){ kickAudio(); });
 </script>
-<script src="arcade-net.js?v=menu2"></script>
-<script src="story.js?v=menu2"></script>
+<script src="arcade-net.js?v=pick1"></script>
+<script src="story.js?v=pick1"></script>
 </body>
 </html>
