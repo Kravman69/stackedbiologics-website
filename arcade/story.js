@@ -77,6 +77,33 @@
     "#storySwitch{font-family:system-ui,sans-serif;font-size:12px;color:#9fdcff;background:none;border:0;text-decoration:underline;cursor:pointer}",
     "#storyCard .board-list{max-height:198px}",
     "@media (orientation:landscape) and (max-height:500px){#storyCard .board-list{max-height:132px}}",
+    "#storyPick{position:fixed;inset:0;z-index:120010;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px 10px 14px;background:radial-gradient(ellipse at 50% 30%,#1b2c63 0%,#0b1430 55%,#04081a 100%);color:#fff;font-family:Impact,'Arial Black',system-ui,sans-serif;text-align:center;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}",
+    "#storyPick.show{display:flex}",
+    "#storyPick h2{margin:0;color:#f2c14e;letter-spacing:2px;font-size:clamp(20px,4.4vw,42px);text-shadow:0 3px 0 #000}",
+    "#storyPickSub{margin:0;font-family:system-ui,sans-serif;font-size:clamp(12px,1.6vw,15px);color:#c9d3f0}",
+    "#storyPickStage{display:flex;align-items:center;justify-content:center;gap:10px;width:min(720px,100%)}",
+    "#storyPickPrev,#storyPickNext{flex:0 0 auto;min-width:56px;min-height:56px;padding:8px 12px;font-size:28px;line-height:1}",
+    "#storyPickCard{flex:1 1 auto;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:14px;background:rgba(6,11,28,.6);border:3px solid #3fa9ff}",
+    "#storyPickArt{height:clamp(100px,22vh,220px);width:100%;display:flex;align-items:flex-end;justify-content:center}",
+    "#storyPickArt img{max-height:100%;max-width:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}",
+    "#storyPickName{font-size:clamp(16px,2.4vw,28px);color:#fff}",
+    "#storyPickSpecial{font-size:clamp(12px,1.5vw,16px);color:#f2c14e;min-height:1.1em}",
+    "#storyPickBars{width:100%;display:flex;flex-direction:column;gap:3px;font-family:system-ui,sans-serif;font-size:11px;color:#9fb0e0}",
+    "#storyPickBars div{display:flex;align-items:center;gap:6px}",
+    "#storyPickBars b{width:32px;text-align:right}",
+    "#storyPickBars i{flex:1;height:8px;background:#14224d;border-radius:4px;overflow:hidden}",
+    "#storyPickBars u{display:block;height:100%;background:#f2c14e;width:50%}",
+    "#storyPickGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:min(560px,100%)}",
+    "#storyPickGrid button{position:relative;aspect-ratio:1;padding:0;border:3px solid #26356c;border-radius:10px;background:linear-gradient(#1b2c63,#0b1430);overflow:hidden;cursor:pointer}",
+    "#storyPickGrid button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
+    "#storyPickGrid button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}",
+    "#storyPickGrid button.cur{border-color:#3fa9ff;box-shadow:0 0 0 2px #3fa9ff}",
+    "#storyPickActions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}",
+    "#storyPickActions .mbtn{min-height:48px;min-width:120px;padding:12px 18px;font-size:17px;font-weight:700}",
+    "#storyPickLive{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}",
+    "@media (orientation:portrait){#storyPickGrid{grid-template-columns:repeat(7,minmax(0,1fr));width:min(420px,100%)}#storyPickArt{height:clamp(88px,16vh,160px)}#storyPickPrev,#storyPickNext{min-width:48px;min-height:48px}#storyPickCard{padding:6px}}",
+    "@media (orientation:landscape) and (max-height:520px){#storyPick{gap:3px;padding:4px 8px}#storyPick h2{font-size:20px}#storyPickSub{font-size:12px}#storyPickArt{height:22vh}#storyPickGrid{grid-template-columns:repeat(14,minmax(28px,1fr));width:min(760px,100%);gap:3px}#storyPickBars{font-size:10px}#storyPickPrev,#storyPickNext{min-width:44px;min-height:44px;font-size:20px}#storyPickActions .mbtn{min-height:40px;padding:8px 14px}}",
+    "@media (max-height:640px){#storyPickArt{height:clamp(80px,18vh,150px)}#storyPickGrid{width:min(520px,100%)}}",
   ].join("");
   document.head.appendChild(style);
 
@@ -84,10 +111,12 @@
   var intro = el('<div id="storyIntro" role="dialog" aria-labelledby="storyIntroTitle"><div class="story-box"><p id="storyStage"></p><h2 id="storyIntroTitle">VS</h2><img class="story-port" id="storyPort" alt=""><p class="story-hype" id="storyHype"></p><div class="story-actions"><button class="mbtn" type="button" id="storyFight">FIGHT</button></div></div></div>');
   var card = el('<div id="storyCard" role="dialog" aria-labelledby="storyCardTitle"><div class="story-box"><h2 id="storyCardTitle">STORY</h2><p id="storyCardBody"></p><ol class="board-list" id="storyBoard"></ol><p class="story-note" id="storyCardNote"></p><div class="story-actions"><button class="mbtn" type="button" id="storyNext">NEXT</button><button class="mbtn" type="button" id="storyMenu">TITLE</button></div></div></div>');
   var hud = el('<div id="storyHud"></div>');
+  var pick = el('<div id="storyPick" role="dialog" aria-modal="true" aria-labelledby="storyPickTitle"><h2 id="storyPickTitle">CHOOSE YOUR FIGHTER</h2><p id="storyPickSub"></p><div id="storyPickStage"><button class="mbtn" type="button" id="storyPickPrev" aria-label="Previous fighter">‹</button><div id="storyPickCard"><div id="storyPickArt"><img id="storyPickImg" alt="" draggable="false"></div><div id="storyPickName"></div><div id="storyPickSpecial"></div><div id="storyPickBars" aria-hidden="true"><div><b>HP</b><i><u id="storyPickHp"></u></i></div><div><b>POW</b><i><u id="storyPickPow"></u></i></div><div><b>SPD</b><i><u id="storyPickSpd"></u></i></div></div></div><button class="mbtn" type="button" id="storyPickNext" aria-label="Next fighter">›</button></div><div id="storyPickGrid" role="listbox" aria-label="Fighter portraits"></div><div id="storyPickActions"><button class="mbtn" type="button" id="storyPickBack">BACK</button><button class="mbtn" type="button" id="storyPickChoose">CHOOSE</button></div><p id="storyPickLive" aria-live="polite"></p></div>');
   document.body.appendChild(gate);
   document.body.appendChild(intro);
   document.body.appendChild(card);
   document.body.appendChild(hud);
+  document.body.appendChild(pick);
 
   function toast(msg) {
     var note = document.getElementById("storyGateNote");
@@ -287,11 +316,17 @@
     if (hudName) hudName.textContent = who ? who.name : "";
   }
 
+  var BOSS = "captain-stacked";
+
   function opponents(playerKey) {
     var roster = (game().ROSTER || []).slice();
-    var first = LADDER.filter(function (k) { return k !== playerKey && roster.indexOf(k) >= 0; });
-    var rest = roster.filter(function (k) { return k !== playerKey && first.indexOf(k) < 0; });
-    return first.concat(rest);
+    var first = LADDER.filter(function (k) { return k !== playerKey && k !== BOSS && roster.indexOf(k) >= 0; });
+    var rest = roster.filter(function (k) { return k !== playerKey && k !== BOSS && first.indexOf(k) < 0; });
+    var list = first.concat(rest);
+    // A Captain Stacked player still faces the boss last. Drop the last earlier rival so the run stays at 13 fights.
+    if (playerKey === BOSS && list.length > 12) list = list.slice(0, 12);
+    list.push(BOSS);
+    return list;
   }
 
   function portrait(key) {
@@ -306,9 +341,10 @@
     var opp = story.queue[0];
     var c = g.CHAR[opp];
     beginMatch.started = false;
-    document.getElementById("storyStage").textContent = "STAGE " + (story.stage + 1) + " / " + (story.stage + story.queue.length);
+    var bossFight = opp === BOSS;
+    document.getElementById("storyStage").textContent = (bossFight ? "FINAL BOSS · " : "") + "STAGE " + (story.stage + 1) + " / " + (story.stage + story.queue.length);
     document.getElementById("storyIntroTitle").textContent = c.name;
-    document.getElementById("storyHype").textContent = HYPE[opp] || c.shout || "Fight!";
+    document.getElementById("storyHype").textContent = bossFight ? "Stack 'em up. The last block is mine." : (HYPE[opp] || c.shout || "Fight!");
     intro.classList.add("show");
     g.loadFighter(opp).then(function () { portrait(opp); }).catch(function () { portrait(opp); });
     clearTimeout(showIntro.t);
@@ -525,6 +561,7 @@
     card.classList.remove("show");
     intro.classList.remove("show");
     hud.classList.remove("show");
+    closeStoryPicker(false);
     story.on = false;
     var g = game();
     g.G.phase = "menu";
@@ -534,27 +571,161 @@
     if (end) end.classList.remove("show");
   });
 
-  function openStoryPicker() {
-    var g = game();
-    var names = (g.ROSTER || []).map(function (k) { return g.CHAR[k].name; });
-    card.classList.add("show");
-    document.getElementById("storyCardTitle").textContent = "CHOOSE YOUR FIGHTER";
-    document.getElementById("storyCardBody").textContent = "Story mode runs the full ladder: " + names.length + " rivals, one after another.";
-    document.getElementById("storyNext").hidden = true;
-    document.getElementById("storyCardNote").textContent = "Highest score leads the board.";
-    var list = document.getElementById("storyBoard");
-    list.innerHTML = "";
-    (g.ROSTER || []).forEach(function (k) {
-      var item = document.createElement("li");
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "mbtn";
-      btn.textContent = g.CHAR[k].name;
-      btn.addEventListener("click", function () { startStory(k); });
-      item.appendChild(btn);
-      list.appendChild(item);
+  var pickState = { open: false, index: 0, keys: [] };
+
+  function sprSrc(name) {
+    return (window.SPRITES_INLINE && window.SPRITES_INLINE[name]) || ("sprites/" + name + ".webp");
+  }
+
+  function preloadFighter(key) {
+    if (!key) return;
+    ["idle", "portrait"].forEach(function (pose) {
+      var img = new Image();
+      img.src = sprSrc(key + "-" + pose);
     });
   }
+
+  function barWidth(value) {
+    var n = Math.max(0.06, Math.min(1, value));
+    return Math.round(n * 100) + "%";
+  }
+
+  function paintStoryPick() {
+    var g = game();
+    var key = pickState.keys[pickState.index];
+    var c = g.CHAR[key];
+    var img = document.getElementById("storyPickImg");
+    img.src = sprSrc(key + "-idle");
+    img.alt = c.name + ", full body";
+    document.getElementById("storyPickName").textContent = c.name;
+    document.getElementById("storyPickSpecial").textContent = c.special;
+    document.getElementById("storyPickHp").style.width = barWidth((c.st.hp - 850) / 320);
+    document.getElementById("storyPickPow").style.width = barWidth((c.st.pow - 0.9) / 0.18);
+    document.getElementById("storyPickSpd").style.width = barWidth((c.st.spd - 0.78) / 0.38);
+    document.getElementById("storyPickLive").textContent = c.name + ", special " + c.special;
+    var buttons = document.querySelectorAll("#storyPickGrid button");
+    for (var i = 0; i < buttons.length; i++) {
+      var on = i === pickState.index;
+      buttons[i].classList.toggle("cur", on);
+      buttons[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    var n = pickState.keys.length;
+    preloadFighter(pickState.keys[(pickState.index + 1) % n]);
+    preloadFighter(pickState.keys[(pickState.index - 1 + n) % n]);
+    preloadFighter(key);
+  }
+
+  function moveStoryPick(delta) {
+    if (!pickState.open || !pickState.keys.length) return;
+    var n = pickState.keys.length;
+    pickState.index = (pickState.index + delta + n) % n;
+    paintStoryPick();
+  }
+
+  function showStoryPickKey(key) {
+    var i = pickState.keys.indexOf(key);
+    if (i < 0) return;
+    pickState.index = i;
+    paintStoryPick();
+  }
+
+  function closeStoryPicker(toTitle) {
+    pickState.open = false;
+    pick.classList.remove("show");
+    if (window.__storyPick) window.__storyPick.open = false;
+    if (toTitle) {
+      var overlay = document.getElementById("overlay");
+      if (overlay) overlay.classList.remove("hide");
+    }
+  }
+
+  function chooseStoryFighter() {
+    if (!pickState.open) return;
+    var key = pickState.keys[pickState.index];
+    closeStoryPicker(false);
+    startStory(key);
+  }
+
+  function storyPickKey(code) {
+    if (!pickState.open) return;
+    if (code === "ArrowLeft" || code === "KeyA") moveStoryPick(-1);
+    else if (code === "ArrowRight" || code === "KeyD") moveStoryPick(1);
+    else if (code === "Enter" || code === "NumpadEnter" || code === "Space" || code === "KeyJ") chooseStoryFighter();
+    else if (code === "Escape" || code === "Backspace" || code === "KeyK") closeStoryPicker(true);
+  }
+
+  window.__storyApi = {
+    opponents: opponents,
+    showIntro: showIntro,
+    story: story
+  };
+  window.__storyPick = {
+    open: false,
+    key: storyPickKey,
+    pad: function (ev) {
+      if (ev === "left") moveStoryPick(-1);
+      else if (ev === "right") moveStoryPick(1);
+      else if (ev === "a" || ev === "start") chooseStoryFighter();
+      else if (ev === "b" || ev === "back") closeStoryPicker(true);
+    }
+  };
+
+  function openStoryPicker() {
+    var g = game();
+    pickState.keys = (g.ROSTER || []).slice();
+    pickState.index = Math.max(0, pickState.keys.indexOf("reta"));
+    pickState.open = true;
+    window.__storyPick.open = true;
+    card.classList.remove("show");
+    var overlay = document.getElementById("overlay");
+    if (overlay) overlay.classList.add("hide");
+    document.getElementById("storyPickSub").textContent = "Story mode runs the full ladder: " + Math.max(0, pickState.keys.length - 1) + " rivals, one after another.";
+    var grid = document.getElementById("storyPickGrid");
+    grid.innerHTML = "";
+    pickState.keys.forEach(function (k, i) {
+      var c = g.CHAR[k];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-label", c.name);
+      btn.dataset.key = k;
+      var img = document.createElement("img");
+      img.src = sprSrc(k + "-portrait");
+      img.alt = "";
+      img.draggable = false;
+      var label = document.createElement("span");
+      label.textContent = c.name;
+      btn.appendChild(img);
+      btn.appendChild(label);
+      btn.addEventListener("click", function () { showStoryPickKey(k); });
+      grid.appendChild(btn);
+      preloadFighter(k);
+    });
+    pick.classList.add("show");
+    paintStoryPick();
+    document.getElementById("storyPick").scrollTop = 0;
+    document.getElementById("storyPickChoose").focus({ preventScroll: true });
+  }
+
+  document.getElementById("storyPickPrev").addEventListener("click", function () { moveStoryPick(-1); });
+  document.getElementById("storyPickNext").addEventListener("click", function () { moveStoryPick(1); });
+  document.getElementById("storyPickChoose").addEventListener("click", function () { chooseStoryFighter(); });
+  document.getElementById("storyPickBack").addEventListener("click", function () { closeStoryPicker(true); });
+  (function bindSwipe() {
+    var startX = 0;
+    var startY = 0;
+    var stage = document.getElementById("storyPickStage");
+    stage.addEventListener("pointerdown", function (e) {
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    stage.addEventListener("pointerup", function (e) {
+      var dx = e.clientX - startX;
+      var dy = e.clientY - startY;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      moveStoryPick(dx < 0 ? 1 : -1);
+    });
+  })();
 
   function beginRun() {
     story.runId = "local-" + Date.now().toString(36) + Math.random().toString(16).slice(2);
