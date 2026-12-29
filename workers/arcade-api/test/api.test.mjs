@@ -12,6 +12,7 @@ function memoryDb() {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(join(here, "../schema.sql"), "utf8"));
   return {
+    raw: db,
     prepare(sql) {
       const exec = (args) => {
         const stmt = db.prepare(sql);
@@ -26,60 +27,226 @@ function memoryDb() {
   };
 }
 
-function env() {
-  return { DB: memoryDb(), ADMIN_TOKEN: "owner-secret" };
+function env(extra) {
+  const db = memoryDb();
+  return { DB: db, raw: db.raw, ADMIN_TOKEN: "owner-secret", ...(extra || {}) };
 }
 
-async function call(env, method, path, body, headers) {
+async function call(box, method, path, body, headers) {
   const request = new Request("https://stackedbiologics.com" + path, {
     method,
     headers: { origin: "http://127.0.0.1:8765", "content-type": "application/json", ...(headers || {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const response = await worker.fetch(request, env);
+  const response = await worker.fetch(request, box);
+  const type = response.headers.get("content-type") || "";
+  if (type.includes("text/csv")) {
+    const text = await response.text();
+    return { status: response.status, text, data: null, cors: response.headers.get("access-control-allow-origin") };
+  }
   const data = await response.json();
-  return { status: response.status, data, cors: response.headers.get("access-control-allow-origin") };
+  return { status: response.status, data, text: "", cors: response.headers.get("access-control-allow-origin") };
+}
+
+function backdate(box, runId, ageMs) {
+  box.raw.prepare("UPDATE runs SET started_ms = ? WHERE id = ?").run(Date.now() - ageMs, runId);
+}
+
+async function armedRun(box, token, ageMs) {
+  const start = await call(box, "POST", "/api/arcade/run/start", { token });
+  assert.equal(start.status, 200);
+  assert.ok(start.data.run_id);
+  backdate(box, start.data.run_id, ageMs);
+  return start.data.run_id;
 }
 
 test("register, score, public board, and admin list", async () => {
   const e = env();
-  const a = await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "Ada@Example.com" });
+  const a = await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "Ada@Example.com", marketing_opt_in: true });
   assert.equal(a.status, 200);
   assert.equal(a.data.ok, true);
   assert.equal(a.data.name, "Ada");
   assert.equal(a.data.high_score, 0);
+  assert.equal(a.data.marketing_opt_in, true);
+  assert.equal(a.data.returning, false);
   assert.ok(a.data.token);
   assert.equal(a.cors, "http://127.0.0.1:8765");
   assert.equal(a.data.email, undefined);
 
-  const again = await call(e, "POST", "/api/arcade/register", { name: "Ada Stack", email: "ada@example.com" });
-  assert.equal(again.data.token, a.data.token);
-  assert.equal(again.data.name, "Ada Stack");
+  const needs = await call(e, "POST", "/api/arcade/register", { email: "new@example.com" });
+  assert.equal(needs.status, 400);
+  assert.equal(needs.data.needs_username, true);
 
-  const b = await call(e, "POST", "/api/arcade/register", { name: "Bea", email: "bea@example.com" });
-  const low = await call(e, "POST", "/api/arcade/score", { token: b.data.token, score: 1200, fighter: "ENCLO", stages_cleared: 2 });
+  const again = await call(e, "POST", "/api/arcade/register", { email: "ada@example.com" });
+  assert.equal(again.data.token, a.data.token);
+  assert.equal(again.data.name, "Ada");
+  assert.equal(again.data.returning, true);
+  assert.equal(again.data.marketing_opt_in, true);
+
+  const renamed = await call(e, "POST", "/api/arcade/register", { name: "Ada Stack", email: "ada@example.com" });
+  assert.equal(renamed.data.token, a.data.token);
+  assert.equal(renamed.data.name, "Ada Stack");
+
+  const b = await call(e, "POST", "/api/arcade/register", { username: "Bea", email: "bea@example.com" });
+  const quiet = await call(e, "POST", "/api/arcade/register", { name: "Quiet", email: "quiet@example.com" });
+  assert.equal(quiet.data.high_score, 0);
+
+  const lowRun = await armedRun(e, b.data.token, 20000);
+  const low = await call(e, "POST", "/api/arcade/score", { token: b.data.token, run_id: lowRun, score: 1200, fighter: "ENCLO", stages_cleared: 2 });
   assert.equal(low.data.high_score, 1200);
-  const high = await call(e, "POST", "/api/arcade/score", { token: a.data.token, score: 9000, fighter: "NAD+ MAX", stages_cleared: 14 });
+  assert.equal(low.data.improved, true);
+
+  const highRun = await armedRun(e, a.data.token, 200000);
+  const high = await call(e, "POST", "/api/arcade/score", { token: a.data.token, run_id: highRun, score: 9000, fighter: "NAD+ MAX", stages_cleared: 14 });
   assert.equal(high.data.rank, 1);
-  const notHigher = await call(e, "POST", "/api/arcade/score", { token: a.data.token, score: 100, fighter: "RETA SHREDDA", stages_cleared: 0 });
+
+  const replay = await call(e, "POST", "/api/arcade/score", { token: a.data.token, run_id: highRun, score: 9000, fighter: "NAD+ MAX", stages_cleared: 14 });
+  assert.equal(replay.status, 409);
+
+  const lowerRun = await armedRun(e, a.data.token, 20000);
+  const notHigher = await call(e, "POST", "/api/arcade/score", { token: a.data.token, run_id: lowerRun, score: 100, fighter: "RETA SHREDDA", stages_cleared: 0 });
   assert.equal(notHigher.data.high_score, 9000);
   assert.equal(notHigher.data.improved, false);
 
-  const board = await call(e, "GET", "/api/arcade/leaderboard");
+  const board = await call(e, "GET", "/api/arcade/leaderboard?limit=10");
+  assert.equal(board.data.players.length, 2);
   assert.equal(board.data.players[0].name, "Ada Stack");
   assert.equal(board.data.players[0].is_current_winner, true);
   assert.equal(board.data.players[1].name, "Bea");
   assert.equal(board.data.players[1].is_current_winner, false);
   assert.equal(JSON.stringify(board.data).includes("example.com"), false);
   assert.equal(JSON.stringify(board.data).includes(a.data.token), false);
+  assert.equal(JSON.stringify(board.data).includes("Quiet"), false);
 
   const denied = await call(e, "GET", "/api/arcade/admin/players");
   assert.equal(denied.status, 401);
   const admin = await call(e, "GET", "/api/arcade/admin/players", null, { authorization: "Bearer owner-secret" });
   assert.equal(admin.status, 200);
-  assert.equal(admin.data.players[0].email, "ada@example.com");
-  assert.equal(admin.data.players[0].high_score, 9000);
+  const ada = admin.data.players.find((row) => row.email === "ada@example.com");
+  assert.equal(ada.high_score, 9000);
+  assert.equal(ada.plays, 2);
+  assert.equal(ada.marketing_opt_in, true);
+  assert.ok(ada.marketing_opt_in_at);
+  assert.equal(ada.last_fighter, "RETA SHREDDA");
+  assert.equal(ada.best_fighter, "NAD+ MAX");
+
+  const csv = await call(e, "GET", "/api/arcade/admin/players.csv", null, { authorization: "Bearer owner-secret" });
+  assert.equal(csv.status, 200);
+  const sheet = csv.text.replace(/^\uFEFF/, "");
+  assert.equal(sheet.split("\n")[0], "email,username,marketing_opt_in,high_score,plays,flagged,created_at");
+  assert.match(sheet, /ada@example.com/);
+  assert.match(sheet, /"yes"/);
+  assert.doesNotMatch(sheet, /owner-secret/);
 
   const bad = await call(e, "POST", "/api/arcade/register", { name: "", email: "nope" });
   assert.equal(bad.status, 400);
+});
+
+test("gmail aliases are one player and a new device can check in with email only", async () => {
+  const e = env();
+  const first = await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "A.da+Tour@Gmail.com" });
+  const second = await call(e, "POST", "/api/arcade/register", { email: "ada@googlemail.com" });
+  assert.equal(second.status, 200);
+  assert.equal(second.data.token, first.data.token);
+  assert.equal(second.data.name, "Ada");
+  assert.equal(second.data.returning, true);
+});
+
+test("opt-in is kept when a later check-in omits the checkbox", async () => {
+  const e = env();
+  await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "ada@example.com", marketing_opt_in: true });
+  const kept = await call(e, "POST", "/api/arcade/register", { email: "ada@example.com" });
+  assert.equal(kept.data.marketing_opt_in, true);
+  const off = await call(e, "POST", "/api/arcade/register", { email: "ada@example.com", marketing_opt_in: false });
+  assert.equal(off.data.marketing_opt_in, false);
+  const admin = await call(e, "GET", "/api/arcade/admin/players?format=csv", null, { authorization: "Bearer owner-secret" });
+  assert.match(admin.text, /ada@example.com","Ada","no"/);
+});
+
+test("implausible, instant, and non-integer scores are rejected once", async () => {
+  const e = env();
+  const player = await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "ada@example.com" });
+  const fast = await call(e, "POST", "/api/arcade/run/start", { token: player.data.token });
+  const tooFast = await call(e, "POST", "/api/arcade/score", {
+    token: player.data.token, run_id: fast.data.run_id, score: 1000, fighter: "ENCLO", stages_cleared: 1,
+  });
+  assert.equal(tooFast.status, 400);
+  const again = await call(e, "POST", "/api/arcade/score", {
+    token: player.data.token, run_id: fast.data.run_id, score: 1000, fighter: "ENCLO", stages_cleared: 1,
+  });
+  assert.equal(again.status, 409);
+
+  const wild = await armedRun(e, player.data.token, 120000);
+  const rejected = await call(e, "POST", "/api/arcade/score", {
+    token: player.data.token, run_id: wild, score: 500000, fighter: "ENCLO", stages_cleared: 1,
+  });
+  assert.equal(rejected.status, 400);
+
+  const fraction = await armedRun(e, player.data.token, 20000);
+  const badType = await call(e, "POST", "/api/arcade/score", {
+    token: player.data.token, run_id: fraction, score: 10.5, fighter: "ENCLO", stages_cleared: 1,
+  });
+  assert.equal(badType.status, 400);
+  const missing = await call(e, "POST", "/api/arcade/score", { token: player.data.token, score: 10, fighter: "ENCLO", stages_cleared: 1 });
+  assert.equal(missing.status, 400);
+
+  const pace = await armedRun(e, player.data.token, 10000);
+  const flagged = await call(e, "POST", "/api/arcade/score", {
+    token: player.data.token, run_id: pace, score: 100000, fighter: "ENCLO", stages_cleared: 1,
+  });
+  assert.equal(flagged.status, 200);
+  const admin = await call(e, "GET", "/api/arcade/admin/scores", null, { authorization: "Bearer owner-secret" });
+  assert.equal(admin.data.scores.some((row) => row.flags.includes("too-fast") && row.accepted === false), true);
+  assert.equal(admin.data.scores.some((row) => row.flags.includes("implausible-score")), true);
+  assert.equal(admin.data.scores.some((row) => row.flags.includes("high-pace") && row.accepted === true), true);
+});
+
+test("shared ip and disposable email are flagged for the owner", async () => {
+  const e = env();
+  const headers = { "cf-connecting-ip": "203.0.113.10" };
+  await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "ada@example.com" }, headers);
+  await call(e, "POST", "/api/arcade/register", { name: "Bea", email: "bea@mailinator.com" }, headers);
+  const admin = await call(e, "GET", "/api/arcade/admin/players", null, { authorization: "Bearer owner-secret" });
+  const ada = admin.data.players.find((row) => row.email === "ada@example.com");
+  const bea = admin.data.players.find((row) => row.email === "bea@mailinator.com");
+  assert.match(ada.flags, /shared-ip/);
+  assert.match(bea.flags, /shared-ip/);
+  assert.match(bea.flags, /disposable-email/);
+  assert.equal(bea.flagged, true);
+  const csv = await call(e, "GET", "/api/arcade/admin/players.csv", null, { authorization: "Bearer owner-secret" });
+  assert.match(csv.text, /bea@mailinator.com","Bea","no","0","0","yes"/);
+});
+
+test("registration is rate limited per ip", async () => {
+  const e = env({ RATE_REGISTER_IP: 2 });
+  const headers = { "cf-connecting-ip": "203.0.113.20" };
+  assert.equal((await call(e, "POST", "/api/arcade/register", { name: "One", email: "one@example.com" }, headers)).status, 200);
+  assert.equal((await call(e, "POST", "/api/arcade/register", { name: "Two", email: "two@example.com" }, headers)).status, 200);
+  const blocked = await call(e, "POST", "/api/arcade/register", { name: "Three", email: "three@example.com" }, headers);
+  assert.equal(blocked.status, 429);
+});
+
+test("server mail is skipped when the browser already notified", async () => {
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return new Response(JSON.stringify({ success: true }), { status: 200 });
+  };
+  try {
+    const e = env({ WEB3FORMS_ACCESS_KEY: "test-key" });
+    await call(e, "POST", "/api/arcade/register", { name: "Ada", email: "ada@example.com", client_notified: true });
+    assert.equal(calls, 0);
+    await call(e, "POST", "/api/arcade/register", { name: "Bea", email: "bea@example.com", marketing_opt_in: true });
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("csv cells that look like formulas are quoted", async () => {
+  const e = env();
+  await call(e, "POST", "/api/arcade/register", { name: "=cmd", email: "formula@example.com" });
+  const csv = await call(e, "GET", "/api/arcade/admin/players.csv", null, { authorization: "Bearer owner-secret" });
+  assert.match(csv.text, /"'=cmd"/);
 });
