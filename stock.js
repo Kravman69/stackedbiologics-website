@@ -207,6 +207,7 @@
         if (BUNDLES[bk]) rec = { state: bundleState(BUNDLES[bk], map), qty: null };
       }
       if (!rec) return;
+      if (btn.hasAttribute("data-size-bound")) return;
       if (rec.state === "out") {
         btn.disabled = true;
         btn.setAttribute("aria-disabled", "true");
@@ -217,8 +218,10 @@
       }
       if (seen[code]) return;
       seen[code] = true;
-      var tiers = document.querySelector(".price-tiers");
-      if (tiers && !document.querySelector(".sb-stock-row")) {
+      var host = btn.closest(".compound-hero, .product-card, .fighter-detail");
+      var tiers = host ? host.querySelector(".price-tiers") : null;
+      if (tiers && tiers.classList.contains("size-picker")) tiers = null;
+      if (tiers && host && !host.querySelector(".sb-stock-row")) {
         var row = document.createElement("div");
         row.className = "sb-stock-row";
         row.appendChild(badge(rec.state, rec.qty));
@@ -232,6 +235,16 @@
       }
     });
 
+    Array.prototype.forEach.call(document.querySelectorAll(".size-opt[data-id]"), function (opt) {
+      var code = String(opt.getAttribute("data-id") || "").trim().toLowerCase();
+      var rec = map[code];
+      if (!rec) return;
+      opt.setAttribute("data-stock", rec.state);
+      opt.classList.toggle("is-out", rec.state === "out");
+      if (rec.qty != null) opt.setAttribute("data-qty", String(rec.qty));
+    });
+    if (window.sbRefreshSizes) window.sbRefreshSizes();
+
     /* Homepage never shows stock state — it stays a clean shopfront. */
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     if (page === "" || page === "index.html") return;
@@ -239,6 +252,7 @@
     /* cards on catalog and other listing pages */
     Array.prototype.forEach.call(document.querySelectorAll(".product-card"), function (card) {
       if (card.querySelector(".sb-stock")) return;
+      if (card.querySelector(".size-picker")) return;
       var photo = card.querySelector(".pc-photo");
       if (!photo) return;
       var state = null, qty = null;

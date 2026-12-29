@@ -38,10 +38,11 @@
 <meta property="og:description" content="Meet the Crew, the sticker squad at Stacked Biologics.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.stackedbiologics.com/crew.html">
-<link rel="stylesheet" href="styles.css?v=audit1">
+<link rel="stylesheet" href="styles.css?v=sizes1">
 <script src="age-gate.js" defer></script>
 <script src="analytics.js?v=optout1" defer></script>
-<script src="stock.js?v=20261210" defer></script>
+<script src="stock.js?v=20261221" defer></script>
+<script src="variants.js?v=20261221" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Stacked Biologics","url":"https://www.stackedbiologics.com/","logo":"https://www.stackedbiologics.com/sb-mark.webp","email":"info@stackedbiologics.com","address":{"@type":"PostalAddress","addressRegion":"UT","addressCountry":"US"},"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"info@stackedbiologics.com","telephone":"+18019998192","areaServed":"US","hoursAvailable":"Mo-Sa 09:00-20:00"}}</script>
 </head>
 <body>
@@ -244,12 +245,26 @@
                 <p class="tape-title">Tale of the tape</p>
                 <p class="tape-kicker">In this corner</p>
                 <h3>Reta Shredda</h3>
-                <p class="crew-product"><a href="glp3-rt10.html">Retatrutide 10 mg</a></p>
+                <p class="crew-product"><a href="glp3-rt.html?size=10" data-size-link data-size-base="glp3-rt.html">Retatrutide 10 mg</a></p>
                 <p class="crew-blurb">Cool, calm, and a little rough around the edges (literally). He speaks in one-liners.</p>
                 <p class="crew-fact"><span class="crew-fact-kicker">Fun fact</span> his favorite word is "next."</p>
-                <div class="fighter-buy">
-                  <span class="pc-price">$50</span>
-                  <button class="btn btn-primary fighter-add order-btn" type="button" data-id="glp3-rt10" data-product="GLP3-RT (Retatrutide) — 10 MG" data-price="$50" data-unit="10 mg vial">Add to cart</button>
+                <div class="fighter-buy fighter-buy--sizes">
+                  <div class="price-tiers size-picker" role="radiogroup" aria-label="Retatrutide vial size" style="--sizes:2">
+                    <button type="button" class="tier size-opt" role="radio" aria-checked="true" data-size-key="10" data-id="glp3-rt10" data-product="GLP3-RT (Retatrutide) — 10 MG" data-price="$50" data-unit="10 mg vial" data-link-label="Retatrutide 10 mg">
+                      <span class="tier-size">10 mg</span>
+                      <b>$50</b>
+                      <span class="tier-unit">per vial</span>
+                    </button>
+                    <button type="button" class="tier size-opt" role="radio" aria-checked="false" tabindex="-1" data-size-key="30" data-id="glp3-rt30" data-product="GLP3-RT (Retatrutide) — 30 MG" data-price="$125" data-unit="30 mg vial" data-link-label="Retatrutide 30 mg">
+                      <span class="tier-size">30 mg</span>
+                      <b>$125</b>
+                      <span class="tier-unit">per vial</span>
+                    </button>
+                  </div>
+                  <div class="fighter-buy-row">
+                    <span class="pc-price" data-size-price>$50</span>
+                    <button class="btn btn-primary fighter-add order-btn" type="button" data-size-bound data-label="Add to cart" data-id="glp3-rt10" data-product="GLP3-RT (Retatrutide) — 10 MG" data-price="$50" data-unit="10 mg vial">Add to cart</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -387,8 +402,7 @@
       <div>
         <h4>Catalog</h4>
         <div class="foot-links">
-          <a href="glp3-rt30.html">GLP3-RT 30mg</a>
-          <a href="glp3-rt10.html">GLP3-RT 10mg</a>
+          <a href="glp3-rt.html">GLP3-RT</a>
           <a href="klow.html">KLOW 80mg</a>
           <a href="cjc-1295-ipamorelin.html">CJC-1295 (-DAC) + Ipamorelin 20mg</a>
         </div>
@@ -428,7 +442,7 @@
 </footer>
 
 <script src="crew-loops.js?v=crew10" defer></script>
-<script src="app.js?v=20261209b" defer></script>
+<script src="app.js?v=20261221" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();

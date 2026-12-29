@@ -79,7 +79,7 @@
   ].join("");
   document.head.appendChild(style);
 
-  var gate = el('<div id="storyGate" role="dialog" aria-labelledby="storyGateTitle"><form class="story-box" id="storyForm"><h2 id="storyGateTitle">PLAYER CHECK-IN</h2><p>Enter your email. First time, pick a username — that name is tied to your email and shown on the leaderboard.</p><label for="storyEmail">Email</label><input id="storyEmail" name="email" type="email" autocomplete="email" maxlength="120" required><label for="storyName">Username</label><input id="storyName" name="name" autocomplete="nickname" maxlength="40" placeholder="First time only"><label class="story-consent" for="storyPromo"><input id="storyPromo" name="promo" type="checkbox"><span>Send me Stacked Biologics updates, drops, and promos (unsubscribe anytime)</span></label><p class="story-legal">By playing, you agree to the <a id="storyRules" href="../arcade.html#rules" target="_top">Official Rules</a>.</p><p class="story-note" id="storyGateNote"></p><div class="story-actions"><button class="mbtn" type="submit">ENTER</button></div></form></div>');
+  var gate = el('<div id="storyGate" role="dialog" aria-labelledby="storyGateTitle"><form class="story-box" id="storyForm"><h2 id="storyGateTitle">PLAYER CHECK-IN</h2><p>Enter your email. First time, pick a username — that name is tied to your email and shown on the leaderboard.</p><label for="storyEmail">Email</label><input id="storyEmail" name="email" type="email" autocomplete="email" maxlength="120" required><label for="storyName">Username</label><input id="storyName" name="name" autocomplete="nickname" maxlength="40" placeholder="First time only"><label class="story-consent" for="storyPromo"><input id="storyPromo" name="promo" type="checkbox"><span>Send me Stacked Biologics updates, drops, and promos (unsubscribe anytime)</span></label><p class="story-legal">By playing, you agree to the <a id="storyRules" href="../arcade.html#rules" target="_top">giveaway status</a>. The giveaway is not open yet.</p><p class="story-note" id="storyGateNote"></p><div class="story-actions"><button class="mbtn" type="submit">ENTER</button></div></form></div>');
   var intro = el('<div id="storyIntro" role="dialog" aria-labelledby="storyIntroTitle"><div class="story-box"><p id="storyStage"></p><h2 id="storyIntroTitle">VS</h2><img class="story-port" id="storyPort" alt=""><p class="story-hype" id="storyHype"></p><div class="story-actions"><button class="mbtn" type="button" id="storyFight">FIGHT</button></div></div></div>');
   var card = el('<div id="storyCard" role="dialog" aria-labelledby="storyCardTitle"><div class="story-box"><h2 id="storyCardTitle">STORY</h2><p id="storyCardBody"></p><ol class="board-list" id="storyBoard"></ol><p class="story-note" id="storyCardNote"></p><div class="story-actions"><button class="mbtn" type="button" id="storyNext">NEXT</button><button class="mbtn" type="button" id="storyMenu">TITLE</button></div></div></div>');
   var hud = el('<div id="storyHud"></div>');
@@ -318,7 +318,7 @@
   });
 
   function paintHud() {
-    hud.textContent = "STORY  " + story.score.toLocaleString() + "   STAGE " + story.stage;
+    hud.textContent = "STORY  " + story.score.toLocaleString() + "   STAGE " + (story.stage + 1);
   }
 
   function hitsSince(frame, playerKey) {
@@ -434,7 +434,8 @@
         return;
       }
       SBArcade.savePlayer({ token: token, name: name, email: email, high_score: res.high_score, marketing_opt_in: !!who.marketing_opt_in });
-      note.textContent = res.improved ? "New high score. Rank #" + res.rank + "." : "Best score stays " + Number(res.high_score).toLocaleString() + ". Rank #" + res.rank + ".";
+      if (res.rank) note.textContent = res.improved ? "New high score. Rank #" + res.rank + "." : "Best score stays " + Number(res.high_score).toLocaleString() + ". Rank #" + res.rank + ".";
+      else note.textContent = "Score saved. A score above zero is needed to rank on the board.";
       loadBoard(document.getElementById("storyBoard"));
     }
     function postScore() {
@@ -510,7 +511,7 @@
     document.getElementById("storyCardTitle").textContent = "CHOOSE YOUR FIGHTER";
     document.getElementById("storyCardBody").textContent = "Story mode runs the full ladder: " + names.length + " rivals, one after another.";
     document.getElementById("storyNext").hidden = true;
-    document.getElementById("storyCardNote").textContent = "The owner verifies the current winner.";
+    document.getElementById("storyCardNote").textContent = "Highest score leads the board.";
     var list = document.getElementById("storyBoard");
     list.innerHTML = "";
     (g.ROSTER || []).forEach(function (k) {

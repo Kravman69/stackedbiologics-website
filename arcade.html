@@ -167,38 +167,41 @@ body.arcade-pseudo .arcade-stage {
     </div>
     <section class="arcade-board" aria-labelledby="arcadeBoardTitle">
       <h2 id="arcadeBoardTitle">Leaderboard</h2>
-      <p class="arcade-board-note">Highest score wins. The owner picks and verifies the winner. Email addresses are never shown. <a href="#rules">Official Giveaway Rules</a></p>
+      <p class="arcade-board-note">Highest score wins. Email addresses are never shown. <a href="#rules">Giveaway status</a></p>
       <ol id="arcadeBoardList" data-arcade-board></ol>
       <p id="arcadeBoardStatus" data-arcade-status data-empty="No scores yet. Register in the game and clear a story run." data-offline="The live leaderboard syncs once the server is connected. You can still play." data-ready="The owner picks and verifies the winner. Email addresses are not shown."></p>
     </section>
     <section id="rules" class="giveaway-rules" aria-labelledby="rulesTitle">
-      <h2 id="rulesTitle">Official Giveaway Rules</h2>
+      <h2 id="rulesTitle">Giveaway status</h2>
       <p><a href="#register">Back to the game</a></p>
-      <!-- Edit start, end (Mountain Time), and claimWindow. The lines below repeat those values for visitors without JavaScript. -->
+      <!-- Set open to true only after start, end, prize, and mailingAddress are decided. Leave any undecided value as TBA. -->
       <script type="application/json" id="giveaway-config">
       {
+        "open": false,
         "start": "TBA",
         "end": "TBA",
-        "claimWindow": "7 days"
+        "prize": "TBA",
+        "mailingAddress": "TBA",
+        "claimWindow": "TBA"
       }
       </script>
-      <p class="giveaway-config">Times are Mountain Time. Sponsor's server clock is the official timekeeper.</p>
+      <p class="giveaway-config" id="giveawayStatus">The giveaway is not open for entry. Contest dates, the prize, and the mailing address are not set. You can still register, play Stacked Sparring, and appear on the leaderboard.</p>
       <h3>No Purchase Necessary</h3>
-      <p>No purchase or payment is required to enter or win. A purchase does not increase your chances of winning.</p>
+      <p>No purchase or payment is required to play. A purchase does not change a leaderboard score.</p>
       <h3>Eligibility</h3>
-      <p>Open to legal U.S. residents age 18 or older at the time of entry. Void where prohibited by law. Employees, contractors, and immediate family or household members of Stacked Biologics are not eligible.</p>
+      <p>Giveaway eligibility is not in effect while the giveaway is closed. When it opens, it will be limited to legal U.S. residents age 18 or older. Void where prohibited by law.</p>
       <h3>Contest Period</h3>
-      <p>The contest starts <strong data-giveaway="start">TBA</strong> and ends <strong data-giveaway="end">TBA</strong>, Mountain Time. Sponsor's server clock is the official timekeeper.</p>
+      <p>Start: <strong data-giveaway="start">TBA</strong>. End: <strong data-giveaway="end">TBA</strong>. Times will be Mountain Time. The giveaway is not open while these dates are unset.</p>
       <h3>How to Enter</h3>
-      <p>Register on stackedbiologics.com with a valid email address and unique username, then play Stacked Sparring during the Contest Period. Limit one (1) account per person.</p>
+      <p>Playing now registers a leaderboard name. It does not enter a giveaway while the giveaway is closed. Entry rules will be published before the giveaway opens.</p>
       <h3>Prize</h3>
-      <p>Free Stacked Biologics merchandise (free U.S. shipping; no cash alternative; winner responsible for any applicable taxes).</p>
+      <p>Prize: <strong data-giveaway="prize">TBA</strong>. No prize is offered while the giveaway is closed.</p>
       <h3>Winner Selection &amp; Verification</h3>
-      <p>Highest verified leaderboard score at the end of the Contest Period wins. Tie-breaker: earliest player to post that score wins. All scores and eligibility are verified by Sponsor in its sole discretion. Winner is emailed at their registered address and must reply with a valid U.S. shipping address within <strong data-giveaway="claimWindow">7 days</strong> or the prize rolls to the next highest verified eligible player.</p>
-      <h3>Fair Play &amp; Disqualification</h3>
-      <p>One account per person. Bots, scripts, exploits, score tampering, multiple accounts, or any form of cheating are prohibited. Sponsor may audit scores, remove suspicious entries, and disqualify violators.</p>
+      <p>The leaderboard shows current scores. It does not award a giveaway prize while the giveaway is closed. Mailing address for a future claim: <strong data-giveaway="mailingAddress">TBA</strong>. Claim window: <strong data-giveaway="claimWindow">TBA</strong>.</p>
+      <h3>Fair Play</h3>
+      <p>One account per person. Bots, scripts, exploits, score tampering, multiple accounts, or any form of cheating can be removed from the leaderboard.</p>
       <h3>Privacy</h3>
-      <p>Email is used to administer the giveaway and, if opted in, to send promotional emails from Stacked Biologics (unsubscribe anytime).</p>
+      <p>Email is used to run the leaderboard and, if opted in, to send promotional emails from Stacked Biologics (unsubscribe anytime).</p>
     </section>
   </div>
 </section>
@@ -227,8 +230,8 @@ body.arcade-pseudo .arcade-stage {
     </div>
   </div>
 </footer>
-<script src="arcade/arcade-net.js?v=checkin1"></script>
-<script src="arcade/board.js?v=checkin1"></script>
+<script src="arcade/arcade-net.js?v=checkin2"></script>
+<script src="arcade/board.js?v=checkin2"></script>
 <script>
 (function () {
   var frame = document.getElementById('arcade-frame');
