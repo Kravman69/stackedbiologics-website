@@ -275,6 +275,9 @@ test("username filter blocks slurs, dodges, and staff impersonation", async () =
     "kill all muslims", "gas the gays", "dyke", "paki", "jizz",
     "Mr Stacked", "Mr. Stacked", "MrStacked", "Grape Fuck",
     "\u0441un\u0442", "\u0441unt", "cun\u0442",
+    "sh!thead", "cocksucker", "p0rnhub", "iamnazi", "wetback", "towelhead",
+    "boobs", "blowjob", "penis69", "therapist cunt",
+    "dick69", "xXcockXx", "cum4u", "admin1", "twat", "wanker", "moderators",
   ];
   for (const [i, name] of missed.entries()) {
     await expectBlocked(e, { name, email: "miss" + i + "@example.com" });
@@ -297,7 +300,8 @@ test("username filter allows ordinary names, fighter names, and Decapaking69", a
     "shuttlecock", "cockpit", "cockatoo", "spicy", "auspicious", "despicable",
     "raccoon", "tycoon", "cocoon", "document", "cucumber", "circumference",
     "title", "constitution", "grasshopper", "assemble", "bass", "pass",
-    "embassy", "sussex", "therapy",
+    "embassy", "sussex", "therapy", "Canal St", "Raccoon", "Tycoon",
+    "Cucumber", "Document", "Peter the Therapist",
   ];
   for (const [i, name] of allowed.entries()) {
     const res = await call(e, "POST", "/api/arcade/register", { name, email: "allow" + i + "@example.com" }, { "x-forwarded-for": "203.0.113." + (i + 1) });
