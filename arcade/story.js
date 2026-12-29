@@ -180,6 +180,7 @@
     if (checkedIn && signedIn()) { then(); return; }
     prefillGate();
     document.getElementById("storyGateNote").textContent = "";
+    clearNameError();
     gate.classList.add("show");
     var email = document.getElementById("storyEmail");
     if (email) email.focus();
@@ -189,6 +190,7 @@
   function openRegisterGate() {
     prefillGate();
     document.getElementById("storyGateNote").textContent = "";
+    clearNameError();
     gate.classList.add("show");
     var email = document.getElementById("storyEmail");
     if (email) email.focus();
@@ -199,6 +201,13 @@
   });
   if (location.hash === "#register") openRegisterGate();
 
+  function clearNameError() {
+    var nameError = document.getElementById("storyNameError");
+    if (!nameError) return;
+    nameError.textContent = "";
+    nameError.hidden = true;
+  }
+  document.getElementById("storyName").addEventListener("input", clearNameError);
   document.getElementById("storyPromo").addEventListener("change", function () { promoTouched = true; });
   document.getElementById("storyEmail").addEventListener("change", function () {
     var who = signedIn();
@@ -237,6 +246,7 @@
     var sendChoice = promoTouched || knownLocal;
     if (sendChoice) extra.marketing_opt_in = !!promo.checked;
     note.textContent = "Checking you in…";
+    clearNameError();
     if (button) button.disabled = true;
     SBArcade.register(name, email, extra).then(function (res) {
       if (res && res.needs_username) {
@@ -246,7 +256,7 @@
           nameError.hidden = false;
           nameError.textContent = blocked;
         }
-        note.textContent = blocked;
+        note.textContent = "";
         nameInput.focus();
         if (button) button.disabled = false;
         return;

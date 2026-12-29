@@ -7,10 +7,10 @@
 const ZERO_WIDTH = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
 
 const LOOKALIKE = {
-  а: "a", е: "e", о: "o", р: "p", с: "c", у: "y", х: "x", і: "i", ј: "j", ѕ: "s",
-  Α: "a", Β: "b", Ε: "e", Ζ: "z", Η: "h", Ι: "i", Κ: "k", Μ: "m", Ν: "n", Ο: "o",
-  Ρ: "p", Τ: "t", Υ: "y", Χ: "x", α: "a", β: "b", ε: "e", ι: "i", κ: "k", ο: "o",
-  ρ: "p", τ: "t", υ: "y", χ: "x",
+  а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t",
+  у: "y", х: "x", і: "i", ї: "i", є: "e", ј: "j", ѕ: "s", ԁ: "d", ԍ: "g",
+  α: "a", β: "b", ε: "e", η: "n", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p",
+  τ: "t", υ: "y", χ: "x",
   "ᴀ": "a", "ʙ": "b", "ᴄ": "c", "ᴅ": "d", "ᴇ": "e", "ɢ": "g", "ʜ": "h", "ɪ": "i",
   "ᴊ": "j", "ᴋ": "k", "ʟ": "l", "ᴍ": "m", "ɴ": "n", "ᴏ": "o", "ᴘ": "p", "ʀ": "r",
   "ᴛ": "t", "ᴜ": "u", "ᴠ": "v", "ᴡ": "w", "ʏ": "y", "ᴢ": "z",
@@ -20,35 +20,36 @@ const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s",
 
 const ALLOW = new Set([
   "scunthorpe", "cassandra", "dickson", "hancock", "essex", "nigeria", "analyst",
-  "assassin", "classic", "shitake", "shiitake",
+  "assassin", "classic", "shitake", "shiitake", "vandyke",
   "retashredda", "tessapressa", "enclo", "klowie", "selank", "semax", "nadmax",
   "thetanman", "wolverine", "deadpool", "cjc1295", "captainstacked", "ipamorelin",
-  "ghkcu", "reta", "tessa",
+  "ghkcu", "reta", "tessa", "stackedsquad", "bigstacks",
 ]);
 
-// Longer terms can match inside a compacted name. Short or ambiguous terms match whole words only.
-const LONG_BLOCK = [
-  "fuck", "shit", "bitch", "asshole", "bastard", "dickhead", "motherfucker",
-  "cunt", "cock", "pussy", "slut", "whore", "blowjob", "handjob", "dildo",
-  "porn", "hentai", "orgasm", "penis", "vagina", "boobs", "tits",
-  "nigger", "nigga", "faggot", "retard", "tranny", "kike", "spic", "chink",
-  "wetback", "raghead", "towelhead", "gook", "beaner",
-  "nazi", "hitler", "heilhitler", "kkk", "whitepower", "siegheil",
-  "rape", "rapist", "molest", "pedo", "pedophile",
-  "suicide", "killmyself", "killyourself",
-  "stackedbiologics", "officialstacked",
+// Distinctive terms can appear inside a compacted dodge such as FuckFace.
+// Short or ambiguous terms match whole words only, so Grape, Peacock, and Spice stay allowed.
+const SUBSTRING_BLOCK = [
+  "fuck", "fvck", "phuck", "fcuk", "motherfucker", "asshole", "dickhead",
+  "nigger", "nigga", "faggot", "retard", "tranny",
+  "hitler", "heilhitler", "whitepower", "siegheil", "swastika",
+  "pedophile", "suicide", "killmyself", "killyourself",
+  "stackedbiologics", "officialstacked", "mrstacked",
 ];
 
 const WORD_BLOCK = [
-  "fuck", "shit", "bitch", "ass", "dick", "cock", "cunt", "slut", "whore",
-  "sex", "porn", "cum", "tit", "tits", "fag", "nig", "hoe",
-  "nazi", "kkk", "rape", "pedo", "kys",
+  "fuck", "fvck", "phuck", "fuk", "fcuk", "fuq", "shit", "shyt", "bitch", "biatch",
+  "ass", "dick", "cock", "cunt", "pussy", "slut", "whore", "penis", "vagina",
+  "sex", "porn", "cum", "jizz", "tit", "tits", "fag", "nig", "hoe",
+  "nazi", "kkk", "rape", "rapist", "pedo", "kys", "spic", "dyke", "paki",
+  "kike", "chink", "gook", "beaner",
   "admin", "moderator", "mod", "official",
 ];
 
 const PHRASE_BLOCK = [
-  "kill yourself", "kill myself", "white power", "heil hitler", "sieg heil",
+  "kill yourself", "kill myself", "kill all", "gas the",
+  "white power", "heil hitler", "sieg heil",
   "stacked biologics", "official stacked", "stacked biologics official",
+  "mr stacked",
 ];
 
 function mapChars(value) {
@@ -69,22 +70,22 @@ function collapseRepeats(value) {
 
 function normalize(value) {
   const stripped = String(value ?? "").replace(ZERO_WIDTH, "");
-  const folded = mapChars(stripped.normalize("NFKD").replace(/\p{M}+/gu, "")).toLowerCase();
+  const folded = mapChars(stripped.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase());
   const leeted = leet(folded);
   const words = leeted.split(/[^a-z0-9]+/).filter(Boolean);
   const compact = words.join("");
   return {
+    raw: stripped,
     words,
     compact,
     collapsedWords: words.map(collapseRepeats),
-    collapsedCompact: collapseRepeats(compact),
     phrase: words.join(" "),
+    digits: stripped.replace(/\D+/g, ""),
   };
 }
 
 function allowedWord(word) {
-  const collapsed = collapseRepeats(word);
-  return ALLOW.has(word) || ALLOW.has(collapsed);
+  return ALLOW.has(word) || ALLOW.has(collapseRepeats(word));
 }
 
 function coveredByAllowlist(compact, term, words) {
@@ -106,31 +107,38 @@ function coveredByAllowlist(compact, term, words) {
   return true;
 }
 
-function hasLongTerm(norm, term) {
+function wordMatches(word, term) {
+  if (allowedWord(word)) return false;
+  if (word === term) return true;
+  const collapsedWord = collapseRepeats(word);
   const collapsedTerm = collapseRepeats(term);
-  if (norm.compact.includes(term) && !coveredByAllowlist(norm.compact, term, norm.words)) return true;
-  // Collapsing "kkk" leaves "k", which would match almost every name. Only use the collapsed form when it stays distinctive.
-  if (collapsedTerm.length >= 4 && norm.collapsedCompact.includes(collapsedTerm) && !coveredByAllowlist(norm.collapsedCompact, collapsedTerm, norm.collapsedWords)) return true;
-  return false;
+  // Collapse only catches doubled-letter dodges of the same word, not Rapper -> rape or Spice -> spic.
+  return collapsedTerm.length >= 3 && word.length > term.length && collapsedWord === collapsedTerm;
 }
 
 export function usernameBlocked(value) {
   const raw = String(value ?? "").trim();
   if (!raw) return false;
   const norm = normalize(raw);
-  if (!norm.compact) return false;
-  if (allowedWord(norm.compact) || ALLOW.has(norm.collapsedCompact)) return false;
+  if (!norm.compact && !norm.digits) return false;
+  if (ALLOW.has(norm.compact)) return false;
+  if (norm.phrase === "van dyke") return false;
+
+  if (norm.digits.includes("1488")) return true;
 
   for (const phrase of PHRASE_BLOCK) {
     if (norm.phrase === phrase || norm.phrase.includes(phrase)) return true;
   }
-  for (const term of LONG_BLOCK) {
-    if (hasLongTerm(norm, term)) return true;
+  if (norm.compact === "mrstacked" || norm.compact.startsWith("mrstacked")) return true;
+
+  for (const term of SUBSTRING_BLOCK) {
+    if (norm.compact.includes(term) && !coveredByAllowlist(norm.compact, term, norm.words)) return true;
   }
   for (const term of WORD_BLOCK) {
+    if (norm.words.some((word) => wordMatches(word, term))) return true;
+    if (norm.compact === term) return true;
     const collapsedTerm = collapseRepeats(term);
-    if (norm.words.some((word) => !allowedWord(word) && (word === term || (collapsedTerm.length >= 3 && collapseRepeats(word) === collapsedTerm && word.length > term.length)))) return true;
-    if (norm.compact === term || (collapsedTerm.length >= 3 && norm.collapsedCompact === collapsedTerm && norm.compact.length > term.length)) return true;
+    if (collapsedTerm.length >= 3 && norm.compact.length > term.length && collapseRepeats(norm.compact) === collapsedTerm) return true;
   }
   return false;
 }

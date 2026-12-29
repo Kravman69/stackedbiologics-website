@@ -246,8 +246,10 @@ test("server mail is skipped when the browser already notified", async () => {
 
 const BLOCKED_ERROR = "That username isn't allowed. Pick a different one.";
 
+let blockedIp = 1;
 async function expectBlocked(box, body) {
-  const res = await call(box, "POST", "/api/arcade/register", body);
+  blockedIp += 1;
+  const res = await call(box, "POST", "/api/arcade/register", body, { "x-forwarded-for": "198.51.100." + blockedIp });
   assert.equal(res.status, 400);
   assert.equal(res.data.ok, false);
   assert.equal(res.data.needs_username, true);
@@ -268,6 +270,15 @@ test("username filter blocks slurs, dodges, and staff impersonation", async () =
   await expectBlocked(e, { name: "kys", email: "block9@example.com" });
   const zeroWidth = "f\u200buck";
   await expectBlocked(e, { name: zeroWidth, email: "block10@example.com" });
+  const missed = [
+    "fvck", "phuck", "fuk u", "1488", "swastika", "kill all jews", "gas the jews",
+    "kill all muslims", "gas the gays", "dyke", "paki", "jizz",
+    "Mr Stacked", "Mr. Stacked", "MrStacked", "Grape Fuck",
+    "\u0441un\u0442", "\u0441unt", "cun\u0442",
+  ];
+  for (const [i, name] of missed.entries()) {
+    await expectBlocked(e, { name, email: "miss" + i + "@example.com" });
+  }
   const stored = e.raw.prepare("SELECT COUNT(*) AS n FROM players").get();
   assert.equal(stored.n, 0);
 });
@@ -278,6 +289,15 @@ test("username filter allows ordinary names, fighter names, and Decapaking69", a
     "Scunthorpe", "Cassandra", "Dickson", "Hancock", "Essex", "Nigeria",
     "Analyst", "Assassin", "Classic", "Shitake", "Decapaking69",
     "RETA SHREDDA", "TESSA PRESSA", "CAPTAIN STACKED", "DEADPOOL", "GHK-CU",
+    "Grape", "GrapeApe", "Drape", "Peacock", "Cocktail King", "Therapist",
+    "Matsushita", "Niger River", "Spice Girl", "Rapper", "Skyscraper", "Mishit",
+    "Pussycat Doll", "Pussywillow", "Penistone", "Van Dyke", "Pakistan",
+    "Stacked Squad", "Big Stacks",
+    "grapefruit", "drapes", "trapeze", "scrape", "parapet", "Babcock", "woodcock",
+    "shuttlecock", "cockpit", "cockatoo", "spicy", "auspicious", "despicable",
+    "raccoon", "tycoon", "cocoon", "document", "cucumber", "circumference",
+    "title", "constitution", "grasshopper", "assemble", "bass", "pass",
+    "embassy", "sussex", "therapy",
   ];
   for (const [i, name] of allowed.entries()) {
     const res = await call(e, "POST", "/api/arcade/register", { name, email: "allow" + i + "@example.com" }, { "x-forwarded-for": "203.0.113." + (i + 1) });
