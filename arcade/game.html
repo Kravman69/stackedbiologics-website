@@ -42,9 +42,9 @@
   #sysbar .mbtn{font-size:11px;min-height:0;padding:3px 8px;border-radius:8px;opacity:.72;font-family:system-ui,sans-serif;letter-spacing:0;font-weight:600}
   #volBtn{min-width:34px}
   body.touch:not(.land) #wrap{justify-content:center}
-  body.touch:not(.land) .pad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,60px);gap:6px}
-  body.touch:not(.land) .acts{grid-template-columns:repeat(2,70px);grid-template-rows:repeat(2,60px);gap:6px}
-  body.touch:not(.land) #touch{padding-top:6px}
+  body.touch:not(.land) .pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,52px);gap:5px}
+  body.touch:not(.land) .acts{grid-template-columns:repeat(2,52px);grid-template-rows:repeat(2,52px);gap:5px}
+  body.touch:not(.land) #touch{padding:6px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
   body.touch:not(.land) #sysbar{position:absolute;bottom:3px;z-index:7}
   #noscript{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:#060b1c;color:#f2c14e;font-family:system-ui,sans-serif;font-size:18px;text-align:center;line-height:1.5}
   #errbox{position:fixed;left:8px;right:8px;bottom:8px;z-index:98;display:none;padding:8px 10px;border-radius:8px;background:rgba(90,10,20,.92);color:#fff;font:13px system-ui,sans-serif}
@@ -576,12 +576,35 @@ try{ const v=localStorage.getItem('ss_vol'); if(v!==null) AUD.level=clamp(parseI
 const VOL_LEVELS=[0,0.45,1], VOL_ICON=['🔇','🔉','🔊'];
 function alog(o){ o.f=G.frame; window.__audioLog.push(o); if(window.__audioLog.length>6000) window.__audioLog.shift(); }
 function b64buf(s){ const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
+function parentPageHidden(){
+  try{ return !!(window.parent && window.parent!==window && window.parent.document && window.parent.document.hidden); }catch(e){ return false; }
+}
+function pageAudioHidden(){ return !!(AUD.away || document.hidden || parentPageHidden()); }
+function holdHiddenAudio(){
+  if(!pageAudioHidden()) return;
+  pauseMediaElements();
+  if(AUD.music){ try{ AUD.music.s.stop(); }catch(e){} AUD.music=null; }
+  if(AUD.ctx && AUD.ctx.state==='running') AUD.ctx.suspend().catch(()=>{});
+}
+function resumeCtxIfAllowed(){
+  if(pageAudioHidden() || !AUD.ctx || AUD.ctx.state==='closed') return Promise.resolve();
+  const ac=AUD.ctx;
+  const done=function(){ if(pageAudioHidden() && ac.state==='running') ac.suspend().catch(()=>{}); };
+  if(ac.state!=='suspended'){ done(); return Promise.resolve(); }
+  const p=ac.resume();
+  if(p&&p.then) return p.then(done).catch(function(){});
+  done(); return Promise.resolve();
+}
+function watchAudioContext(ac){
+  ac.onstatechange=function(){ if(pageAudioHidden() && ac.state==='running') ac.suspend().catch(()=>{}); };
+}
 function audioInit(){
-  if(AUD.ctx){ if(AUD.ctx.state==='suspended') AUD.ctx.resume().catch(()=>{}); return; }
+  if(pageAudioHidden()) return;
+  if(AUD.ctx){ resumeCtxIfAllowed(); return; }
   if(MANUAL || !window.AUDIO_INLINE) return;          // harness runs silent; game still logs every sound
   try{
     const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
-    const ac=new C(); AUD.ctx=ac;
+    const ac=new C(); AUD.ctx=ac; watchAudioContext(ac);
     const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.knee.value=12; comp.ratio.value=5; comp.attack.value=0.003; comp.release.value=0.18;
     AUD.master=ac.createGain(); AUD.master.gain.value=VOL_LEVELS[AUD.level]*0.85;
     AUD.master.connect(comp); comp.connect(ac.destination);
@@ -591,30 +614,38 @@ function audioInit(){
     const names=Object.keys(window.AUDIO_INLINE);
     Promise.all(names.map(n=>new Promise(res=>{
       try{ const pr=ac.decodeAudioData(b64buf(window.AUDIO_INLINE[n]), b=>{AUD.buf[n]=b; res();}, ()=>res()); if(pr&&pr.catch) pr.catch(()=>res()); }catch(e){ res(); }
-    }))).then(()=>{ AUD.ready=true; if(AUD.want){ const n=AUD.want; AUD.musicName=null; startMusicNode(n); AUD.musicName=n; } });
-    if(ac.state==='suspended') ac.resume().catch(()=>{});
+    }))).then(()=>{
+      AUD.ready=true;
+      if(pageAudioHidden()){ holdHiddenAudio(); return; }
+      if(AUD.want){ const n=AUD.want; AUD.musicName=null; startMusicNode(n); AUD.musicName=n; }
+    });
+    resumeCtxIfAllowed();
   }catch(e){ AUD.ctx=null; }
 }
 function kickAudio(){
+  if(pageAudioHidden()) return;
   try{ audioInit(); }catch(e){}
   if(!AUD.ctx) return;
   const wake=function(){
+    if(pageAudioHidden()){ holdHiddenAudio(); return; }
     if(!AUD.ctx || AUD.ctx.state!=='running' || !AUD.ready || !AUD.want || AUD.music) return;
     const n=AUD.want; AUD.musicName=null; startMusicNode(n); AUD.musicName=n;
   };
   if(AUD.ctx.state==='running') wake();
-  else { const p=AUD.ctx.resume(); if(p&&p.then) p.then(wake).catch(function(){}); }
+  else resumeCtxIfAllowed().then(wake);
 }
 function sfx(name, vol, rate){
   vol=vol===undefined?1:vol; rate=rate||1;
   if(AUD.last[name]===G.frame) return; AUD.last[name]=G.frame;   // no stacking of the same sound in one frame
   alog({k:'sfx',n:name,v:vol,r:rate});
+  if(pageAudioHidden()){ holdHiddenAudio(); return; }
   const ac=AUD.ctx, b=AUD.buf[name]; if(!ac||!AUD.ready||!b) return;
   try{ const s=ac.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=ac.createGain(); g.gain.value=vol;
     s.connect(g); g.connect(name.startsWith('ann_')?AUD.vox:AUD.sfx); s.start(); }catch(e){}
 }
 const varRate=()=>1+(((G.frame*37)%11)-5)*0.018;   // deterministic pitch variation (~±9%)
 function startMusicNode(name){
+  if(pageAudioHidden()){ holdHiddenAudio(); return; }
   const ac=AUD.ctx; if(!ac||!AUD.ready) return;
   stopMusicNode(0.35);
   const b=AUD.buf[name]; if(!b) return; const m=(window.AUDIO_META||{})[name];
@@ -630,7 +661,49 @@ function setVolume(l){ AUD.level=l; try{ localStorage.setItem('ss_vol',String(l)
   const b=document.getElementById('volBtn'); if(b) b.textContent=VOL_ICON[l];
   if(AUD.master) AUD.master.gain.setTargetAtTime(VOL_LEVELS[l]*0.85, AUD.ctx.currentTime, 0.03); }
 function cycleVolume(){ audioInit(); setVolume((AUD.level+2)%3); sfx('ui_click'); }
-function firstGesture(){ audioInit(); if(G.phase==='menu') playMusic('mus_menu'); }
+
+function clearHeldInputs(){
+  for(const k in KEYS) KEYS[k]=false;
+  for(const k in KLATCH) KLATCH[k]=false;
+  for(const k in TOUCH) TOUCH[k]=false;
+  for(const k in TLATCH) TLATCH[k]=false;
+  document.querySelectorAll('#touch .btn.on').forEach(b=>b.classList.remove('on'));
+}
+function pauseMediaElements(){
+  document.querySelectorAll('audio,video').forEach(el=>{ try{ el.pause(); }catch(e){} });
+}
+function silenceAudio(){
+  if(!AUD.away) AUD.soundWasOn = AUD.level>0;
+  AUD.away=true; AUD.needTap=false;
+  pauseMediaElements();
+  if(AUD.music){ try{ AUD.music.s.stop(); }catch(e){} AUD.music=null; }
+  if(AUD.ctx && AUD.ctx.state!=='closed') AUD.ctx.suspend().catch(()=>{});
+}
+function resumeAudioAfterReturn(){
+  if(pageAudioHidden()) return;
+  if(!AUD.soundWasOn || AUD.level===0){ AUD.needTap=false; return; }
+  if(!AUD.ctx){ AUD.needTap=true; return; }
+  const wake=function(){
+    if(pageAudioHidden()){ holdHiddenAudio(); AUD.needTap=true; return; }
+    if(!AUD.ctx || AUD.ctx.state!=='running'){ AUD.needTap=true; return; }
+    AUD.needTap=false;
+    if(AUD.ready && AUD.want && !AUD.music){ const n=AUD.want; AUD.musicName=null; startMusicNode(n); AUD.musicName=n; }
+  };
+  if(AUD.ctx.state==='running') wake();
+  else resumeCtxIfAllowed().then(wake).catch(function(){ AUD.needTap=true; });
+}
+function onPageHidden(){
+  silenceAudio();
+  clearHeldInputs();
+  if(canPause()) openPause();
+}
+function onPageShown(){
+  if(document.hidden || parentPageHidden()) return;
+  AUD.away=false;
+  if(AUD.soundWasOn && AUD.level>0) resumeAudioAfterReturn();
+  else AUD.needTap=false;
+}
+function firstGesture(){ if(pageAudioHidden()) return; audioInit(); if(AUD.needTap) resumeAudioAfterReturn(); if(G.phase==='menu') playMusic('mus_menu'); }
 addEventListener('pointerdown', firstGesture, true);
 
 /* ================= input ================= */
@@ -2183,12 +2256,32 @@ function showPadToast(t){ const el=document.getElementById('padToast'); if(!el) 
 (function padLoop(){ if(!MANUAL) pollPads(); requestAnimationFrame(padLoop); })();
 
 /* ---- body flags: hide touch controls on menus so they never cover menu text ---- */
+function placeFightSysbar(){
+  const bar=document.getElementById('sysbar'); if(!bar) return;
+  const portrait=matchMedia('(orientation: portrait)').matches;
+  const fighting=isTouch && portrait && !document.body.classList.contains('nofight');
+  if(!fighting){ bar.style.top=''; bar.style.bottom=''; bar.style.position=''; bar.style.left=''; bar.style.transform=''; return; }
+  const canvas=document.getElementById('c').getBoundingClientRect();
+  const touch=document.getElementById('touch').getBoundingClientRect();
+  const h=bar.offsetHeight||28;
+  const gapTop=canvas.bottom+8, gapBot=touch.top-8;
+  let top=gapTop;
+  if(gapBot-gapTop>h) top=gapTop+Math.max(0,(gapBot-gapTop-h)/2);
+  else top=Math.max(8, touch.top-h-8);
+  bar.style.position='fixed';
+  bar.style.left='50%';
+  bar.style.transform='translateX(-50%)';
+  bar.style.top=Math.round(top)+'px';
+  bar.style.bottom='auto';
+  bar.style.zIndex='8';
+}
 function syncBodyFlags(){
   const nofight = G.phase==='menu' || SEL.open || STSEL.open || PAUSE.open || CTRLS.open;
   document.body.classList.toggle('nofight', nofight);
   document.body.classList.toggle('paused', PAUSE.open);
   const pb=document.getElementById('pauseBtn'); if(pb) pb.style.display = canPause()||PAUSE.open ? '' : 'none';
   if(typeof fitMenus==='function') fitMenus();
+  placeFightSysbar();
 }
 { const _sp=setPhase; setPhase=function(p){ const r=_sp(p); syncBodyFlags(); return r; }; }
 setInterval(syncBodyFlags, 250); syncBodyFlags();
@@ -2227,13 +2320,20 @@ buildGrid();
 })();
 function showErr(msg){ const b=document.getElementById('errbox'); if(b){ b.style.display='block'; b.textContent=msg; } }
 if(!window.CanvasRenderingContext2D || !document.getElementById('c').getContext('2d')) showErr('This browser cannot draw the game canvas. Open the file in Chrome, Safari, Edge or Firefox.');
-document.addEventListener('visibilitychange',function(){ kickAudio(); });
+function bindPageAudio(win, doc){
+  doc.addEventListener('visibilitychange',function(){ if(document.hidden || parentPageHidden() || doc.hidden) onPageHidden(); else onPageShown(); });
+  win.addEventListener('pagehide', onPageHidden);
+  win.addEventListener('freeze', onPageHidden);
+  win.addEventListener('pageshow', function(){ if(!document.hidden && !parentPageHidden()) onPageShown(); });
+}
+bindPageAudio(window, document);
+try{ if(window.parent && window.parent!==window) bindPageAudio(window.parent, window.parent.document); }catch(e){}
 document.addEventListener('fullscreenchange',function(){ kickAudio(); });
 document.addEventListener('webkitfullscreenchange',function(){ kickAudio(); });
 addEventListener('orientationchange',function(){ kickAudio(); });
 </script>
-<script src="arcade-net.js?v=pick5"></script>
-<script src="story.js?v=pick5"></script>
-<script src="tutorial.js?v=pick5"></script>
+<script src="arcade-net.js?v=pick7"></script>
+<script src="story.js?v=pick7"></script>
+<script src="tutorial.js?v=pick7"></script>
 </body>
 </html>

@@ -25,12 +25,13 @@
     blockThrown: false,
     blockWait: 0,
     startX: 0,
-    sawRun: false
+    sawRun: false,
+    run: 0
   };
 
   var style = document.createElement("style");
   style.textContent = [
-    "#tutHud{display:none;position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:120020;width:min(520px,calc(100% - 16px));padding:10px 12px;border:2px solid #f2c14e;border-radius:12px;background:rgba(6,11,28,.94);color:#fff;font-family:system-ui,sans-serif;text-align:center}",
+    "#tutHud{display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:120020;width:min(520px,calc(100% - 16px));padding:10px 12px;border:2px solid #f2c14e;border-radius:12px;background:rgba(6,11,28,.94);color:#fff;font-family:system-ui,sans-serif;text-align:center}",
     "#tutHud.show{display:block}",
     "#tutStep{margin:0 0 4px;color:#f2c14e;font-size:13px}",
     "#tutText{margin:0 0 4px;font-size:15px;line-height:1.3}",
@@ -45,7 +46,7 @@
     "#tutDone p{margin:0 0 12px;font-family:system-ui,sans-serif}",
     "#tutDone .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}",
     "#touch .btn.tut-hot{outline:3px solid #fff;box-shadow:0 0 0 4px #f2c14e,0 0 18px #f2c14e}",
-    "@media (orientation:landscape) and (max-height:520px){#tutHud{top:4px;padding:6px 8px}#tutText{font-size:13px}#tutActions button{min-height:36px;padding:6px 10px}}"
+    "@media (orientation:landscape) and (max-height:520px){#tutHud{top:56px;padding:6px 8px;width:min(520px,calc(100% - 120px))}#tutText{font-size:13px}#tutActions button{min-height:36px;padding:6px 10px}}"
   ].join("");
   document.head.appendChild(style);
 
@@ -136,7 +137,9 @@
       finish();
       return;
     }
+    var id = tut.run;
     setTimeout(function () {
+      if (id !== tut.run) return;
       tut.lock = false;
       if (tut.on && !tut.done) { prepareStep(); watch(); }
     }, 450);
@@ -158,8 +161,11 @@
   }
 
   function stopTutorial(showTitle) {
+    tut.run += 1;
     tut.on = false;
     tut.done = false;
+    tut.lock = false;
+    tut.watching = false;
     window.__tutorial.on = false;
     hud.classList.remove("show");
     done.classList.remove("show");
@@ -179,30 +185,36 @@
   function startTutorial() {
     var g = game();
     if (!g) return;
+    tut.run += 1;
+    var id = tut.run;
     tut.on = true;
     tut.done = false;
     tut.step = 0;
+    tut.lock = false;
+    tut.watching = false;
     window.__tutorial.on = true;
     done.classList.remove("show");
     var overlay = document.getElementById("overlay");
     if (overlay) overlay.classList.add("hide");
     Promise.all([g.loadFighter("reta"), g.loadFighter("tessa")]).then(function () {
+      if (id !== tut.run || !tut.on) return;
       g.start(true, "reta", "tessa");
       g.P2.cpu = true;
-      waitFight();
+      waitFight(id);
     });
   }
 
-  function waitFight() {
+  function waitFight(id) {
     var g = game();
-    if (!tut.on) return;
-    if (!g || g.G.phase !== "fight") { requestAnimationFrame(waitFight); return; }
+    if (id !== tut.run || !tut.on) return;
+    if (!g || g.G.phase !== "fight") { requestAnimationFrame(function () { waitFight(id); }); return; }
     g.P1.meter = 0;
     prepareStep();
     watch();
   }
 
   function watch() {
+    var id = tut.run;
     tut.watching = true;
     if (!tut.on || tut.done) { tut.watching = false; return; }
     var g = game();
@@ -231,6 +243,7 @@
     else if (step.id === "dashatk") ok = !!p.dashAtk && (p.state === "punch" || p.state === "kick");
     else if (step.id === "special") ok = p.state === "special";
     else if (step.id === "dumbbell") ok = p.boost > 0;
+    if (id !== tut.run) { tut.watching = false; return; }
     if (ok) { tut.watching = false; succeed(); }
     else requestAnimationFrame(watch);
   }
@@ -284,10 +297,13 @@
     if (tut.on && !tut.done && !tut.watching) watch();
   });
   document.getElementById("tutRestart").addEventListener("click", function () {
-    if (!tut.on) return;
+    if (!tut.on && !tut.done) return;
     startTutorial();
   });
-  document.getElementById("tutExit").addEventListener("click", function () { stopTutorial(true); });
+  document.getElementById("tutExit").addEventListener("click", function () {
+    if (!tut.on && !tut.done) return;
+    stopTutorial(true);
+  });
   document.getElementById("tutDoneExit").addEventListener("click", function () { stopTutorial(true); });
   document.getElementById("tutStory").addEventListener("click", function () {
     stopTutorial(true);
