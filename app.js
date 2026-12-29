@@ -67,6 +67,13 @@
 
   /* One price only — no codes, tiers, member unlocks, or sales. */
   try { localStorage.removeItem('sb-promo'); localStorage.removeItem('sb-unlocked'); } catch (e) {}
+  /* Same-day is gone. Drop any saved local-delivery choice so totals use USPS Priority. */
+  try {
+    ['sb-ship', 'sb-ship-method', 'sb-shipChoice', 'ship-method', 'shipChoice', 'sb-delivery'].forEach(function (k) {
+      localStorage.removeItem(k);
+      sessionStorage.removeItem(k);
+    });
+  } catch (e) {}
 
   /* A cart persisted before a price change would otherwise keep charging the
      old price — refresh stored lines from whatever product data is on the page. */
@@ -200,7 +207,7 @@
           '<form class="checkout-view" hidden novalidate>' +
             '<input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
             '<div class="co-steps"><span class="co-step on">1 &middot; Details</span><span class="co-step">2 &middot; Pay</span></div>' +
-            '<ul class="co-trust"><li>Free 2-day shipping over $150</li><li>Local same-day before 3 PM MT</li><li>Venmo or Cash App</li><li>Ships after payment</li></ul>' +
+            '<ul class="co-trust"><li>Free USPS Priority over $150</li><li>USPS Priority $13.99 under $150</li><li>Venmo or Cash App</li><li>Ships after payment</li></ul>' +
             '<div class="co-recon" hidden></div>' +
             '<div class="co-addon" hidden></div>' +
             '<p class="co-eyebrow">Where should we send it?</p>' +
@@ -236,9 +243,8 @@
         '<footer class="cart-foot">' +
           '<fieldset class="ship-choice">' +
             '<legend>Delivery</legend>' +
-            '<label class="ship-opt"><input type="radio" name="ship-method" value="ground" checked><span>2-Day Shipping</span><b class="ship-price-ground">$13.99</b></label>' +
-            '<label class="ship-opt ship-opt-local"><input type="radio" name="ship-method" value="local"><span>Local Same-Day Delivery</span><b class="ship-price-local">$35</b></label>' +
-            '<p class="ship-cutoff">Order before 3 PM for same-day local delivery</p>' +
+            '<p class="ship-opt"><span>USPS Priority</span><b class="ship-price-ground">$13.99</b></p>' +
+            '<p class="ship-cutoff">Tracked US shipping. $13.99, or free over $150.</p>' +
           '</fieldset>' +
           '<div class="ship-progress" hidden><p class="sp-label"></p><div class="sp-track"><div class="sp-fill"></div></div></div>' +
           '<div class="co-recap" hidden><p class="co-recap-h">Order summary</p><div class="co-recap-list"></div><button type="button" class="co-recap-edit" data-cart-back>Edit cart</button></div>' +
@@ -292,15 +298,9 @@
         '.ship-opt{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.9rem;color:#e8eef6;cursor:pointer}' +
         '.ship-opt b{margin-left:auto;font-variant-numeric:tabular-nums;color:#f6ff4a}' +
         '.ship-opt input{accent-color:#c9a227}' +
-        '.ship-opt.is-closed{opacity:.55;cursor:not-allowed}' +
-        '.ship-cutoff{margin:2px 0 0;font-size:.78rem;line-height:1.35;color:#e0894f}';
+        '.ship-cutoff{margin:2px 0 0;font-size:.78rem;line-height:1.35;color:#aeb7c4}';
       document.head.appendChild(shipCss);
     }
-    drawer.addEventListener('change', function (e) {
-      if (!e.target || e.target.name !== 'ship-method') return;
-      shipChoice = e.target.value === 'local' && !e.target.disabled ? 'local' : 'ground';
-      render();
-    });
 
     drawer.addEventListener('click', function (e) {
       if (e.target.closest('[data-cart-close]')) { closeDrawer(); return; }
@@ -333,7 +333,7 @@
       '</div>';
   }
 
-  var LYO_IDS = ['glp3-rt30','glp3-rt10','klow','cartalax-20','motsc-40','selank-10','semax-10','ss31-10','ss31-40','mt1-10','ghk-cu-powder','cjc-1295-ipamorelin','tesamorelin-20'];
+  var LYO_IDS = ['glp3-rt30','glp3-rt10','klow','cartalax-20','motsc-40','selank-10','semax-10','ss31-10','ss31-40','mt1-10','ghk-cu-powder','cjc-1295-ipamorelin','cjc-1295-ipamorelin-10','wolverine-blend','tesamorelin-20'];
   var BAC10_COVERS = 3;   // 3 mL reconstitutes one vial, so 10 mL covers three
   function lyoCount() {
     return cart.reduce(function (s, i) { return s + (LYO_IDS.indexOf(i.id) >= 0 ? i.qty : 0); }, 0);
@@ -466,51 +466,19 @@
   }
 
 
-  var SHIP_FLAT = 13.99, SHIP_FREE_AT = 150, SHIP_LOCAL = 35;
-  var shipChoice = 'ground';
-  function mountainMinutes(now) {
-    var parts, h = 0, m = 0;
-    try {
-      parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Denver', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-      }).formatToParts(now || new Date());
-      parts.forEach(function (p) {
-        if (p.type === 'hour') h = parseInt(p.value, 10);
-        if (p.type === 'minute') m = parseInt(p.value, 10);
-      });
-    } catch (e) {
-      var d = now || new Date();
-      h = d.getHours(); m = d.getMinutes();
-    }
-    if (h === 24) h = 0;
-    return h * 60 + m;
-  }
-  function sameDayOpen() { return mountainMinutes() < 15 * 60; }
-  function shipIsLocal() { return shipChoice === 'local' && sameDayOpen(); }
-  function shipName() { return shipIsLocal() ? 'Local Same-Day Delivery' : '2-Day Shipping'; }
+  var SHIP_FLAT = 13.99, SHIP_FREE_AT = 150;
+  function shipName() { return 'USPS Priority'; }
   function shipping() {
     if (!cart.length) return 0;
-    if (shipIsLocal()) return SHIP_LOCAL;
     return subtotal() >= SHIP_FREE_AT ? 0 : SHIP_FLAT;
   }
   function orderTotal() { return subtotal() + shipping(); }
   function paintShipChoice() {
     if (!drawer) return;
-    var open = sameDayOpen();
-    if (!open && shipChoice === 'local') shipChoice = 'ground';
     var box = drawer.querySelector('.ship-choice');
-    var ground = drawer.querySelector('input[name="ship-method"][value="ground"]');
-    var local = drawer.querySelector('input[name="ship-method"][value="local"]');
-    var localLabel = drawer.querySelector('.ship-opt-local');
     var price2 = drawer.querySelector('.ship-price-ground');
-    var priceL = drawer.querySelector('.ship-price-local');
     if (box) box.hidden = cart.length === 0 || drawer.classList.contains('pay-mode');
-    if (local) local.disabled = !open;
-    if (localLabel) localLabel.classList.toggle('is-closed', !open);
-    if (ground) ground.checked = !shipIsLocal();
-    if (local) local.checked = shipIsLocal();
     if (price2) price2.textContent = subtotal() >= SHIP_FREE_AT ? 'FREE' : money(SHIP_FLAT);
-    if (priceL) priceL.textContent = open ? money(SHIP_LOCAL) : 'Unavailable';
   }
 
   function render() {
@@ -534,13 +502,11 @@
       }
       if (cart.length === 0) { note.hidden = true; return; }
       note.hidden = false;
-      note.innerHTML = shipIsLocal()
-        ? 'Includes <b>$35</b> Local Same-Day Delivery'
-        : (shipping() === 0
-          ? '<b style="color:#5fbe8b">Free 2-day shipping over $150</b>'
-          : 'Includes ' + money(SHIP_FLAT) + ' 2-Day Shipping. Free 2-day shipping over $150');
+      note.innerHTML = shipping() === 0
+        ? '<b style="color:#5fbe8b">Free USPS Priority over $150</b>'
+        : 'Includes ' + money(SHIP_FLAT) + ' USPS Priority. Free USPS Priority over $150';
     })();
-    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0 || shipIsLocal()){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 <b>Free 2-day shipping over $150</b>'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away. <b>Free 2-day shipping over $150</b>'; } })();
+    (function(){ var sp=drawer.querySelector('.ship-progress'); if(!sp) return; var TH=SHIP_FREE_AT, st=subtotal(); if(cart.length===0){ sp.hidden=true; return; } sp.hidden=false; var fl=sp.querySelector('.sp-fill'), lb=sp.querySelector('.sp-label'); if(st>=TH){ sp.classList.add('done'); fl.style.width='100%'; lb.innerHTML='\u2713 <b>Free USPS Priority over $150</b>'; } else { sp.classList.remove('done'); fl.style.width=Math.min(100,Math.round(st/TH*100))+'%'; lb.innerHTML='You\u2019re <b>'+money(TH-st)+'</b> away. <b>Free USPS Priority over $150</b>'; } })();
     var checkoutBtn = drawer.querySelector('.cart-checkout');
     if (checkoutBtn && !coViewOpen() && !sentOpen()) checkoutBtn.disabled = cart.length === 0;
     if (coViewOpen()) fillRecap();
@@ -791,7 +757,7 @@
       'NEW ORDER ' + orderNo + ' \u2014 Stacked Biologics\n' + rule + '\n' + lines + '\n' + rule +
       '\nSubtotal: ' + money(subtotal()) +
       '\nDelivery: ' + shipName() +
-      '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE \u2014 Free 2-day shipping over $150') +
+      '\nUS shipping: ' + (shipCost ? money(shipCost) : 'FREE \u2014 Free USPS Priority over $150') +
       '\nTOTAL DUE: ' + total + '\n\n' +
       'CUSTOMER\nName: ' + name + '\nEmail: ' + email + '\nPhone: ' + phone + '\nShip to:\n' + addr + '\n' +
       (notes ? 'Order notes: ' + notes + '\n' : '') + '\n' +
@@ -884,8 +850,8 @@
         'IMPORTANT: put this exact note on the payment so we can match it to you:',
         '  ' + name + ' \u2014 ' + orderNo,
         '',
-        'Once payment clears we confirm by email and ship within 2 business days,',
-        'with 2-day tracked delivery. Nothing ships before payment is confirmed.',
+        'Once payment clears we confirm by email and ship by USPS Priority with tracking.',
+        'Nothing ships before payment is confirmed.',
         '',
         '--- YOUR ORDER ---',
         body,
@@ -970,6 +936,25 @@
       try { form.submit(); } catch (ex) {}
       setTimeout(function () { form.remove(); }, 1500);
     }
+    /* Show the sending state before a local test order finishes, so the
+       payment screen is not left titled "Submitting…". */
+    showStory('waiting');
+    drawer.classList.remove('co-mode');
+    drawer.classList.add('pay-mode');
+    var rc = drawer.querySelector('.co-recap'); if (rc) rc.hidden = true;
+    cartView.hidden = true; coView.hidden = true; sent.hidden = false;
+    var msg0 = drawer.querySelector('.cart-sent p');
+    if (msg0) msg0.textContent = 'Sending your order\u2026';
+    var h0 = drawer.querySelector('.cart-sent h3');
+    if (h0) h0.textContent = 'Submitting your order\u2026';
+    drawer.querySelector('.cart-title').textContent = 'Submitting\u2026';
+    drawer.querySelector('.cart-subtotal').hidden = true;
+    drawer.querySelector('.cart-checkout').hidden = true;
+    drawer.querySelector('.cart-back').hidden = true;
+    drawer.querySelector('.cart-send').hidden = true;
+    drawer.querySelector('.cart-foot-note').hidden = true;
+    render();
+    scrollTop();
     var localTest = /@(example\.com|example\.org|test\.com|mailinator\.com)$/i.test(email) || /^(test|testing)@/i.test(email) || /^TEST[-_]/i.test(name);
     function queueReminder() {
       try {
@@ -1034,7 +1019,7 @@
         var mailBody = 'Your Stacked Biologics order\n\nORDER NUMBER: ' + orderNo + '\nTotal due: ' + total +
           '\nPhone: ' + phone + (notes ? '\nOrder notes: ' + notes : '') +
           '\n\nTO PAY \u2014 either one:\n  \u2022 Venmo: @ProjectStacked\n  \u2022 Cash App: $ProjectStacked\n\nPayment note must read: ' + name + ' \u2014 ' + orderNo +
-          '\n\nWe ship within 2 business days of cleared payment, 2-day tracked delivery.\n\n' + body;
+          '\n\nWe ship by USPS Priority with tracking after payment clears.\n\n' + body;
         var mailtoSelf = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('Your Stacked Biologics order ' + orderNo) + '&body=' + encodeURIComponent(mailBody);
         var pay = document.createElement('div');
         pay.className = 'venmo-pay';
@@ -1052,7 +1037,7 @@
             '<button type="button" class="pay-copy-btn" data-copy="' + esc(name) + ' \u2014 ' + orderNo + '">Copy</button></div>' +
             '<span>This is how we match your payment to your order.</span></div>' +
           '<p class="pay-done">We\'ll confirm your order by text or email shortly.</p>' +
-          '<p class="pay-receipt is-note">A confirmation was submitted to <b>' + esc(email) + '</b>. Tap <b>Email me a copy</b> below if you want it in your own mail app too. We\u2019ll reply once payment clears.</p>' +
+          '<p class="pay-receipt is-note">We requested a confirmation email for <b>' + esc(email) + '</b>. This page cannot tell whether that email arrived. Tap <b>Email me a copy</b> below if you want it in your own mail app. We\u2019ll reply once payment clears.</p>' +
           '<a class="btn pay-mail-self" href="' + mailtoSelf + '">\u2709 Email me a copy of this order</a>' +
           '</div>' +
           '<div class="pay-col pay-col--how">' +
@@ -1110,26 +1095,6 @@
       }
     }
 
-    /* The payment step keeps the full-page frame. Dropping straight back to the
-       narrow 560px drawer forced ~1000px of scrolling on desktop while 600px of
-       screen width sat unused. */
-    showStory('waiting');
-    drawer.classList.remove('co-mode');
-    drawer.classList.add('pay-mode');
-    var rc = drawer.querySelector('.co-recap'); if (rc) rc.hidden = true;
-    cartView.hidden = true; coView.hidden = true; sent.hidden = false;
-    var msg0 = drawer.querySelector('.cart-sent p');
-    if (msg0) msg0.textContent = 'Sending your order\u2026';
-    var h0 = drawer.querySelector('.cart-sent h3');
-    if (h0) h0.textContent = 'Submitting your order\u2026';
-    drawer.querySelector('.cart-title').textContent = 'Submitting\u2026';
-    drawer.querySelector('.cart-subtotal').hidden = true;
-    drawer.querySelector('.cart-checkout').hidden = true;
-    drawer.querySelector('.cart-back').hidden = true;
-    drawer.querySelector('.cart-send').hidden = true;
-    drawer.querySelector('.cart-foot-note').hidden = true;
-    render();
-    scrollTop();
   }
 
   function openDrawer() {
