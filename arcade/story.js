@@ -315,11 +315,17 @@
     if (hudName) hudName.textContent = who ? who.name : "";
   }
 
+  var BOSS = "captain-stacked";
+
   function opponents(playerKey) {
     var roster = (game().ROSTER || []).slice();
-    var first = LADDER.filter(function (k) { return k !== playerKey && roster.indexOf(k) >= 0; });
-    var rest = roster.filter(function (k) { return k !== playerKey && first.indexOf(k) < 0; });
-    return first.concat(rest);
+    var first = LADDER.filter(function (k) { return k !== playerKey && k !== BOSS && roster.indexOf(k) >= 0; });
+    var rest = roster.filter(function (k) { return k !== playerKey && k !== BOSS && first.indexOf(k) < 0; });
+    var list = first.concat(rest);
+    // A Captain Stacked player still faces the boss last. Drop the last earlier rival so the run stays at 13 fights.
+    if (playerKey === BOSS && list.length > 12) list = list.slice(0, 12);
+    list.push(BOSS);
+    return list;
   }
 
   function portrait(key) {
@@ -334,9 +340,10 @@
     var opp = story.queue[0];
     var c = g.CHAR[opp];
     beginMatch.started = false;
-    document.getElementById("storyStage").textContent = "STAGE " + (story.stage + 1) + " / " + (story.stage + story.queue.length);
+    var bossFight = opp === BOSS;
+    document.getElementById("storyStage").textContent = (bossFight ? "FINAL BOSS · " : "") + "STAGE " + (story.stage + 1) + " / " + (story.stage + story.queue.length);
     document.getElementById("storyIntroTitle").textContent = c.name;
-    document.getElementById("storyHype").textContent = HYPE[opp] || c.shout || "Fight!";
+    document.getElementById("storyHype").textContent = bossFight ? "Stack 'em up. The last block is mine." : (HYPE[opp] || c.shout || "Fight!");
     intro.classList.add("show");
     g.loadFighter(opp).then(function () { portrait(opp); }).catch(function () { portrait(opp); });
     clearTimeout(showIntro.t);

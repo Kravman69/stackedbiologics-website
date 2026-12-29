@@ -163,7 +163,7 @@ body.arcade-pseudo .arcade-stage {
     <h1>Stacked Sparring</h1>
     <p class="arcade-note">Keyboard, touch, and gamepad are supported. On a phone, turn sideways.</p>
     <div class="arcade-stage" id="register">
-      <iframe id="arcade-frame" title="Stacked Sparring demo" src="arcade/game.html?v=pick1" allow="fullscreen" allowfullscreen></iframe>
+      <iframe id="arcade-frame" title="Stacked Sparring demo" src="arcade/game.html?v=pick2" allow="fullscreen" allowfullscreen></iframe>
     </div>
     <section class="arcade-board" aria-labelledby="arcadeBoardTitle">
       <h2 id="arcadeBoardTitle">Leaderboard</h2>
@@ -230,13 +230,13 @@ body.arcade-pseudo .arcade-stage {
     </div>
   </div>
 </footer>
-<script src="arcade/arcade-net.js?v=pick1"></script>
+<script src="arcade/arcade-net.js?v=pick2"></script>
 <script src="arcade/board.js?v=checkin2"></script>
 <script>
 (function () {
   var frame = document.getElementById('arcade-frame');
   var api = new URLSearchParams(location.search).get('api');
-  if (api && frame) frame.src = 'arcade/game.html?v=pick1&api=' + encodeURIComponent(api);
+  if (api && frame) frame.src = 'arcade/game.html?v=pick2&api=' + encodeURIComponent(api);
   var configNode = document.getElementById('giveaway-config');
   if (configNode) {
     try {
