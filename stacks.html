@@ -9,6 +9,21 @@
 <link rel="dns-prefetch" href="https://embed.tawk.to">
 <link rel="icon" type="image/png" href="sb-favicon.png">
 <link rel="stylesheet" href="styles.css?v=audit1">
+<style>
+  #holy-trinity .bundle-buy.ht-pair-buy { align-items: stretch; gap: 14px; }
+  #holy-trinity .ht-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; align-items: stretch; }
+  #holy-trinity .ht-version { display: flex; flex-direction: column; min-width: 0; height: 100%; padding: 16px; border: 1px solid rgba(201,162,39,0.35); border-radius: 12px; background: rgba(10,20,33,0.28); text-align: left; }
+  #holy-trinity .ht-version h4 { margin: 0 0 10px; min-height: 2.6em; color: #fff; font-size: 1.02rem; line-height: 1.3; }
+  #holy-trinity .ht-version .bundle-list { flex: 1 1 auto; min-height: 6.6em; }
+  #holy-trinity .ht-version .bundle-price { margin-top: 14px; justify-content: center; }
+  #holy-trinity .ht-save { margin: 4px 0 12px; color: var(--muted); font-size: 0.92rem; text-align: center; }
+  #holy-trinity .ht-version .btn { width: 100%; margin-top: auto; }
+  @media (min-width: 901px) { #holy-trinity { grid-column: 1 / -1; } }
+  @media (max-width: 900px) {
+    #holy-trinity .ht-pair { grid-template-columns: 1fr; }
+    #holy-trinity .ht-version { min-height: 410px; }
+  }
+</style>
 <script src="age-gate.js" defer></script>
 <script src="analytics.js?v=optout1" defer></script>
 <script src="stock.js?v=20261210" defer></script>
@@ -144,17 +159,34 @@
           <div class="bundle-photo bundle-photo--scene"><img src="assets/stacks/holy-trinity-tessa-1200.webp?v=tessa3" alt="The Holy Trinity: GLP3-RT, ENCLO, and Tessa." width="1200" height="675" loading="lazy"></div>
 <h3><a href="stack-holy-trinity.html">Holy Trinity</a></h3>
           <ul class="bundle-list">
-            <li><span class="bl-name">GLP3-RT (Retatrutide) · 30 mg</span><span class="bl-price">$125</span></li>
-            <li><span class="bl-name">Tesamorelin · 20 mg</span><span class="bl-price">$80</span></li>
-            <li><span class="bl-name">Enclomiphene · 750 mg</span><span class="bl-price">$79</span></li>
-            <li><span class="bl-name">$284 separately</span><span class="bl-price">save $49</span></li>
             <li><span class="bl-name">BAC water</span><span class="bl-price" style="color:#5fbe8b;font-weight:600">Included</span></li>
           </ul>
         </div>
-        <div class="bundle-buy">
-          <div class="bundle-price"><span class="now">$235</span></div>
-<button class="btn btn-primary order-btn" type="button" data-id="bundle-holy-trinity" data-product="Holy Trinity (GLP3-RT 30 mg + Tesamorelin 20 mg + Enclomiphene 750 mg)" data-price="$235" data-unit="3-item stack" data-lyo="0">Add to cart</button>
-<button class="btn btn-ghost order-btn" type="button" data-id="bundle-holy-trinity-cjc" data-product="Holy Trinity, CJC+Ipa version (GLP3-RT 30 mg + CJC-1295 no DAC + Ipamorelin 20 mg + Enclomiphene 750 mg)" data-price="$205" data-unit="3-item stack" data-lyo="0" style="margin-top:10px">CJC+Ipa version · $205</button>
+        <div class="bundle-buy ht-pair-buy">
+          <div class="ht-pair">
+            <div class="ht-version">
+              <h4>Tesamorelin version</h4>
+              <ul class="bundle-list">
+                <li><span class="bl-name">GLP3-RT (Retatrutide) · 30 mg</span><span class="bl-price">$125</span></li>
+                <li><span class="bl-name">Tesamorelin · 20 mg</span><span class="bl-price">$80</span></li>
+                <li><span class="bl-name">Enclomiphene · 750 mg</span><span class="bl-price">$79</span></li>
+              </ul>
+              <div class="bundle-price"><span class="now">$235</span></div>
+              <p class="ht-save">$284 separately, save $49</p>
+              <button class="btn btn-primary order-btn" type="button" data-id="bundle-holy-trinity" data-product="Holy Trinity (GLP3-RT 30 mg + Tesamorelin 20 mg + Enclomiphene 750 mg)" data-price="$235" data-unit="3-item stack" data-lyo="0">Add to cart</button>
+            </div>
+            <div class="ht-version">
+              <h4>CJC-1295 + Ipamorelin version</h4>
+              <ul class="bundle-list">
+                <li><span class="bl-name">GLP3-RT (Retatrutide) · 30 mg</span><span class="bl-price">$125</span></li>
+                <li><span class="bl-name">CJC-1295 + Ipamorelin · 20 mg</span><span class="bl-price">$75</span></li>
+                <li><span class="bl-name">Enclomiphene · 750 mg</span><span class="bl-price">$79</span></li>
+              </ul>
+              <div class="bundle-price"><span class="now">$205</span></div>
+              <p class="ht-save">$279 separately, save $74</p>
+              <button class="btn btn-primary order-btn" type="button" data-id="bundle-holy-trinity-cjc" data-product="Holy Trinity, CJC+Ipa version (GLP3-RT 30 mg + CJC-1295 no DAC + Ipamorelin 20 mg + Enclomiphene 750 mg)" data-price="$205" data-unit="3-item stack" data-lyo="0">Add to cart</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="bundle-card" id="recomp">
