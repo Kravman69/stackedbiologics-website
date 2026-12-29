@@ -21,7 +21,7 @@
     step: 0,
     misses: 0,
     done: false,
-    device: "keys",
+    device: document.body.classList.contains("touch") ? "touch" : "keys",
     blockThrown: false,
     blockWait: 0,
     startX: 0,
@@ -74,7 +74,7 @@
     var device = detectDevice();
     if (device === "touch") return "On-screen: " + step.touch.map(function (k) {
       return ({ left: "◀", right: "▶", up: "▲", down: "▼", punch: "P", kick: "K", block: "BLK", special: "SP" })[k] || k;
-    }).join(" then ");
+    }).join(step.touch.length > 1 && (step.id === "move" || step.id === "dumbbell") ? " or " : " then ");
     if (device === "pad") return "Gamepad: " + step.pad;
     return "Keyboard: " + step.keys;
   }

@@ -84,7 +84,7 @@
     "#storyPickStage{display:flex;align-items:center;justify-content:center;gap:10px;width:min(720px,100%)}",
     "#storyPickPrev,#storyPickNext{flex:0 0 auto;min-width:56px;min-height:56px;padding:8px 12px;font-size:28px;line-height:1}",
     "#storyPickCard{flex:1 1 auto;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:14px;background:rgba(6,11,28,.6);border:3px solid #3fa9ff}",
-    "#storyPickArt{height:clamp(120px,28vh,280px);width:100%;display:flex;align-items:flex-end;justify-content:center}",
+    "#storyPickArt{height:clamp(100px,22vh,220px);width:100%;display:flex;align-items:flex-end;justify-content:center}",
     "#storyPickArt img{max-height:100%;max-width:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}",
     "#storyPickName{font-size:clamp(16px,2.4vw,28px);color:#fff}",
     "#storyPickSpecial{font-size:clamp(12px,1.5vw,16px);color:#f2c14e;min-height:1.1em}",
@@ -93,7 +93,7 @@
     "#storyPickBars b{width:32px;text-align:right}",
     "#storyPickBars i{flex:1;height:8px;background:#14224d;border-radius:4px;overflow:hidden}",
     "#storyPickBars u{display:block;height:100%;background:#f2c14e;width:50%}",
-    "#storyPickGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:min(640px,100%)}",
+    "#storyPickGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:min(560px,100%)}",
     "#storyPickGrid button{position:relative;aspect-ratio:1;padding:0;border:3px solid #26356c;border-radius:10px;background:linear-gradient(#1b2c63,#0b1430);overflow:hidden;cursor:pointer}",
     "#storyPickGrid button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
     "#storyPickGrid button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}",
@@ -101,8 +101,9 @@
     "#storyPickActions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}",
     "#storyPickActions .mbtn{min-height:48px;min-width:120px;padding:12px 18px;font-size:17px;font-weight:700}",
     "#storyPickLive{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}",
-    "@media (orientation:portrait){#storyPickGrid{grid-template-columns:repeat(5,minmax(0,1fr))}#storyPickArt{height:clamp(96px,20vh,200px)}#storyPickPrev,#storyPickNext{min-width:48px;min-height:48px}#storyPickCard{padding:6px}}",
-    "@media (orientation:landscape) and (max-height:520px){#storyPick{gap:4px;padding:6px 8px}#storyPick h2{font-size:22px}#storyPickArt{height:28vh}#storyPickGrid{grid-template-columns:repeat(7,minmax(42px,1fr));gap:4px}#storyPickGrid button span{font-size:8px}#storyPickBars{font-size:10px}#storyPickPrev,#storyPickNext{min-width:48px;min-height:48px;font-size:22px}}",
+    "@media (orientation:portrait){#storyPickGrid{grid-template-columns:repeat(7,minmax(0,1fr));width:min(420px,100%)}#storyPickArt{height:clamp(88px,16vh,160px)}#storyPickPrev,#storyPickNext{min-width:48px;min-height:48px}#storyPickCard{padding:6px}}",
+    "@media (orientation:landscape) and (max-height:520px){#storyPick{gap:3px;padding:4px 8px}#storyPick h2{font-size:20px}#storyPickSub{font-size:12px}#storyPickArt{height:22vh}#storyPickGrid{grid-template-columns:repeat(14,minmax(28px,1fr));width:min(760px,100%);gap:3px}#storyPickBars{font-size:10px}#storyPickPrev,#storyPickNext{min-width:44px;min-height:44px;font-size:20px}#storyPickActions .mbtn{min-height:40px;padding:8px 14px}}",
+    "@media (max-height:640px){#storyPickArt{height:clamp(80px,18vh,150px)}#storyPickGrid{width:min(520px,100%)}}",
   ].join("");
   document.head.appendChild(style);
 
@@ -653,6 +654,11 @@
     else if (code === "Escape" || code === "Backspace" || code === "KeyK") closeStoryPicker(true);
   }
 
+  window.__storyApi = {
+    opponents: opponents,
+    showIntro: showIntro,
+    story: story
+  };
   window.__storyPick = {
     open: false,
     key: storyPickKey,
@@ -697,7 +703,8 @@
     });
     pick.classList.add("show");
     paintStoryPick();
-    document.getElementById("storyPickChoose").focus();
+    document.getElementById("storyPick").scrollTop = 0;
+    document.getElementById("storyPickChoose").focus({ preventScroll: true });
   }
 
   document.getElementById("storyPickPrev").addEventListener("click", function () { moveStoryPick(-1); });
