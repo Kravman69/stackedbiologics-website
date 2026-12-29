@@ -1,3 +1,5 @@
+import { usernameBlocked, publicUsername, USERNAME_BLOCKED_ERROR } from "./username-filter.js";
+
 /**
  * Stacked Sparring arcade API.
  * Public routes never return email, token, or marketing choice.
@@ -247,6 +249,10 @@ async function register(env, body, ipHash) {
 
   const existing = await findPlayer(env, email, emailKey);
   const now = nowIso();
+  if (requested && usernameBlocked(requested)) {
+    return { status: 400, body: { ok: false, needs_username: true, error: USERNAME_BLOCKED_ERROR } };
+  }
+
   if (existing) {
     const name = requested || existing.name;
     const flags = mergeFlags(existing.flags, registrationFlags(email));
@@ -265,6 +271,9 @@ async function register(env, body, ipHash) {
 
   if (!requested) {
     return { status: 400, body: { ok: false, needs_username: true, error: "Pick a username for the leaderboard." } };
+  }
+  if (usernameBlocked(requested)) {
+    return { status: 400, body: { ok: false, needs_username: true, error: USERNAME_BLOCKED_ERROR } };
   }
 
   const id = crypto.randomUUID();
@@ -408,7 +417,7 @@ async function leaderboard(env, url) {
   const rows = (listed && listed.results) || [];
   const players = rows.map((row, i) => ({
     rank: i + 1,
-    name: row.name,
+    name: publicUsername(row.name),
     high_score: Number(row.high_score) || 0,
     best_fighter: row.best_fighter || "",
     stages_cleared: Number(row.stages_cleared) || 0,

@@ -107,7 +107,7 @@
   ].join("");
   document.head.appendChild(style);
 
-  var gate = el('<div id="storyGate" role="dialog" aria-labelledby="storyGateTitle"><form class="story-box" id="storyForm"><h2 id="storyGateTitle">PLAYER CHECK-IN</h2><p>Enter your email. First time, pick a username — that name is tied to your email and shown on the leaderboard.</p><label for="storyEmail">Email</label><input id="storyEmail" name="email" type="email" autocomplete="email" maxlength="120" required><label for="storyName">Username</label><input id="storyName" name="name" autocomplete="nickname" maxlength="40" placeholder="First time only"><label class="story-consent" for="storyPromo"><input id="storyPromo" name="promo" type="checkbox"><span>Send me Stacked Biologics updates, drops, and promos (unsubscribe anytime)</span></label><p class="story-legal">By playing, you agree to the <a id="storyRules" href="../arcade.html#rules" target="_top">giveaway status</a>. The giveaway is not open yet.</p><p class="story-note" id="storyGateNote"></p><div class="story-actions"><button class="mbtn" type="submit">ENTER</button></div></form></div>');
+  var gate = el('<div id="storyGate" role="dialog" aria-labelledby="storyGateTitle"><form class="story-box" id="storyForm"><h2 id="storyGateTitle">PLAYER CHECK-IN</h2><p>Enter your email. First time, pick a username — that name is tied to your email and shown on the leaderboard.</p><label for="storyEmail">Email</label><input id="storyEmail" name="email" type="email" autocomplete="email" maxlength="120" required><label for="storyName">Username</label><input id="storyName" name="name" autocomplete="nickname" maxlength="40" placeholder="First time only"><p class="story-note" id="storyNameError" hidden></p><label class="story-consent" for="storyPromo"><input id="storyPromo" name="promo" type="checkbox"><span>Send me Stacked Biologics updates, drops, and promos (unsubscribe anytime)</span></label><p class="story-legal">By playing, you agree to the <a id="storyRules" href="../arcade.html#rules" target="_top">giveaway status</a>. The giveaway is not open yet.</p><p class="story-note" id="storyGateNote"></p><div class="story-actions"><button class="mbtn" type="submit">ENTER</button></div></form></div>');
   var intro = el('<div id="storyIntro" role="dialog" aria-labelledby="storyIntroTitle"><div class="story-box"><p id="storyStage"></p><h2 id="storyIntroTitle">VS</h2><img class="story-port" id="storyPort" alt=""><p class="story-hype" id="storyHype"></p><div class="story-actions"><button class="mbtn" type="button" id="storyFight">FIGHT</button></div></div></div>');
   var card = el('<div id="storyCard" role="dialog" aria-labelledby="storyCardTitle"><div class="story-box"><h2 id="storyCardTitle">STORY</h2><p id="storyCardBody"></p><ol class="board-list" id="storyBoard"></ol><p class="story-note" id="storyCardNote"></p><div class="story-actions"><button class="mbtn" type="button" id="storyNext">NEXT</button><button class="mbtn" type="button" id="storyMenu">TITLE</button></div></div></div>');
   var hud = el('<div id="storyHud"></div>');
@@ -180,6 +180,7 @@
     if (checkedIn && signedIn()) { then(); return; }
     prefillGate();
     document.getElementById("storyGateNote").textContent = "";
+    clearNameError();
     gate.classList.add("show");
     var email = document.getElementById("storyEmail");
     if (email) email.focus();
@@ -189,6 +190,7 @@
   function openRegisterGate() {
     prefillGate();
     document.getElementById("storyGateNote").textContent = "";
+    clearNameError();
     gate.classList.add("show");
     var email = document.getElementById("storyEmail");
     if (email) email.focus();
@@ -199,6 +201,13 @@
   });
   if (location.hash === "#register") openRegisterGate();
 
+  function clearNameError() {
+    var nameError = document.getElementById("storyNameError");
+    if (!nameError) return;
+    nameError.textContent = "";
+    nameError.hidden = true;
+  }
+  document.getElementById("storyName").addEventListener("input", clearNameError);
   document.getElementById("storyPromo").addEventListener("change", function () { promoTouched = true; });
   document.getElementById("storyEmail").addEventListener("change", function () {
     var who = signedIn();
@@ -237,10 +246,17 @@
     var sendChoice = promoTouched || knownLocal;
     if (sendChoice) extra.marketing_opt_in = !!promo.checked;
     note.textContent = "Checking you in…";
+    clearNameError();
     if (button) button.disabled = true;
     SBArcade.register(name, email, extra).then(function (res) {
       if (res && res.needs_username) {
-        note.textContent = "Pick a username for the leaderboard. It stays tied to this email.";
+        var nameError = document.getElementById("storyNameError");
+        var blocked = res.error || "Pick a username for the leaderboard. It stays tied to this email.";
+        if (nameError) {
+          nameError.hidden = false;
+          nameError.textContent = blocked;
+        }
+        note.textContent = "";
         nameInput.focus();
         if (button) button.disabled = false;
         return;
